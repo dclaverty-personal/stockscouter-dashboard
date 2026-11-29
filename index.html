@@ -353,7 +353,7 @@ function renderIBKRPaper(data){
     ['Total bp',r=>`${(r.total_cost_bp||0)>=0?'+':''}${num(r.total_cost_bp,2)}`],
   ],data.fills||[],'No IBKR fills logged yet');
 }
-function renderScorecard(e2,ibkr,ss,stack,rrsp,qcfv2,qcf,fvt){
+function renderScorecard(e2,ibkr,ss,stack,rrsp,qcfv2,qcf,fvt,trendSleeves){
   const rows=[];
   const add=(name,href,style,s,spyKey,exVal,bt)=>{
     if(!s||!s.date)return;
@@ -366,6 +366,10 @@ function renderScorecard(e2,ibkr,ss,stack,rrsp,qcfv2,qcf,fvt){
     const href=sl.key==='ai_catalyst'?'#aicatsec':(sl.key==='dislocation_swing'?'#dislocsec':(sl.key==='hollow_moat_short'?'#moatsec':'#ibkrsec'));
     add(sl.label,href,`IBKR Real-Fill Paper · ${sl.style}`,sl,'spy_return',sl.excess_return,bt);
   }
+  const tsMap={};for(const sl of ((trendSleeves&&trendSleeves.sleeves)||[]))tsMap[sl.key]=sl;
+  add('RRSP 3E + 10m Flex (#167)','#trendsec','100% Cash RRSP (Monthly, Zero IBS)',tsMap.rrsp_3e_trend,'spy_return',tsMap.rrsp_3e_trend?.excess_return,'+11.9% BC / -25.6% DD / Calmar 0.46');
+  add('QCF-50 v2 + 10m SMA (#167)','#trendsec','Monthly Top-1,000 ↔ SGOV (Zero Lev)',tsMap.qcf_v2_trend,'spy_return',tsMap.qcf_v2_trend?.excess_return,'+10.2% / -25.3% DD / Worst -6.6%');
+  add('SPY + 10m SMA Benchmark (#167)','#trendsec','Monthly SPY ↔ SGOV (Benchmark)',tsMap.spy_trend,'spy_return',tsMap.spy_trend?.excess_return,'+8.0% / -24.4% DD (Benchmark)');
   add('RRSP Super-Stack C (Model)','#sssec','100% Cash RRSP (4-Engine + IBS)',(ss.summary||[])[0],'spy_return',(ss.summary||[])[0]?.excess_return,'+12.6% bias-corr / -25% DD');
   add('QCF-50 v2 (Model)','#qcfv2sec','Long-Only Top-1,000 Free Data',(qcfv2.summary||[])[0],'spy_return',(qcfv2.summary||[])[0]?.excess_return,'+13.5% / Sh 0.94');
   add('RRSP-Native Adaptive 150','#rrspsec','100% Cash RRSP (1.5× look-through)',(rrsp.summary||[])[0],'spy_return',(rrsp.summary||[])[0]?.excess_return,'+12.8% / -28% DD');
@@ -660,8 +664,59 @@ function renderAITradeMemory(mem){
     ['Rule Fed Into Next Trade',r=>`<div class="l mut wrap-text">${esc(r.actionable_rule||'')}</div>`],
   ],entries,'No closed AI trades journaled yet.');
 }
+function renderTrendSleeves(data){
+  const sec=$('trendsec');
+  if(!data||!(data.sleeves||[]).length){sec.style.display='none';return}
+  sec.style.display='';
+  const sig=data.signal||{};
+  $('trendsub').textContent=`· as of ${data.as_of||''} · next check ${data.next_rebalance||'1st of month'}`;
+  const slMap={};for(const r of data.sleeves)slMap[r.key]=r;
+  const r3=slMap.rrsp_3e_trend||{},q2=slMap.qcf_v2_trend||{},sp=slMap.spy_trend||{};
+  const regCls=sig.risk_on?'pos':'neg';
+  $('trendtiles').innerHTML=[
+    ['10m-SMA Regime',esc(sig.regime_label||(sig.risk_on?'RISK-ON':'RISK-OFF')),regCls],
+    [`SPY (${sig.as_of_month_end||'ME'}) vs 10m SMA`,sig.distance_pct!=null?pct(sig.distance_pct,2):'–',sgn(sig.distance_pct)],
+    ['RRSP 3E + 10m Flex',r3.value!=null?`${money(r3.value)} (${pct(r3.return,2)})`:'–',sgn(r3.return)],
+    ['QCF-50 v2 + 10m SMA',q2.value!=null?`${money(q2.value)} (${pct(q2.return,2)})`:'–',sgn(q2.return)],
+    ['SPY + 10m Benchmark',sp.value!=null?`${money(sp.value)} (${pct(sp.return,2)})`:'–',sgn(sp.return)],
+    ['Next Monthly Check',esc(data.next_rebalance||'1st of month'),''],
+  ].map(t=>`<div class="tile"><span>${t[0]}</span><b class="${t[2]}">${t[1]}</b></div>`).join('');
+  table($('trendcmp'),[
+    ['Sleeve',r=>`<b>${esc(r.label)}</b>`],
+    ['Regime',r=>`<span class="${r.risk_on?'pos':'neg'}">${esc(r.regime_label)}</span>`],
+    ['Value (USD)',r=>money(r.value)],
+    ['Return',r=>`<b class="${sgn(r.return)}">${pct(r.return,2)}</b>`],
+    ['vs SPY + 10m',r=>`<b class="${sgn(r.vs_spy_10m)}">${r.vs_spy_10m==null?'–':pct(r.vs_spy_10m,2)}</b>`],
+    ['vs SPY (Unfilt)',r=>`<span class="${sgn(r.excess_return)}">${pct(r.excess_return,2)}</span>`],
+    ['Drawdown',r=>`<span class="${sgn(r.drawdown)}">${pct(r.drawdown,2)}</span>`],
+    ['Last Day',r=>`<span class="${sgn(r.day_change)}">${pct(r.day_change,2)}</span>`],
+    ['Look-Through (Eq / CTA / Gold / Bill)',r=>`<small class="mut">${num((r.eff_equity||0)*100,0)}% / ${num((r.eff_cta||0)*100,0)}% / ${num((r.eff_gold||0)*100,0)}% / ${num((r.eff_tbill||0)*100,0)}%</small>`],
+  ],data.sleeves||[],'No 10m-SMA sleeves initialized yet');
+  lineChart($('trendchart'),data.chart||[],[['rrsp_3e_trend','--c1','RRSP 3E + 10m Flex'],['qcf_v2_trend','--pos','QCF-50 v2 + 10m SMA'],['spy_trend','--c3','SPY + 10m SMA'],['spy_value','--c2','SPY (Unfiltered)']],'Live #167 10m-SMA Trend sleeves vs SPY (USD)');
+  table($('trendrrsp'),[
+    ['Sleeve',r=>`<b>${esc(r.sleeve)}</b>`],
+    ['Role',r=>`<span class="l mut">${esc(r.role)}</span>`],
+    ['Cash Wt',r=>num((r.cash_wt||0)*100,1)+'%'],
+    ['Shares / N',r=>num(r.shares,2)],
+    ['Entry',r=>money(r.entry)],
+    ['Last',r=>money(r.last)],
+    ['Value (USD)',r=>money(r.value)],
+    ['P&L %',r=>`<span class="${sgn(r.pnl_pct)}">${pct(r.pnl_pct,2)}</span>`],
+  ],data.rrsp_3e_holdings||[],'No holdings yet');
+  const lg=(data.regime_log||[]).slice().reverse();
+  table($('trendlog'),[
+    ['Rebal Date',r=>esc(r.date)],
+    ['Month-End',r=>esc(r.month_end)],
+    ['SPY Close',r=>r.spy_close!=null?'$'+num(r.spy_close,2):'–'],
+    ['10m SMA',r=>r.sma_10m!=null?'$'+num(r.sma_10m,2):'–'],
+    ['Buffer',r=>`<span class="${sgn(r.distance_pct)}">${pct(r.distance_pct,2)}</span>`],
+    ['Regime',r=>`<b class="${r.risk_on?'pos':'neg'}">${r.risk_on?'RISK-ON':'RISK-OFF'}</b>${r.flipped?' <small>(FLIP)</small>':''}`],
+    ['Slip',r=>money(r.slip_usd)],
+    ['Note',r=>`<span class="l mut">${esc(r.note)}</span>`],
+  ],lg,'No monthly regime checks yet');
+}
 async function load(){
-  const [e2,ibkr,aicat,disloc,moat,eodai,aimem,ss,stack,rrsp,qcfv2,qcf,fvt,lab,orb,meta]=await Promise.all([j('e2'),j('ibkr_paper'),j('ai_catalyst'),j('dislocation_triage'),j('hollow_moat'),j('eod_ai'),j('ai_trade_memory'),j('superstack'),j('stack'),j('rrsp'),j('qcf_v2'),j('qcf'),j('fvt'),j('lab'),j('orb'),j('meta')]);
+  const [e2,ibkr,aicat,disloc,moat,eodai,aimem,trendSleeves,ss,stack,rrsp,qcfv2,qcf,fvt,lab,orb,meta]=await Promise.all([j('e2'),j('ibkr_paper'),j('ai_catalyst'),j('dislocation_triage'),j('hollow_moat'),j('eod_ai'),j('ai_trade_memory'),j('trend_sleeves'),j('superstack'),j('stack'),j('rrsp'),j('qcf_v2'),j('qcf'),j('fvt'),j('lab'),j('orb'),j('meta')]);
   const s=(e2.summary||[])[0]||{};
   const sss=(ss.summary||[])[0]||{},rs=(rrsp.summary||[])[0]||{},st=(stack.summary||[])[0]||{};
   const parts=[];
@@ -672,11 +727,12 @@ async function load(){
   $('hdr').innerHTML=parts.length?parts.join(' · ')+` · as of ${esc(sss.date||rs.date||st.date||s.date)}`:'No data';
   renderEodAi(eodai);
   renderAITradeMemory(aimem);
-  renderScorecard(e2,ibkr,ss,stack,rrsp,qcfv2,qcf,fvt);
+  renderScorecard(e2,ibkr,ss,stack,rrsp,qcfv2,qcf,fvt,trendSleeves);
   renderIBKRPaper(ibkr);
   renderAICatalyst(aicat);
   renderDislocation(disloc);
   renderHollowMoat(moat);
+  renderTrendSleeves(trendSleeves);
   renderSuperStack(ss);
   renderRRSP(rrsp);
   renderStack(stack);
