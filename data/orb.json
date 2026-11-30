@@ -23,21 +23,29 @@
    "pnl": -748.8,
    "r": -1.0,
    "exit_order": "rejected Not enough positions"
-  }
- ],
- "realized": -748.8,
- "return_pct": -0.374,
- "open": [
+  },
   {
    "ticker": "NFLX",
    "dir": 1,
    "qty": 823,
    "entry": 60.72,
    "entry_time": "10:01",
-   "stop": 60.28,
-   "target": 62.04,
-   "last": 61.6901,
-   "pnl": 798.39
+   "risk_ps": 0.43935000000000457,
+   "stop": 60.280649999999994,
+   "target": 62.03805000000001,
+   "range": [
+    60.6699,
+    59.87
+   ],
+   "vwap": 60.42,
+   "order": "1029081",
+   "last": 61.675,
+   "exit": 61.74,
+   "exit_time": "15:50",
+   "why": "end of day",
+   "pnl": 839.46,
+   "r": 2.32,
+   "exit_order": "1030617"
   },
   {
    "ticker": "ARM",
@@ -45,10 +53,22 @@
    "qty": 290,
    "entry": 172.36,
    "entry_time": "10:01",
+   "risk_ps": 3.019999999999982,
    "stop": 175.38,
-   "target": 163.3,
-   "last": 171.07,
-   "pnl": 374.1
+   "target": 163.30000000000007,
+   "range": [
+    178.12,
+    172.64
+   ],
+   "vwap": 175.09,
+   "order": "1029084",
+   "last": 171.0,
+   "exit": 171.43,
+   "exit_time": "15:50",
+   "why": "end of day",
+   "pnl": 269.7,
+   "r": 0.31,
+   "exit_order": "1030621"
   },
   {
    "ticker": "AAPL",
@@ -56,10 +76,22 @@
    "qty": 140,
    "entry": 356.47,
    "entry_time": "10:05",
-   "stop": 357.97,
-   "target": 351.98,
-   "last": 356.1009,
-   "pnl": 51.67
+   "risk_ps": 1.495049999999992,
+   "stop": 357.96505,
+   "target": 351.98485000000005,
+   "range": [
+    359.44,
+    356.5601
+   ],
+   "vwap": 357.92,
+   "order": "1029100",
+   "last": 356.26,
+   "exit": 354.94,
+   "exit_time": "15:50",
+   "why": "end of day",
+   "pnl": 214.2,
+   "r": 1.02,
+   "exit_order": "1030623"
   },
   {
    "ticker": "NIO",
@@ -67,10 +99,22 @@
    "qty": 17543,
    "entry": 2.85,
    "entry_time": "10:09",
-   "stop": 2.81,
-   "target": 2.97,
-   "last": 2.8763,
-   "pnl": 461.38
+   "risk_ps": 0.04005000000000036,
+   "stop": 2.8099499999999997,
+   "target": 2.970150000000001,
+   "range": [
+    2.8499,
+    2.77
+   ],
+   "vwap": 2.81,
+   "order": "1029122",
+   "last": 2.875,
+   "exit": 2.875,
+   "exit_time": "15:50",
+   "why": "end of day",
+   "pnl": 438.57,
+   "r": 0.62,
+   "exit_order": "1030624"
   },
   {
    "ticker": "COIN",
@@ -78,12 +122,27 @@
    "qty": 475,
    "entry": 105.18,
    "entry_time": "13:24",
+   "risk_ps": 1.9099999999999966,
    "stop": 107.09,
-   "target": 99.45,
-   "last": 103.805,
-   "pnl": 653.12
+   "target": 99.45000000000002,
+   "range": [
+    108.85,
+    105.35
+   ],
+   "vwap": 105.74,
+   "order": "1030146",
+   "last": 103.8487,
+   "exit": 104.08,
+   "exit_time": "15:50",
+   "why": "end of day",
+   "pnl": 522.5,
+   "r": 0.58,
+   "exit_order": "1030626"
   }
  ],
- "open_pnl": 2338.66,
- "as_of": "15:49"
+ "realized": 1535.64,
+ "return_pct": 0.768,
+ "open": [],
+ "open_pnl": 0,
+ "as_of": "15:50"
 }
