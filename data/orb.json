@@ -1,8 +1,32 @@
 {
  "date": "2026-11-30",
- "trades": [],
- "realized": 0.0,
- "return_pct": 0.0,
+ "trades": [
+  {
+   "ticker": "META",
+   "dir": -1,
+   "qty": 80,
+   "entry": 624.78,
+   "entry_time": "10:10",
+   "risk_ps": 9.334899999999948,
+   "stop": 634.1148999999999,
+   "target": 596.7753000000001,
+   "range": [
+    641.82,
+    626.47
+   ],
+   "vwap": 632.43,
+   "order": "1029127",
+   "last": 634.14,
+   "exit": 634.14,
+   "exit_time": "13:18",
+   "why": "stop",
+   "pnl": -748.8,
+   "r": -1.0,
+   "exit_order": "rejected Not enough positions"
+  }
+ ],
+ "realized": -748.8,
+ "return_pct": -0.374,
  "open": [
   {
    "ticker": "NFLX",
@@ -12,8 +36,8 @@
    "entry_time": "10:01",
    "stop": 60.28,
    "target": 62.04,
-   "last": 61.52,
-   "pnl": 658.4
+   "last": 61.65,
+   "pnl": 765.39
   },
   {
    "ticker": "ARM",
@@ -23,8 +47,8 @@
    "entry_time": "10:01",
    "stop": 175.38,
    "target": 163.3,
-   "last": 172.28,
-   "pnl": 23.2
+   "last": 172.48,
+   "pnl": -34.8
   },
   {
    "ticker": "AAPL",
@@ -34,8 +58,8 @@
    "entry_time": "10:05",
    "stop": 357.97,
    "target": 351.98,
-   "last": 354.8001,
-   "pnl": 233.79
+   "last": 355.2775,
+   "pnl": 166.95
   },
   {
    "ticker": "NIO",
@@ -49,17 +73,17 @@
    "pnl": 438.57
   },
   {
-   "ticker": "META",
+   "ticker": "COIN",
    "dir": -1,
-   "qty": 80,
-   "entry": 624.78,
-   "entry_time": "10:10",
-   "stop": 634.11,
-   "target": 596.78,
-   "last": 633.44,
-   "pnl": -692.8
+   "qty": 475,
+   "entry": 105.18,
+   "entry_time": "13:24",
+   "stop": 107.09,
+   "target": 99.45,
+   "last": 105.195,
+   "pnl": -7.12
   }
  ],
- "open_pnl": 661.16,
- "as_of": "13:17"
+ "open_pnl": 1328.99,
+ "as_of": "13:25"
 }
