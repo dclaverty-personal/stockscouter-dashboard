@@ -217,6 +217,42 @@
      289.51,
      291.0509
     ]
+   },
+   "US.SMCI": {
+    "track": "CF-v2",
+    "ticker": "SMCI",
+    "code": "US.SMCI",
+    "dir": -1,
+    "qty": 3,
+    "entry": 23.835,
+    "entry_time": "14:00",
+    "risk_ps": 0.11100000000000065,
+    "stop": 23.946,
+    "target": 23.502,
+    "emergency_stop": 24.168000000000003,
+    "emergency_order": null,
+    "order": "1030248",
+    "stop_pct": 0.466,
+    "ctx": {
+     "dow": "Mon",
+     "bucket": "14:00-16:00",
+     "spy_ret_open": 1.055,
+     "spy_vs_vwap_pct": 0.55,
+     "spy_above_vwap": true,
+     "vix": null,
+     "vix_prev_close": null,
+     "vix_chg_open": null,
+     "gap_pct": 1.81,
+     "rel_vol": 0.458,
+     "event_day": ""
+    },
+    "signal_time": "14:00",
+    "cf_main": -5616779,
+    "vwap": 23.8695,
+    "prior15": [
+     23.875,
+     23.946
+    ]
    }
   },
   "SWEEP-v1": {}
