@@ -88,19 +88,19 @@
   },
   "SWEEP-v1": {
    "sleeve": 100000,
-   "cum_pnl": -2669.64,
-   "n": 33,
+   "cum_pnl": -3008.3199999999997,
+   "n": 34,
    "wins": 9,
    "targets": 9,
-   "stops": 24,
+   "stops": 25,
    "eods": 0,
    "others": 0,
-   "sum_r": -7.204700000000001,
-   "sum_r_model": -23.185499999999998,
+   "sum_r": -8.283700000000001,
+   "sum_r_model": -24.7261,
    "week": "2026-W49",
-   "week_pnl": 79.15999999999991,
+   "week_pnl": -259.5200000000001,
    "today": "2026-11-30",
-   "today_pnl": 79.15999999999991,
+   "today_pnl": -259.5200000000001,
    "halted": false
   }
  },
@@ -219,39 +219,6 @@
     ]
    }
   },
-  "SWEEP-v1": {
-   "US.ARM": {
-    "track": "SWEEP-v1",
-    "ticker": "ARM",
-    "code": "US.ARM",
-    "dir": -1,
-    "qty": 337,
-    "entry": 171.975,
-    "entry_time": "13:04",
-    "risk_ps": 0.9314099999999996,
-    "stop": 172.90641,
-    "target": 170.11218,
-    "emergency_stop": 174.76923,
-    "emergency_order": null,
-    "order": "1030036",
-    "stop_pct": 0.542,
-    "ctx": {
-     "dow": "Mon",
-     "bucket": "12:00-14:00",
-     "spy_ret_open": 1.788,
-     "spy_vs_vwap_pct": 0.972,
-     "spy_above_vwap": true,
-     "vix": null,
-     "vix_prev_close": null,
-     "vix_chg_open": null,
-     "gap_pct": 2.31,
-     "rel_vol": 0.568,
-     "event_day": ""
-    },
-    "signal_time": "13:04",
-    "sweep_level": 172.62,
-    "vwap": 169.8185
-   }
-  }
+  "SWEEP-v1": {}
  }
 }
