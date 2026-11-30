@@ -36,8 +36,8 @@
    "entry_time": "10:01",
    "stop": 60.28,
    "target": 62.04,
-   "last": 61.475,
-   "pnl": 621.37
+   "last": 61.445,
+   "pnl": 596.68
   },
   {
    "ticker": "ARM",
@@ -47,8 +47,8 @@
    "entry_time": "10:01",
    "stop": 175.38,
    "target": 163.3,
-   "last": 172.18,
-   "pnl": 52.2
+   "last": 172.47,
+   "pnl": -31.9
   },
   {
    "ticker": "AAPL",
@@ -58,8 +58,8 @@
    "entry_time": "10:05",
    "stop": 357.97,
    "target": 351.98,
-   "last": 354.87,
-   "pnl": 224.0
+   "last": 355.2765,
+   "pnl": 167.09
   },
   {
    "ticker": "NIO",
@@ -69,8 +69,8 @@
    "entry_time": "10:09",
    "stop": 2.81,
    "target": 2.97,
-   "last": 2.875,
-   "pnl": 438.57
+   "last": 2.87,
+   "pnl": 350.86
   },
   {
    "ticker": "COIN",
@@ -80,10 +80,10 @@
    "entry_time": "13:24",
    "stop": 107.09,
    "target": 99.45,
-   "last": 104.7674,
-   "pnl": 195.99
+   "last": 104.58,
+   "pnl": 285.0
   }
  ],
- "open_pnl": 1532.13,
- "as_of": "14:55"
+ "open_pnl": 1367.73,
+ "as_of": "15:01"
 }
