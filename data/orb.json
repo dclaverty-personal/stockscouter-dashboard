@@ -3,7 +3,41 @@
  "trades": [],
  "realized": 0.0,
  "return_pct": 0.0,
- "open": [],
- "open_pnl": 0,
- "as_of": "10:00"
+ "open": [
+  {
+   "ticker": "NFLX",
+   "dir": 1,
+   "qty": 823,
+   "entry": 60.72,
+   "entry_time": "10:01",
+   "stop": 60.28,
+   "target": 62.04,
+   "last": 60.86,
+   "pnl": 115.22
+  },
+  {
+   "ticker": "ARM",
+   "dir": -1,
+   "qty": 290,
+   "entry": 172.36,
+   "entry_time": "10:01",
+   "stop": 175.38,
+   "target": 163.3,
+   "last": 172.41,
+   "pnl": -14.5
+  },
+  {
+   "ticker": "AAPL",
+   "dir": -1,
+   "qty": 140,
+   "entry": 356.47,
+   "entry_time": "10:05",
+   "stop": 357.97,
+   "target": 351.98,
+   "last": 356.565,
+   "pnl": -13.3
+  }
+ ],
+ "open_pnl": 87.42,
+ "as_of": "10:06"
 }
