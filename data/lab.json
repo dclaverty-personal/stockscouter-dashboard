@@ -255,6 +255,39 @@
     ]
    }
   },
-  "SWEEP-v1": {}
+  "SWEEP-v1": {
+   "US.NVDA": {
+    "track": "SWEEP-v1",
+    "ticker": "NVDA",
+    "code": "US.NVDA",
+    "dir": -1,
+    "qty": 642,
+    "entry": 151.0057,
+    "entry_time": "14:37",
+    "risk_ps": 0.46999999999999886,
+    "stop": 151.4757,
+    "target": 150.0657,
+    "emergency_stop": 152.4157,
+    "emergency_order": null,
+    "order": "1030431",
+    "stop_pct": 0.311,
+    "ctx": {
+     "dow": "Mon",
+     "bucket": "14:00-16:00",
+     "spy_ret_open": 1.116,
+     "spy_vs_vwap_pct": 0.491,
+     "spy_above_vwap": true,
+     "vix": null,
+     "vix_prev_close": null,
+     "vix_chg_open": null,
+     "gap_pct": -2.11,
+     "rel_vol": 0.45,
+     "event_day": ""
+    },
+    "signal_time": "14:37",
+    "sweep_level": 151.22,
+    "vwap": 149.6824
+   }
+  }
  }
 }
