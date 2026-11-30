@@ -283,6 +283,38 @@
     "signal_time": "11:23",
     "sweep_level": 68.5799,
     "vwap": 67.3704
+   },
+   "US.GOOGL": {
+    "track": "SWEEP-v1",
+    "ticker": "GOOGL",
+    "code": "US.GOOGL",
+    "dir": -1,
+    "qty": 199,
+    "entry": 289.84,
+    "entry_time": "11:41",
+    "risk_ps": 1.1604275000000257,
+    "stop": 291.0004275,
+    "target": 287.5191449999999,
+    "emergency_stop": 293.32128250000005,
+    "emergency_order": null,
+    "order": "1029679",
+    "stop_pct": 0.4,
+    "ctx": {
+     "dow": "Mon",
+     "bucket": "10:30-12:00",
+     "spy_ret_open": 0.712,
+     "spy_vs_vwap_pct": 0.732,
+     "spy_above_vwap": true,
+     "vix": null,
+     "vix_prev_close": null,
+     "vix_chg_open": null,
+     "gap_pct": 1.41,
+     "rel_vol": 0.603,
+     "event_day": ""
+    },
+    "signal_time": "11:41",
+    "sweep_level": 290.63,
+    "vwap": 279.3705
    }
   }
  }
