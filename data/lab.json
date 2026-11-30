@@ -88,19 +88,19 @@
   },
   "SWEEP-v1": {
    "sleeve": 100000,
-   "cum_pnl": -3210.21,
-   "n": 31,
+   "cum_pnl": -3211.89,
+   "n": 32,
    "wins": 8,
    "targets": 8,
-   "stops": 23,
+   "stops": 24,
    "eods": 0,
    "others": 0,
-   "sum_r": -8.1722,
-   "sum_r_model": -23.216299999999997,
+   "sum_r": -9.2316,
+   "sum_r_model": -24.922399999999996,
    "week": "2026-W49",
-   "week_pnl": -461.4100000000001,
+   "week_pnl": -463.0900000000001,
    "today": "2026-11-30",
-   "today_pnl": -461.4100000000001,
+   "today_pnl": -463.0900000000001,
    "halted": false
   }
  },
@@ -181,6 +181,42 @@
      730.04,
      732.38
     ]
+   },
+   "US.GOOGL": {
+    "track": "CF-v2",
+    "ticker": "GOOGL",
+    "code": "US.GOOGL",
+    "dir": 1,
+    "qty": 250,
+    "entry": 291.26,
+    "entry_time": "11:56",
+    "risk_ps": 1.75,
+    "stop": 289.51,
+    "target": 296.51,
+    "emergency_stop": 286.01,
+    "emergency_order": null,
+    "order": "1029752",
+    "stop_pct": 0.601,
+    "ctx": {
+     "dow": "Mon",
+     "bucket": "10:30-12:00",
+     "spy_ret_open": 0.822,
+     "spy_vs_vwap_pct": 0.815,
+     "spy_above_vwap": true,
+     "vix": null,
+     "vix_prev_close": null,
+     "vix_chg_open": null,
+     "gap_pct": 1.41,
+     "rel_vol": 0.649,
+     "event_day": ""
+    },
+    "signal_time": "11:56",
+    "cf_main": 22240153,
+    "vwap": 279.5819,
+    "prior15": [
+     289.51,
+     291.0509
+    ]
    }
   },
   "SWEEP-v1": {
@@ -215,38 +251,6 @@
     "signal_time": "10:18",
     "sweep_level": 622.76,
     "vwap": 628.0734
-   },
-   "US.HOOD": {
-    "track": "SWEEP-v1",
-    "ticker": "HOOD",
-    "code": "US.HOOD",
-    "dir": -1,
-    "qty": 6,
-    "entry": 68.37,
-    "entry_time": "11:23",
-    "risk_ps": 0.26429999999999154,
-    "stop": 68.6343,
-    "target": 67.84140000000002,
-    "emergency_stop": 69.16289999999998,
-    "emergency_order": null,
-    "order": "1029612",
-    "stop_pct": 0.387,
-    "ctx": {
-     "dow": "Mon",
-     "bucket": "10:30-12:00",
-     "spy_ret_open": 0.893,
-     "spy_vs_vwap_pct": 0.946,
-     "spy_above_vwap": true,
-     "vix": null,
-     "vix_prev_close": null,
-     "vix_chg_open": null,
-     "gap_pct": -0.21,
-     "rel_vol": 0.45,
-     "event_day": ""
-    },
-    "signal_time": "11:23",
-    "sweep_level": 68.5799,
-    "vwap": 67.3704
    }
   }
  }
