@@ -283,6 +283,38 @@
     "signal_time": "10:42",
     "sweep_level": 495.46,
     "vwap": 493.173
+   },
+   "US.AMD": {
+    "track": "SWEEP-v1",
+    "ticker": "AMD",
+    "code": "US.AMD",
+    "dir": -1,
+    "qty": 1,
+    "entry": 430.61,
+    "entry_time": "11:01",
+    "risk_ps": 3.6370149999999626,
+    "stop": 434.247015,
+    "target": 423.3359700000001,
+    "emergency_stop": 441.5210449999999,
+    "emergency_order": null,
+    "order": "1029511",
+    "stop_pct": 0.845,
+    "ctx": {
+     "dow": "Mon",
+     "bucket": "10:30-12:00",
+     "spy_ret_open": 0.685,
+     "spy_vs_vwap_pct": 0.777,
+     "spy_above_vwap": true,
+     "vix": null,
+     "vix_prev_close": null,
+     "vix_chg_open": null,
+     "gap_pct": 1.66,
+     "rel_vol": 0.324,
+     "event_day": ""
+    },
+    "signal_time": "11:01",
+    "sweep_level": 433.4199,
+    "vwap": 416.49
    }
   }
  }
