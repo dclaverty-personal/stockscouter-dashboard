@@ -181,6 +181,42 @@
      67.245,
      68.0699
     ]
+   },
+   "US.SPY": {
+    "track": "CF-v2",
+    "ticker": "SPY",
+    "code": "US.SPY",
+    "dir": 1,
+    "qty": 27,
+    "entry": 732.64,
+    "entry_time": "11:14",
+    "risk_ps": 2.6000000000000227,
+    "stop": 730.04,
+    "target": 740.44,
+    "emergency_stop": 724.8399999999999,
+    "emergency_order": null,
+    "order": "1029583",
+    "stop_pct": 0.355,
+    "ctx": {
+     "dow": "Mon",
+     "bucket": "10:30-12:00",
+     "spy_ret_open": 0.912,
+     "spy_vs_vwap_pct": 0.987,
+     "spy_above_vwap": true,
+     "vix": null,
+     "vix_prev_close": null,
+     "vix_chg_open": null,
+     "gap_pct": 0.42,
+     "rel_vol": 0.291,
+     "event_day": ""
+    },
+    "signal_time": "11:14",
+    "cf_main": 86851451,
+    "vwap": 725.3211,
+    "prior15": [
+     730.04,
+     732.38
+    ]
    }
   },
   "SWEEP-v1": {
