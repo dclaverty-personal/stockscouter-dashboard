@@ -58,6 +58,24 @@ tr:last-child td{border-bottom:0}
 .ai-actions{background:var(--card);border:1px solid var(--neg);border-left:3px solid var(--neg);border-radius:8px;padding:9px 14px;margin:0 0 10px;font-size:12.5px}
 .ai-actions ul{margin:4px 0 0;padding-left:18px}.ai-actions li{margin:2px 0}
 .wrap-text{white-space:normal;min-width:220px;max-width:440px}
+.pb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin:0 0 12px}
+.pb-card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--c4);border-radius:8px;padding:10px 13px;font-size:12.5px;line-height:1.45}
+.pb-card h4{margin:0 0 4px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.pb-meta{color:var(--mut);font-size:11.5px;margin-bottom:6px}
+.pb-card ul{margin:3px 0 6px;padding-left:16px}.pb-card li{margin:2px 0}
+.j-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 8px}
+.j-tab{font:12px/1.2 inherit;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.j-tab.active{background:var(--c1);color:#fff;border-color:var(--c1)}
+.j-body{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;max-height:520px;overflow-y:auto;font-size:13px;line-height:1.5}
+.j-body.expanded{max-height:none}
+.j-body h2{font-size:15px;text-transform:none;letter-spacing:0;color:var(--fg);margin:0 0 6px}
+.j-body h3{font-size:12.5px;color:var(--c1);margin:14px 0 6px;text-transform:none}
+.j-body p{margin:4px 0 8px}
+.j-body blockquote{margin:6px 0 8px;padding:7px 11px;border-left:3px solid var(--c4);background:var(--bg);border-radius:0 6px 6px 0}
+.j-body ul{margin:4px 0 8px;padding-left:18px}.j-body li{margin:2px 0}
+.j-body code{font:11.5px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:1px 4px}
+.j-body .wrap{margin:6px 0 10px}
+.j-body hr{border:0;border-top:1px solid var(--line);margin:12px 0}
 footer{margin:28px 0 8px;color:var(--mut);font-size:12px}
 .lockbox{max-width:440px;margin:36px auto;padding:22px;background:var(--card);border:1px solid var(--line);border-radius:12px}
 .lockbox h2{margin:0 0 6px;font-size:16px;text-transform:none;letter-spacing:0;color:var(--fg)}
@@ -121,8 +139,9 @@ async function refreshBundle(){
     BUNDLE=data;LAST_IV=env.iv;return true;
   }catch(e){return !!BUNDLE}
 }
-// Static markup is injected once per unlock (re-injecting on each refresh would reset scroll/layout).
-function injectHtml(data){const c=$('content');if(data.html&&!c.dataset.inj){c.innerHTML=data.html;c.dataset.inj='1'}}
+// Re-inject markup only when encrypted HTML template actually changes (preserves scroll on data-only refreshes).
+function _htmlSig(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return s.length+':'+h}
+function injectHtml(data){const c=$('content');if(!data.html)return;const sig=_htmlSig(data.html);if(c.dataset.inj!==sig){c.innerHTML=data.html;c.dataset.inj=sig}}
 function lockDevice(){
   localStorage.removeItem(LS_PASS);PASS=null;BUNDLE=null;LAST_IV=null;KEYC={salt:null,key:null};
   $('content').style.display='none';$('lockBtn').style.display='none';
@@ -646,13 +665,85 @@ function renderEodAi(data){
     anchor.insertAdjacentElement('afterend',box);
   }
 }
+let _selJournalDate=null,_journalExpanded=false;
+function _mdInline(s){
+  let t=esc(s);
+  t=t.replace(/`([^`]+)`/g,'<code>$1</code>');
+  t=t.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+  t=t.replace(/\*([^*]+)\*/g,'<em>$1</em>');
+  t=t.replace(/(https:\/\/(?:(?!&(?:lt|gt|quot);)[^\s<>)"'])+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+  return t;
+}
+function renderMarkdownSafe(md){
+  const lines=String(md||'').replace(/\r\n/g,'\n').split('\n');
+  let out=[],i=0;
+  const splitRow=ln=>ln.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(c=>c.trim());
+  while(i<lines.length){
+    const ln=lines[i];
+    if(!ln.trim()){i++;continue}
+    if(/^---+$/.test(ln.trim())){out.push('<hr>');i++;continue}
+    if(/^###\s+/.test(ln)){out.push('<h3>'+_mdInline(ln.replace(/^###\s+/,''))+'</h3>');i++;continue}
+    if(/^##\s+/.test(ln)){out.push('<h2>'+_mdInline(ln.replace(/^##\s+/,''))+'</h2>');i++;continue}
+    if(/^>\s?/.test(ln)){
+      const bq=[];
+      while(i<lines.length&&/^>\s?/.test(lines[i])){bq.push(_mdInline(lines[i].replace(/^>\s?/,'')));i++}
+      out.push('<blockquote>'+bq.join('<br>')+'</blockquote>');
+      continue;
+    }
+    if(ln.trim().startsWith('|')&&i+1<lines.length&&/^\s*\|?[\s:-]+\|/.test(lines[i+1])){
+      const hdr=splitRow(ln);
+      i+=2;
+      const body=[];
+      while(i<lines.length&&lines[i].trim().startsWith('|')){body.push(splitRow(lines[i]));i++}
+      let tb='<div class="wrap"><table><thead><tr>'+hdr.map(h=>`<th>${_mdInline(h)}</th>`).join('')+'</tr></thead><tbody>';
+      for(const r of body)tb+='<tr>'+r.map(c=>`<td>${_mdInline(c)}</td>`).join('')+'</tr>';
+      tb+='</tbody></table></div>';
+      out.push(tb);
+      continue;
+    }
+    if(/^\s*[-*]\s+/.test(ln)){
+      const li=[];
+      while(i<lines.length&&/^\s*[-*]\s+/.test(lines[i])){li.push('<li>'+_mdInline(lines[i].replace(/^\s*[-*]\s+/,''))+'</li>');i++}
+      out.push('<ul>'+li.join('')+'</ul>');
+      continue;
+    }
+    const para=[];
+    while(i<lines.length&&lines[i].trim()&&!/^(#{2,3}\s|>\s?|---+$|\s*[-*]\s+|\|)/.test(lines[i])){para.push(_mdInline(lines[i]));i++}
+    if(para.length)out.push('<p>'+para.join('<br>')+'</p>');
+  }
+  return out.join('\n');
+}
 function renderAITradeMemory(mem){
+  const sec=$('journalsec');
+  const pbWrap=$('aiplaybooksWrap'),pbEl=$('aiplaybooks');
   const wrap=$('aimemwrap');
+  const pbs=(mem&&mem.playbooks)||{};
+  const pbKeys=['ai_catalyst','dislocation_swing','hollow_moat_short'].filter(k=>pbs[k]);
+  if(pbKeys.length){
+    pbWrap.style.display='';
+    pbEl.innerHTML=pbKeys.map(k=>{
+      const p=pbs[k];
+      const closed=Number(p.total_closed||0);
+      const wr=p.win_rate_pct!=null?`${num(p.win_rate_pct,1)}% WR`:'No closed trades yet';
+      const avgR=p.avg_r!=null?` · ${p.avg_r>=0?'+':''}${num(p.avg_r,2)}R avg`:'';
+      const pnl=closed?`<b class="${sgn(p.net_pnl_usd)}">${p.net_pnl_usd>=0?'+':''}${money(p.net_pnl_usd)}</b>`:'<span class="mut">$0</span>';
+      const ww=(p.what_works||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+      const ma=(p.mistakes_to_avoid||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+      return `<div class="pb-card"><h4><span>${esc(p.display_name||k)}</span>${pnl}</h4>`+
+        `<div class="pb-meta">${closed} closed · ${wr}${avgR}</div>`+
+        (ww?`<div><b class="pos">What Works:</b><ul>${ww}</ul></div>`:'')+
+        (ma?`<div><b class="neg">Mistakes to Avoid:</b><ul>${ma}</ul></div>`:'')+
+        (!ww&&!ma?'<div class="mut">Awaiting first closed round-trip post-mortem.</div>':'')+
+        `</div>`;
+    }).join('');
+    if(sec)sec.style.display='';
+  }else{
+    pbWrap.style.display='none';
+  }
   const entries=(mem&&mem.entries)||[];
   if(!entries.length){wrap.style.display='none';return}
   wrap.style.display='';
-  const sec=$('eodaisec');
-  if(sec&&sec.style.display==='none')sec.style.display='';
+  if(sec)sec.style.display='';
   table($('aimemtable'),[
     ['Exit Date',r=>`<small class="mut">${esc(r.exit_date)}</small>`],
     ['Strategy',r=>`<code>${esc(r.strategy)}</code>`],
@@ -663,6 +754,32 @@ function renderAITradeMemory(mem){
     ['What Went Right / Wrong',r=>`<div class="l wrap-text"><span class="pos">+</span> ${esc(r.what_went_right||'—')}<br><span class="neg">−</span> ${esc(r.what_went_wrong||'—')}</div>`],
     ['Rule Fed Into Next Trade',r=>`<div class="l mut wrap-text">${esc(r.actionable_rule||'')}</div>`],
   ],entries,'No closed AI trades journaled yet.');
+}
+function renderEodJournal(data,mem){
+  const sec=$('journalsec'),wrap=$('eodjournalwrap'),tabsEl=$('eodjournaltabs'),bodyEl=$('eodjournalbody'),subEl=$('journalsub');
+  const days=(data&&data.days)||[];
+  const nMem=Number((mem&&mem.total_entries)||((mem&&mem.entries)||[]).length||0);
+  const subParts=[];
+  if(days.length)subParts.push(`${days.length}d EOD Archive · latest ${days[0].date}`);
+  if(nMem)subParts.push(`${nMem} AI Trade Post-Mortem${nMem===1?'':'s'}`);
+  if(subEl)subEl.textContent=subParts.join(' · ')||'Archive';
+  if(!days.length){wrap.style.display='none';return}
+  wrap.style.display='';
+  if(sec)sec.style.display='';
+  if(!_selJournalDate||!days.some(d=>d.date===_selJournalDate))_selJournalDate=days[0].date;
+  const draw=()=>{
+    const cur=days.find(d=>d.date===_selJournalDate)||days[0];
+    tabsEl.innerHTML=days.map(d=>`<button type="button" class="j-tab${d.date===cur.date?' active':''}" data-jdate="${esc(d.date)}">${esc(d.date)}</button>`).join('')+
+      `<button type="button" class="btn" id="jExpandBtn" style="margin-left:auto">${_journalExpanded?'Compact View':'Expand Full Journal'}</button>`;
+    tabsEl.querySelectorAll('[data-jdate]').forEach(btn=>{
+      btn.onclick=()=>{_selJournalDate=btn.getAttribute('data-jdate');draw()};
+    });
+    const expBtn=$('jExpandBtn');
+    if(expBtn)expBtn.onclick=()=>{_journalExpanded=!_journalExpanded;bodyEl.classList.toggle('expanded',_journalExpanded);expBtn.textContent=_journalExpanded?'Compact View':'Expand Full Journal'};
+    bodyEl.classList.toggle('expanded',_journalExpanded);
+    bodyEl.innerHTML=renderMarkdownSafe(cur.markdown||'');
+  };
+  draw();
 }
 function renderTrendSleeves(data){
   const sec=$('trendsec');
@@ -716,7 +833,7 @@ function renderTrendSleeves(data){
   ],lg,'No monthly regime checks yet');
 }
 async function load(){
-  const [e2,ibkr,aicat,disloc,moat,eodai,aimem,trendSleeves,ss,stack,rrsp,qcfv2,qcf,fvt,lab,orb,meta]=await Promise.all([j('e2'),j('ibkr_paper'),j('ai_catalyst'),j('dislocation_triage'),j('hollow_moat'),j('eod_ai'),j('ai_trade_memory'),j('trend_sleeves'),j('superstack'),j('stack'),j('rrsp'),j('qcf_v2'),j('qcf'),j('fvt'),j('lab'),j('orb'),j('meta')]);
+  const [e2,ibkr,aicat,disloc,moat,eodai,eodjournal,aimem,trendSleeves,ss,stack,rrsp,qcfv2,qcf,fvt,lab,orb,meta]=await Promise.all([j('e2'),j('ibkr_paper'),j('ai_catalyst'),j('dislocation_triage'),j('hollow_moat'),j('eod_ai'),j('eod_journal'),j('ai_trade_memory'),j('trend_sleeves'),j('superstack'),j('stack'),j('rrsp'),j('qcf_v2'),j('qcf'),j('fvt'),j('lab'),j('orb'),j('meta')]);
   const s=(e2.summary||[])[0]||{};
   const sss=(ss.summary||[])[0]||{},rs=(rrsp.summary||[])[0]||{},st=(stack.summary||[])[0]||{};
   const parts=[];
@@ -727,6 +844,7 @@ async function load(){
   $('hdr').innerHTML=parts.length?parts.join(' · ')+` · as of ${esc(sss.date||rs.date||st.date||s.date)}`:'No data';
   renderEodAi(eodai);
   renderAITradeMemory(aimem);
+  renderEodJournal(eodjournal,aimem);
   renderScorecard(e2,ibkr,ss,stack,rrsp,qcfv2,qcf,fvt,trendSleeves);
   renderIBKRPaper(ibkr);
   renderAICatalyst(aicat);

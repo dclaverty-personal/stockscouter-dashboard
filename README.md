@@ -6,6 +6,7 @@ Direct URL: https://dclaverty-personal.github.io/stockscouter-dashboard/
 
 **Quick Jump Links:**
 - [EOD AI Summary (Actual vs. Expected)](https://dclaverty-personal.github.io/stockscouter-dashboard/#eodaisec)
+- [Daily EOD Journal & AI Trade Memory](https://dclaverty-personal.github.io/stockscouter-dashboard/#journalsec)
 - [Live vs. SPY Scorecard](https://dclaverty-personal.github.io/stockscouter-dashboard/#scorecard)
 - [IBKR Real-Fill vs. Model](https://dclaverty-personal.github.io/stockscouter-dashboard/#ibkrsec)
 - [AI Catalyst 100k](https://dclaverty-personal.github.io/stockscouter-dashboard/#aicatsec)
