@@ -372,7 +372,7 @@ function renderIBKRPaper(data){
     ['Total bp',r=>`${(r.total_cost_bp||0)>=0?'+':''}${num(r.total_cost_bp,2)}`],
   ],data.fills||[],'No IBKR fills logged yet');
 }
-function renderScorecard(e2,ibkr,ss,stack,rrsp,qcfv2,qcf,fvt,trendSleeves){
+function renderScorecard(e2,ibkr,ss,stack,rrsp,qcfv2,qcf,fvt,trendSleeves,orb){
   const rows=[];
   const add=(name,href,style,s,spyKey,exVal,bt)=>{
     if(!s||!s.date)return;
@@ -395,6 +395,8 @@ function renderScorecard(e2,ibkr,ss,stack,rrsp,qcfv2,qcf,fvt,trendSleeves){
   add('Adaptive Stack 150','#stacksec','Dual-Engine 1.5× (Margin/Futures)',(stack.summary||[])[0],'spy_return',(stack.summary||[])[0]?.excess_return,'+14.8% / -26% DD');
   add('QCF-50','#qcfsec','Long-Only Top-1,000 US (RRSP OK)',(qcf.summary||[])[0],'spy_return',(qcf.summary||[])[0]?.excess_return,'+12.4% / -46% DD');
   add('FVT-50','#fvtsec','Long-Only All-Cap EW',(fvt.summary||[])[0],'spy_return',(fvt.summary||[])[0]?.excess_return,'+10.1% / -41% DD');
+  const os=(orb&&orb.summary||[])[0];
+  add('Breakout Bot (ORB)','#orbsec','30m ORB + VWAP Intraday (Moomoo Paper)',os,'spy_return',os?.excess_return,'1yr Replay -0.5%/wk OOS (#40)');
   const es=(e2.summary||[])[0];
   add('E2 (CAD)','#e2sec','Microcaps + Hedged SPY (CAD)',es,'spy_hedged_return',es&&es.return!=null&&es.spy_hedged_return!=null?es.return-es.spy_hedged_return:null,'2014–19 FAIL (#59)');
   table($('cmp'),[
@@ -845,7 +847,7 @@ async function load(){
   renderEodAi(eodai);
   renderAITradeMemory(aimem);
   renderEodJournal(eodjournal,aimem);
-  renderScorecard(e2,ibkr,ss,stack,rrsp,qcfv2,qcf,fvt,trendSleeves);
+  renderScorecard(e2,ibkr,ss,stack,rrsp,qcfv2,qcf,fvt,trendSleeves,orb);
   renderIBKRPaper(ibkr);
   renderAICatalyst(aicat);
   renderDislocation(disloc);
@@ -870,7 +872,29 @@ async function load(){
   table($('hold'),[['Ticker',r=>esc(r.ticker||r.symbol)],['Qty',r=>num(r.qty??r.shares)],['Entry',r=>num(r.entry??r.cost,2)],['Last',r=>num(r.last??r.price,2)],['P&L %',r=>{const v=r.pnl_pct??r.return;return `<span class="${sgn(v)}">${v==null?'–':pct(v)}</span>`}]],e2.positions||[],'No open positions. Cash is in hedged SPY.');
   const rows=labRows(lab);
   table($('lab'),[['Track',r=>esc(r._t)],['Trades',r=>num(r.n)],['Hit 3R %',r=>r.n?num(r.targets/r.n*100,0)+'%':'–'],['Net R/trade',r=>r.n?num(r.sum_r/r.n,2):'–'],['Total P&L',r=>pnlc(r.cum_pnl)],['Today P&L',r=>pnlc(r.today_pnl??r.day_pnl??r.today)],['Open',r=>num(r._open)],['Halted',r=>r.halted?'Yes':'No']],rows,'Lab starts trading 23 Nov');
-  $('orbd').textContent=orb.date?'· '+orb.date:'';
+  const os=(orb.summary||[])[0]||{};
+  $('orbd').textContent=os.start&&os.date?`· since ${os.start} (as of ${os.date})`:(orb.date?'· '+orb.date:'');
+  $('orbtiles').innerHTML=os.date?[
+    ['Value (USD)',money(os.value),''],
+    ['Return',pct(os.return,2),sgn(os.return)],
+    ['SPY (Same Window)',pct(os.spy_return,2),sgn(os.spy_return)],
+    ['vs SPY (Alpha)',pct(os.excess_return,2),sgn(os.excess_return)],
+    ['Drawdown',pct(os.drawdown,2),sgn(os.drawdown)],
+    ['Last Day',pct(os.day_change,2),sgn(os.day_change)],
+    ['Win Rate / Trades',os.trades?`${num((os.win_rate||0)*100,0)}% (${os.winners}/${os.trades} · ${os.days}d)`:'–',''],
+  ].map(t=>`<div class="tile"><span>${t[0]}</span><b class="${t[2]}">${t[1]}</b></div>`).join(''):'';
+  lineChart($('orbchart'),orb.equity||[],[['value','--c1','Breakout Bot (ORB)'],['spy_value','--c2','SPY (USD)']],'Breakout bot cumulative value vs SPY in USD');
+  const oh=(orb.daily||[]).slice().reverse();
+  table($('orbhist'),[
+    ['Date',r=>esc(r.date)+(r.note?` <small class="mut">(${esc(r.note)})</small>`:'')],
+    ['Trades',r=>num(r.trades,0)],
+    ['Win %',r=>r.trades?`${num(r.winners/r.trades*100,0)}%`:'–'],
+    ['Day P&L',r=>pnlc(r.pnl)],
+    ['Day %',r=>`<span class="${sgn(r.return_pct)}">${r.return_pct>=0?'+':''}${num(r.return_pct,2)}%</span>`],
+    ['Cum P&L',r=>pnlc(r.cum_pnl)],
+    ['Equity',r=>money(r.value)],
+    ['vs SPY',r=>r.excess_pct==null?'–':`<span class="${sgn(r.excess_pct)}">${r.excess_pct>=0?'+':''}${num(r.excess_pct,2)}%</span>`],
+  ],oh,'No daily history yet');
   const tr=orb.trades||[];
   $('orbasof').textContent=orb.as_of?`· as of ${orb.as_of} ET · open P&L `+(orb.open_pnl==null?'–':(orb.open_pnl>=0?'+':'')+Math.round(orb.open_pnl).toLocaleString()):'';
   table($('orbopen'),[['Ticker',r=>esc(r.ticker)],['Side',r=>r.dir===-1?'Short':'Long'],['Qty',r=>num(r.qty)],['In',r=>num(r.entry,2)],['Last',r=>num(r.last,2)],['Stop',r=>num(r.stop,2)],['Target',r=>num(r.target,2)],['P&L',r=>pnlc(r.pnl)]],orb.open||[],'No open positions');
