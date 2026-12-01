@@ -36,8 +36,8 @@
    "entry_time": "10:07",
    "stop": 170.33,
    "target": 174.62,
-   "last": 173.56,
-   "pnl": 630.72
+   "last": 173.545,
+   "pnl": 626.34
   },
   {
    "ticker": "AMZN",
@@ -47,8 +47,8 @@
    "entry_time": "10:08",
    "stop": 254.39,
    "target": 267.58,
-   "last": 259.99,
-   "pnl": 446.2
+   "last": 259.95,
+   "pnl": 438.44
   },
   {
    "ticker": "XOM",
@@ -58,8 +58,8 @@
    "entry_time": "10:08",
    "stop": 164.31,
    "target": 157.4,
-   "last": 162.48,
-   "pnl": 30.7
+   "last": 162.5592,
+   "pnl": 6.39
   },
   {
    "ticker": "RIVN",
@@ -69,8 +69,8 @@
    "entry_time": "10:11",
    "stop": 12.37,
    "target": 13.19,
-   "last": 12.5,
-   "pnl": -298.2
+   "last": 12.505,
+   "pnl": -278.32
   },
   {
    "ticker": "PLTR",
@@ -80,10 +80,10 @@
    "entry_time": "10:38",
    "stop": 174.8,
    "target": 189.06,
-   "last": 180.51,
-   "pnl": 600.6
+   "last": 180.475,
+   "pnl": 590.8
   }
  ],
- "open_pnl": 1410.02,
- "as_of": "14:03"
+ "open_pnl": 1383.65,
+ "as_of": "14:09"
 }
