@@ -1,0 +1,65 @@
+{
+ "date": "2026-12-01",
+ "trades": [],
+ "realized": 0.0,
+ "return_pct": 0.0,
+ "open": [
+  {
+   "ticker": "IWM",
+   "dir": -1,
+   "qty": 182,
+   "entry": 273.6401,
+   "entry_time": "10:01",
+   "stop": 274.46,
+   "target": 271.18,
+   "last": 273.15,
+   "pnl": 89.2
+  },
+  {
+   "ticker": "BA",
+   "dir": 1,
+   "qty": 292,
+   "entry": 171.4,
+   "entry_time": "10:07",
+   "stop": 170.33,
+   "target": 174.62,
+   "last": 171.87,
+   "pnl": 137.24
+  },
+  {
+   "ticker": "AMZN",
+   "dir": 1,
+   "qty": 194,
+   "entry": 257.69,
+   "entry_time": "10:08",
+   "stop": 254.39,
+   "target": 267.58,
+   "last": 255.0,
+   "pnl": -521.86
+  },
+  {
+   "ticker": "XOM",
+   "dir": -1,
+   "qty": 307,
+   "entry": 162.58,
+   "entry_time": "10:08",
+   "stop": 164.31,
+   "target": 157.4,
+   "last": 163.03,
+   "pnl": -138.15
+  },
+  {
+   "ticker": "RIVN",
+   "dir": 1,
+   "qty": 3976,
+   "entry": 12.575,
+   "entry_time": "10:11",
+   "stop": 12.37,
+   "target": 13.19,
+   "last": 12.52,
+   "pnl": -218.68
+  }
+ ],
+ "open_pnl": -652.25,
+ "as_of": "10:24"
+}
