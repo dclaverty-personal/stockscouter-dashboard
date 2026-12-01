@@ -88,19 +88,19 @@
   },
   "SWEEP-v1": {
    "sleeve": 100000,
-   "cum_pnl": -3139.74,
-   "n": 37,
+   "cum_pnl": -3472.93,
+   "n": 38,
    "wins": 10,
    "targets": 10,
-   "stops": 27,
+   "stops": 28,
    "eods": 0,
    "others": 0,
-   "sum_r": -8.405900000000003,
-   "sum_r_model": -26.898999999999997,
+   "sum_r": -9.441700000000003,
+   "sum_r_model": -28.687299999999997,
    "week": "2026-W49",
-   "week_pnl": -390.94000000000005,
+   "week_pnl": -724.1300000000001,
    "today": "2026-12-01",
-   "today_pnl": -738.62,
+   "today_pnl": -1071.81,
    "halted": false
   }
  },
@@ -255,39 +255,6 @@
     ]
    }
   },
-  "SWEEP-v1": {
-   "US.AVGO": {
-    "track": "SWEEP-v1",
-    "ticker": "AVGO",
-    "code": "US.AVGO",
-    "dir": -1,
-    "qty": 286,
-    "entry": 338.575,
-    "entry_time": "10:49",
-    "risk_ps": 1.124764999999968,
-    "stop": 339.69976499999996,
-    "target": 336.32547000000005,
-    "emergency_stop": 341.9492949999999,
-    "emergency_order": null,
-    "order": "1031726",
-    "stop_pct": 0.332,
-    "ctx": {
-     "dow": "Tue",
-     "bucket": "10:30-12:00",
-     "spy_ret_open": 0.905,
-     "spy_vs_vwap_pct": 0.283,
-     "spy_above_vwap": true,
-     "vix": null,
-     "vix_prev_close": null,
-     "vix_chg_open": null,
-     "gap_pct": 2.65,
-     "rel_vol": 0.116,
-     "event_day": ""
-    },
-    "signal_time": "10:49",
-    "sweep_level": 339.25,
-    "vwap": 334.5553
-   }
-  }
+  "SWEEP-v1": {}
  }
 }
