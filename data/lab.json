@@ -88,19 +88,19 @@
   },
   "SWEEP-v1": {
    "sleeve": 100000,
-   "cum_pnl": -4228.19,
-   "n": 39,
+   "cum_pnl": -4436.929999999999,
+   "n": 40,
    "wins": 10,
    "targets": 10,
    "stops": 29,
    "eods": 0,
-   "others": 0,
-   "sum_r": -10.977000000000002,
-   "sum_r_model": -30.712999999999997,
+   "others": 1,
+   "sum_r": -11.496800000000002,
+   "sum_r_model": -31.709199999999996,
    "week": "2026-W49",
-   "week_pnl": -1479.39,
+   "week_pnl": -1688.13,
    "today": "2026-12-01",
-   "today_pnl": -1827.07,
+   "today_pnl": -2035.81,
    "halted": false
   }
  },
@@ -255,39 +255,6 @@
     ]
    }
   },
-  "SWEEP-v1": {
-   "US.COIN": {
-    "track": "SWEEP-v1",
-    "ticker": "COIN",
-    "code": "US.COIN",
-    "dir": -1,
-    "qty": 852,
-    "entry": 112.285,
-    "entry_time": "12:00",
-    "risk_ps": 0.47135000000000105,
-    "stop": 112.75635,
-    "target": 111.3423,
-    "emergency_stop": 113.69905,
-    "emergency_order": null,
-    "order": "1032016",
-    "stop_pct": 0.42,
-    "ctx": {
-     "dow": "Tue",
-     "bucket": "12:00-14:00",
-     "spy_ret_open": 1.065,
-     "spy_vs_vwap_pct": 0.224,
-     "spy_above_vwap": true,
-     "vix": null,
-     "vix_prev_close": null,
-     "vix_chg_open": null,
-     "gap_pct": 6.97,
-     "rel_vol": 0.298,
-     "event_day": ""
-    },
-    "signal_time": "12:00",
-    "sweep_level": 112.671,
-    "vwap": 111.719
-   }
-  }
+  "SWEEP-v1": {}
  }
 }
