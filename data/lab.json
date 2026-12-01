@@ -255,6 +255,39 @@
     ]
    }
   },
-  "SWEEP-v1": {}
+  "SWEEP-v1": {
+   "US.AVGO": {
+    "track": "SWEEP-v1",
+    "ticker": "AVGO",
+    "code": "US.AVGO",
+    "dir": -1,
+    "qty": 286,
+    "entry": 338.575,
+    "entry_time": "10:49",
+    "risk_ps": 1.124764999999968,
+    "stop": 339.69976499999996,
+    "target": 336.32547000000005,
+    "emergency_stop": 341.9492949999999,
+    "emergency_order": null,
+    "order": "1031726",
+    "stop_pct": 0.332,
+    "ctx": {
+     "dow": "Tue",
+     "bucket": "10:30-12:00",
+     "spy_ret_open": 0.905,
+     "spy_vs_vwap_pct": 0.283,
+     "spy_above_vwap": true,
+     "vix": null,
+     "vix_prev_close": null,
+     "vix_chg_open": null,
+     "gap_pct": 2.65,
+     "rel_vol": 0.116,
+     "event_day": ""
+    },
+    "signal_time": "10:49",
+    "sweep_level": 339.25,
+    "vwap": 334.5553
+   }
+  }
  }
 }
