@@ -1,0 +1,21 @@
+{
+ "date": "2026-12-01",
+ "trades": [],
+ "realized": 0.0,
+ "return_pct": 0.0,
+ "open": [
+  {
+   "ticker": "IWM",
+   "dir": -1,
+   "qty": 182,
+   "entry": 273.6401,
+   "entry_time": "10:01",
+   "stop": 274.46,
+   "target": 271.18,
+   "last": 273.16,
+   "pnl": 87.38
+  }
+ ],
+ "open_pnl": 87.38,
+ "as_of": "10:07"
+}
