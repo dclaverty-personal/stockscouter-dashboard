@@ -110,6 +110,39 @@
   "SIP-noL2-v1": {},
   "IMB-v1": {},
   "CF-v2": {},
-  "SWEEP-v1": {}
+  "SWEEP-v1": {
+   "US.MSFT": {
+    "track": "SWEEP-v1",
+    "ticker": "MSFT",
+    "code": "US.MSFT",
+    "dir": 1,
+    "qty": 203,
+    "entry": 479.965,
+    "entry_time": "10:18",
+    "risk_ps": 1.6342849999999771,
+    "stop": 478.330715,
+    "target": 483.23356999999993,
+    "emergency_stop": 475.06214500000004,
+    "emergency_order": null,
+    "order": "1031540",
+    "stop_pct": 0.341,
+    "ctx": {
+     "dow": "Tue",
+     "bucket": "09:30-10:30",
+     "spy_ret_open": 0.424,
+     "spy_vs_vwap_pct": -0.095,
+     "spy_above_vwap": false,
+     "vix": null,
+     "vix_prev_close": null,
+     "vix_chg_open": null,
+     "gap_pct": -0.58,
+     "rel_vol": 0.12,
+     "event_day": ""
+    },
+    "signal_time": "10:18",
+    "sweep_level": 479.0,
+    "vwap": 482.426
+   }
+  }
  }
 }
