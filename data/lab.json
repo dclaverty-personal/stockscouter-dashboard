@@ -253,6 +253,42 @@
      647.85,
      650.36
     ]
+   },
+   "US.NFLX": {
+    "track": "CF-v2",
+    "ticker": "NFLX",
+    "code": "US.NFLX",
+    "dir": -1,
+    "qty": 6,
+    "entry": 60.845,
+    "entry_time": "14:42",
+    "risk_ps": 0.1700000000000017,
+    "stop": 61.015,
+    "target": 60.334999999999994,
+    "emergency_stop": 61.355000000000004,
+    "emergency_order": null,
+    "order": "1032547",
+    "stop_pct": 0.279,
+    "ctx": {
+     "dow": "Tue",
+     "bucket": "14:00-16:00",
+     "spy_ret_open": 0.727,
+     "spy_vs_vwap_pct": 0.2,
+     "spy_above_vwap": true,
+     "vix": null,
+     "vix_prev_close": null,
+     "vix_chg_open": null,
+     "gap_pct": -0.86,
+     "rel_vol": 0.318,
+     "event_day": ""
+    },
+    "signal_time": "14:42",
+    "cf_main": -11594902,
+    "vwap": 61.2915,
+    "prior15": [
+     60.86,
+     61.015
+    ]
    }
   },
   "SWEEP-v1": {}
