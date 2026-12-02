@@ -219,6 +219,42 @@
      25.185,
      25.3699
     ]
+   },
+   "US.SOFI": {
+    "track": "CF-v3",
+    "ticker": "SOFI",
+    "code": "US.SOFI",
+    "dir": 1,
+    "qty": 2528,
+    "entry": 14.004,
+    "entry_time": "11:08",
+    "risk_ps": 0.12399999999999878,
+    "stop": 13.88,
+    "target": 14.375999999999996,
+    "emergency_stop": 13.632000000000003,
+    "emergency_order": null,
+    "order": "1033943",
+    "stop_pct": 0.885,
+    "ctx": {
+     "dow": "Wed",
+     "bucket": "10:30-12:00",
+     "spy_ret_open": 0.042,
+     "spy_vs_vwap_pct": 0.079,
+     "spy_above_vwap": true,
+     "vix": null,
+     "vix_prev_close": null,
+     "vix_chg_open": null,
+     "gap_pct": -0.87,
+     "rel_vol": 0.164,
+     "event_day": ""
+    },
+    "signal_time": "11:08",
+    "cf_main": 2994260,
+    "vwap": 13.8822,
+    "prior15": [
+     13.88,
+     13.9899
+    ]
    }
   }
  }
