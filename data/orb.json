@@ -1,0 +1,65 @@
+{
+ "date": "2026-12-02",
+ "trades": [],
+ "realized": 0.0,
+ "return_pct": 0.0,
+ "open": [
+  {
+   "ticker": "NFLX",
+   "dir": -1,
+   "qty": 831,
+   "entry": 60.13,
+   "entry_time": "10:01",
+   "stop": 60.72,
+   "target": 58.36,
+   "last": 59.81,
+   "pnl": 265.92
+  },
+  {
+   "ticker": "DKNG",
+   "dir": -1,
+   "qty": 2874,
+   "entry": 17.395,
+   "entry_time": "10:01",
+   "stop": 17.56,
+   "target": 16.9,
+   "last": 17.4,
+   "pnl": -14.37
+  },
+  {
+   "ticker": "NVDA",
+   "dir": -1,
+   "qty": 333,
+   "entry": 150.08,
+   "entry_time": "10:02",
+   "stop": 151.79,
+   "target": 144.95,
+   "last": 150.355,
+   "pnl": -91.57
+  },
+  {
+   "ticker": "GOOGL",
+   "dir": -1,
+   "qty": 170,
+   "entry": 293.797,
+   "entry_time": "10:02",
+   "stop": 296.95,
+   "target": 284.34,
+   "last": 293.64,
+   "pnl": 26.69
+  },
+  {
+   "ticker": "PANW",
+   "dir": 1,
+   "qty": 126,
+   "entry": 396.415,
+   "entry_time": "10:02",
+   "stop": 391.41,
+   "target": 411.43,
+   "last": 397.71,
+   "pnl": 163.17
+  }
+ ],
+ "open_pnl": 349.84,
+ "as_of": "10:03"
+}
