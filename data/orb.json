@@ -12,8 +12,8 @@
    "entry_time": "10:01",
    "stop": 60.72,
    "target": 58.36,
-   "last": 59.81,
-   "pnl": 265.92
+   "last": 59.7701,
+   "pnl": 299.08
   },
   {
    "ticker": "DKNG",
@@ -23,8 +23,8 @@
    "entry_time": "10:01",
    "stop": 17.56,
    "target": 16.9,
-   "last": 17.4,
-   "pnl": -14.37
+   "last": 17.465,
+   "pnl": -201.18
   },
   {
    "ticker": "NVDA",
@@ -34,8 +34,8 @@
    "entry_time": "10:02",
    "stop": 151.79,
    "target": 144.95,
-   "last": 150.355,
-   "pnl": -91.57
+   "last": 150.82,
+   "pnl": -246.42
   },
   {
    "ticker": "GOOGL",
@@ -45,8 +45,8 @@
    "entry_time": "10:02",
    "stop": 296.95,
    "target": 284.34,
-   "last": 293.64,
-   "pnl": 26.69
+   "last": 293.44,
+   "pnl": 60.69
   },
   {
    "ticker": "PANW",
@@ -56,10 +56,10 @@
    "entry_time": "10:02",
    "stop": 391.41,
    "target": 411.43,
-   "last": 397.71,
-   "pnl": 163.17
+   "last": 400.35,
+   "pnl": 495.81
   }
  ],
- "open_pnl": 349.84,
- "as_of": "10:03"
+ "open_pnl": 407.98,
+ "as_of": "10:09"
 }
