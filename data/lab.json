@@ -109,7 +109,81 @@
   "SIP-OW-v1": {},
   "SIP-noL2-v1": {},
   "IMB-v1": {},
-  "CF-v2": {},
-  "CF-v3": {}
+  "CF-v2": {
+   "US.SMCI": {
+    "track": "CF-v2",
+    "ticker": "SMCI",
+    "code": "US.SMCI",
+    "dir": 1,
+    "qty": 2659,
+    "entry": 25.38,
+    "entry_time": "10:47",
+    "risk_ps": 0.19500000000000028,
+    "stop": 25.185,
+    "target": 25.965,
+    "emergency_stop": 24.794999999999998,
+    "emergency_order": null,
+    "order": "1033862",
+    "stop_pct": 0.768,
+    "ctx": {
+     "dow": "Wed",
+     "bucket": "10:30-12:00",
+     "spy_ret_open": 0.149,
+     "spy_vs_vwap_pct": -0.077,
+     "spy_above_vwap": false,
+     "vix": null,
+     "vix_prev_close": null,
+     "vix_chg_open": null,
+     "gap_pct": -2.83,
+     "rel_vol": 0.119,
+     "event_day": ""
+    },
+    "signal_time": "10:47",
+    "cf_main": 4619334,
+    "vwap": 25.2854,
+    "prior15": [
+     25.185,
+     25.3699
+    ]
+   }
+  },
+  "CF-v3": {
+   "US.SMCI": {
+    "track": "CF-v3",
+    "ticker": "SMCI",
+    "code": "US.SMCI",
+    "dir": 1,
+    "qty": 2564,
+    "entry": 25.38,
+    "entry_time": "10:47",
+    "risk_ps": 0.19500000000000028,
+    "stop": 25.185,
+    "target": 25.965,
+    "emergency_stop": 24.794999999999998,
+    "emergency_order": null,
+    "order": "1033863",
+    "stop_pct": 0.768,
+    "ctx": {
+     "dow": "Wed",
+     "bucket": "10:30-12:00",
+     "spy_ret_open": 0.149,
+     "spy_vs_vwap_pct": -0.077,
+     "spy_above_vwap": false,
+     "vix": null,
+     "vix_prev_close": null,
+     "vix_chg_open": null,
+     "gap_pct": -2.83,
+     "rel_vol": 0.119,
+     "event_day": ""
+    },
+    "signal_time": "10:47",
+    "cf_main": 4619334,
+    "vwap": 25.2854,
+    "prior15": [
+     25.185,
+     25.3699
+    ]
+   }
+  }
  }
 }
