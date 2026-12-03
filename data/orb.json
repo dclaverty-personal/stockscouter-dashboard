@@ -1,0 +1,181 @@
+{
+ "date": "2026-12-03",
+ "trades": [
+  {
+   "ticker": "META",
+   "dir": -1,
+   "qty": 79,
+   "entry": 627.72,
+   "entry_time": "10:02",
+   "risk_ps": 4.4515499999999975,
+   "stop": 632.17155,
+   "target": 614.36535,
+   "range": [
+    636.97,
+    628.2501
+   ],
+   "vwap": 631.98,
+   "order": "1035371",
+   "last": 632.335,
+   "exit": 632.25,
+   "exit_time": "10:48",
+   "why": "stop",
+   "pnl": -357.87,
+   "r": -1.02,
+   "exit_order": "1035550"
+  },
+  {
+   "ticker": "AVGO",
+   "dir": -1,
+   "qty": 147,
+   "entry": 339.13,
+   "entry_time": "10:11",
+   "risk_ps": 3.1274999999999977,
+   "stop": 342.2575,
+   "target": 329.7475,
+   "range": [
+    345.315,
+    339.2
+   ],
+   "vwap": 341.6,
+   "order": "1035412",
+   "last": 342.56,
+   "exit": 342.56,
+   "exit_time": "11:01",
+   "why": "stop",
+   "pnl": -504.21,
+   "r": -1.1,
+   "exit_order": "1035619"
+  },
+  {
+   "ticker": "MSTR",
+   "dir": 1,
+   "qty": 675,
+   "entry": 74.137,
+   "entry_time": "11:02",
+   "risk_ps": 1.4798,
+   "stop": 72.6572,
+   "target": 78.5764,
+   "range": [
+    73.86,
+    70.2
+   ],
+   "vwap": 72.2,
+   "order": "1035626",
+   "last": 72.65,
+   "exit": 72.71,
+   "exit_time": "12:07",
+   "why": "stop",
+   "pnl": -963.23,
+   "r": -0.96,
+   "exit_order": "1036074"
+  },
+  {
+   "ticker": "PLTR",
+   "dir": 1,
+   "qty": 271,
+   "entry": 183.98,
+   "entry_time": "10:01",
+   "risk_ps": 1.7453999999999894,
+   "stop": 182.2346,
+   "target": 189.21619999999996,
+   "range": [
+    183.86,
+    180.93
+   ],
+   "vwap": 182.6,
+   "order": "1035368",
+   "last": 182.219,
+   "exit": 182.135,
+   "exit_time": "13:19",
+   "why": "stop",
+   "pnl": -499.99,
+   "r": -1.06,
+   "exit_order": "1036295"
+  },
+  {
+   "ticker": "BA",
+   "dir": -1,
+   "qty": 291,
+   "entry": 171.635,
+   "entry_time": "10:04",
+   "risk_ps": 0.8746500000000026,
+   "stop": 172.50965,
+   "target": 169.01104999999998,
+   "range": [
+    173.2893,
+    171.66
+   ],
+   "vwap": 172.18,
+   "order": "1035380",
+   "last": 172.54,
+   "exit": 172.56,
+   "exit_time": "13:33",
+   "why": "stop",
+   "pnl": -269.18,
+   "r": -1.06,
+   "exit_order": "1036350"
+  }
+ ],
+ "realized": -2594.48,
+ "return_pct": -1.297,
+ "open": [
+  {
+   "ticker": "HOOD",
+   "dir": 1,
+   "qty": 687,
+   "entry": 72.84,
+   "entry_time": "10:05",
+   "stop": 71.39,
+   "target": 77.2,
+   "last": 73.225,
+   "pnl": 264.49
+  },
+  {
+   "ticker": "QQQ",
+   "dir": 1,
+   "qty": 74,
+   "entry": 669.2,
+   "entry_time": "10:49",
+   "stop": 666.19,
+   "target": 678.23,
+   "last": 672.35,
+   "pnl": 233.1
+  },
+  {
+   "ticker": "GOOGL",
+   "dir": 1,
+   "qty": 171,
+   "entry": 291.72,
+   "entry_time": "12:08",
+   "stop": 290.12,
+   "target": 296.53,
+   "last": 291.12,
+   "pnl": -102.6
+  },
+  {
+   "ticker": "NVDA",
+   "dir": 1,
+   "qty": 333,
+   "entry": 149.865,
+   "entry_time": "13:22",
+   "stop": 147.82,
+   "target": 155.99,
+   "last": 149.78,
+   "pnl": -28.31
+  },
+  {
+   "ticker": "SMCI",
+   "dir": -1,
+   "qty": 1933,
+   "entry": 25.845,
+   "entry_time": "13:36",
+   "stop": 26.3,
+   "target": 24.49,
+   "last": 25.96,
+   "pnl": -222.3
+  }
+ ],
+ "open_pnl": 144.38,
+ "as_of": "15:25"
+}
