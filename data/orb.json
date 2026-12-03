@@ -1,8 +1,32 @@
 {
  "date": "2026-12-03",
- "trades": [],
- "realized": 0,
- "return_pct": 0.0,
+ "trades": [
+  {
+   "ticker": "META",
+   "dir": -1,
+   "qty": 79,
+   "entry": 627.72,
+   "entry_time": "10:02",
+   "risk_ps": 4.4515499999999975,
+   "stop": 632.17155,
+   "target": 614.36535,
+   "range": [
+    636.97,
+    628.2501
+   ],
+   "vwap": 631.98,
+   "order": "1035371",
+   "last": 632.335,
+   "exit": 632.25,
+   "exit_time": "10:48",
+   "why": "stop",
+   "pnl": -357.87,
+   "r": -1.02,
+   "exit_order": "1035550"
+  }
+ ],
+ "realized": -357.87,
+ "return_pct": -0.179,
  "open": [
   {
    "ticker": "PLTR",
@@ -12,19 +36,8 @@
    "entry_time": "10:01",
    "stop": 182.23,
    "target": 189.22,
-   "last": 183.12,
-   "pnl": -233.06
-  },
-  {
-   "ticker": "META",
-   "dir": -1,
-   "qty": 79,
-   "entry": 627.72,
-   "entry_time": "10:02",
-   "stop": 632.17,
-   "target": 614.37,
-   "last": 632.04,
-   "pnl": -341.28
+   "last": 182.88,
+   "pnl": -298.1
   },
   {
    "ticker": "BA",
@@ -34,8 +47,8 @@
    "entry_time": "10:04",
    "stop": 172.51,
    "target": 169.01,
-   "last": 171.71,
-   "pnl": -21.83
+   "last": 171.78,
+   "pnl": -42.2
   },
   {
    "ticker": "HOOD",
@@ -45,8 +58,8 @@
    "entry_time": "10:05",
    "stop": 71.39,
    "target": 77.2,
-   "last": 73.16,
-   "pnl": 219.84
+   "last": 73.34,
+   "pnl": 343.5
   },
   {
    "ticker": "AVGO",
@@ -56,10 +69,21 @@
    "entry_time": "10:11",
    "stop": 342.26,
    "target": 329.75,
-   "last": 340.005,
-   "pnl": -128.62
+   "last": 340.73,
+   "pnl": -235.2
+  },
+  {
+   "ticker": "QQQ",
+   "dir": 1,
+   "qty": 74,
+   "entry": 669.2,
+   "entry_time": "10:49",
+   "stop": 666.19,
+   "target": 678.23,
+   "last": 670.53,
+   "pnl": 98.42
   }
  ],
- "open_pnl": -504.95,
- "as_of": "10:47"
+ "open_pnl": -133.58,
+ "as_of": "10:56"
 }
