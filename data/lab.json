@@ -145,6 +145,42 @@
      176.67,
      179.48
     ]
+   },
+   "US.META": {
+    "track": "CF-v2",
+    "ticker": "META",
+    "code": "US.META",
+    "dir": -1,
+    "qty": 118,
+    "entry": 632.4,
+    "entry_time": "11:51",
+    "risk_ps": 2.819900000000075,
+    "stop": 635.2199,
+    "target": 623.9402999999998,
+    "emergency_stop": 640.8597000000002,
+    "emergency_order": null,
+    "order": "1035977",
+    "stop_pct": 0.446,
+    "ctx": {
+     "dow": "Thu",
+     "bucket": "10:30-12:00",
+     "spy_ret_open": 0.11,
+     "spy_vs_vwap_pct": 0.368,
+     "spy_above_vwap": true,
+     "vix": null,
+     "vix_prev_close": null,
+     "vix_chg_open": null,
+     "gap_pct": -1.46,
+     "rel_vol": 0.179,
+     "event_day": ""
+    },
+    "signal_time": "11:51",
+    "cf_main": -23440702,
+    "vwap": 632.7535,
+    "prior15": [
+     633.01,
+     635.2199
+    ]
    }
   },
   "CF-v3": {
