@@ -145,6 +145,42 @@
      176.67,
      179.48
     ]
+   },
+   "US.TSLA": {
+    "track": "CF-v2",
+    "ticker": "TSLA",
+    "code": "US.TSLA",
+    "dir": 1,
+    "qty": 174,
+    "entry": 425.424,
+    "entry_time": "10:55",
+    "risk_ps": 1.6239999999999668,
+    "stop": 423.8,
+    "target": 430.2959999999999,
+    "emergency_stop": 420.5520000000001,
+    "emergency_order": null,
+    "order": "1035581",
+    "stop_pct": 0.382,
+    "ctx": {
+     "dow": "Thu",
+     "bucket": "10:30-12:00",
+     "spy_ret_open": -0.18,
+     "spy_vs_vwap_pct": 0.137,
+     "spy_above_vwap": true,
+     "vix": null,
+     "vix_prev_close": null,
+     "vix_chg_open": null,
+     "gap_pct": -1.08,
+     "rel_vol": 0.154,
+     "event_day": ""
+    },
+    "signal_time": "10:55",
+    "cf_main": 45594583,
+    "vwap": 423.3924,
+    "prior15": [
+     423.8,
+     425.45
+    ]
    }
   },
   "CF-v3": {
@@ -182,6 +218,42 @@
     "prior15": [
      176.67,
      179.48
+    ]
+   },
+   "US.COIN": {
+    "track": "CF-v3",
+    "ticker": "COIN",
+    "code": "US.COIN",
+    "dir": 1,
+    "qty": 309,
+    "entry": 100.63,
+    "entry_time": "10:59",
+    "risk_ps": 1.8188999999999993,
+    "stop": 98.8111,
+    "target": 106.0867,
+    "emergency_stop": 95.1733,
+    "emergency_order": null,
+    "order": "1035612",
+    "stop_pct": 1.808,
+    "ctx": {
+     "dow": "Thu",
+     "bucket": "10:30-12:00",
+     "spy_ret_open": -0.177,
+     "spy_vs_vwap_pct": 0.187,
+     "spy_above_vwap": true,
+     "vix": null,
+     "vix_prev_close": null,
+     "vix_chg_open": null,
+     "gap_pct": -9.36,
+     "rel_vol": 0.527,
+     "event_day": ""
+    },
+    "signal_time": "10:59",
+    "cf_main": 6517550,
+    "vwap": 98.5501,
+    "prior15": [
+     98.8111,
+     100.13
     ]
    }
   }
