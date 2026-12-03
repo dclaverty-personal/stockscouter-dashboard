@@ -1,0 +1,65 @@
+{
+ "date": "2026-12-03",
+ "trades": [],
+ "realized": 0,
+ "return_pct": 0.0,
+ "open": [
+  {
+   "ticker": "PLTR",
+   "dir": 1,
+   "qty": 271,
+   "entry": 183.98,
+   "entry_time": "10:01",
+   "stop": 182.23,
+   "target": 189.22,
+   "last": 182.95,
+   "pnl": -279.13
+  },
+  {
+   "ticker": "META",
+   "dir": -1,
+   "qty": 79,
+   "entry": 627.72,
+   "entry_time": "10:02",
+   "stop": 632.17,
+   "target": 614.37,
+   "last": 628.215,
+   "pnl": -39.11
+  },
+  {
+   "ticker": "BA",
+   "dir": -1,
+   "qty": 291,
+   "entry": 171.635,
+   "entry_time": "10:04",
+   "stop": 172.51,
+   "target": 169.01,
+   "last": 171.475,
+   "pnl": 46.56
+  },
+  {
+   "ticker": "HOOD",
+   "dir": 1,
+   "qty": 687,
+   "entry": 72.84,
+   "entry_time": "10:05",
+   "stop": 71.39,
+   "target": 77.2,
+   "last": 72.44,
+   "pnl": -274.8
+  },
+  {
+   "ticker": "AVGO",
+   "dir": -1,
+   "qty": 147,
+   "entry": 339.13,
+   "entry_time": "10:11",
+   "stop": 342.26,
+   "target": 329.75,
+   "last": 339.97,
+   "pnl": -123.48
+  }
+ ],
+ "open_pnl": -669.96,
+ "as_of": "10:29"
+}
