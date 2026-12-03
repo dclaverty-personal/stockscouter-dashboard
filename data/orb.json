@@ -12,8 +12,8 @@
    "entry_time": "10:01",
    "stop": 182.23,
    "target": 189.22,
-   "last": 182.965,
-   "pnl": -275.06
+   "last": 182.55,
+   "pnl": -387.53
   },
   {
    "ticker": "META",
@@ -23,8 +23,8 @@
    "entry_time": "10:02",
    "stop": 632.17,
    "target": 614.37,
-   "last": 625.785,
-   "pnl": 152.87
+   "last": 626.5872,
+   "pnl": 89.49
   },
   {
    "ticker": "BA",
@@ -34,8 +34,8 @@
    "entry_time": "10:04",
    "stop": 172.51,
    "target": 169.01,
-   "last": 171.84,
-   "pnl": -59.66
+   "last": 171.67,
+   "pnl": -10.18
   },
   {
    "ticker": "HOOD",
@@ -45,10 +45,21 @@
    "entry_time": "10:05",
    "stop": 71.39,
    "target": 77.2,
-   "last": 72.76,
-   "pnl": -54.96
+   "last": 72.271,
+   "pnl": -390.9
+  },
+  {
+   "ticker": "AVGO",
+   "dir": -1,
+   "qty": 147,
+   "entry": 339.13,
+   "entry_time": "10:11",
+   "stop": 342.26,
+   "target": 329.75,
+   "last": 338.47,
+   "pnl": 97.02
   }
  ],
- "open_pnl": -236.81,
- "as_of": "10:06"
+ "open_pnl": -602.1,
+ "as_of": "10:12"
 }
