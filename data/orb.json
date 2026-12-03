@@ -46,10 +46,33 @@
    "pnl": -504.21,
    "r": -1.1,
    "exit_order": "1035619"
+  },
+  {
+   "ticker": "MSTR",
+   "dir": 1,
+   "qty": 675,
+   "entry": 74.137,
+   "entry_time": "11:02",
+   "risk_ps": 1.4798,
+   "stop": 72.6572,
+   "target": 78.5764,
+   "range": [
+    73.86,
+    70.2
+   ],
+   "vwap": 72.2,
+   "order": "1035626",
+   "last": 72.65,
+   "exit": 72.71,
+   "exit_time": "12:07",
+   "why": "stop",
+   "pnl": -963.23,
+   "r": -0.96,
+   "exit_order": "1036074"
   }
  ],
- "realized": -862.08,
- "return_pct": -0.431,
+ "realized": -1825.31,
+ "return_pct": -0.913,
  "open": [
   {
    "ticker": "PLTR",
@@ -59,8 +82,8 @@
    "entry_time": "10:01",
    "stop": 182.23,
    "target": 189.22,
-   "last": 184.54,
-   "pnl": 151.76
+   "last": 184.218,
+   "pnl": 64.5
   },
   {
    "ticker": "BA",
@@ -70,8 +93,8 @@
    "entry_time": "10:04",
    "stop": 172.51,
    "target": 169.01,
-   "last": 171.92,
-   "pnl": -82.93
+   "last": 172.0395,
+   "pnl": -117.71
   },
   {
    "ticker": "HOOD",
@@ -81,8 +104,8 @@
    "entry_time": "10:05",
    "stop": 71.39,
    "target": 77.2,
-   "last": 73.75,
-   "pnl": 625.17
+   "last": 73.63,
+   "pnl": 542.73
   },
   {
    "ticker": "QQQ",
@@ -92,21 +115,21 @@
    "entry_time": "10:49",
    "stop": 666.19,
    "target": 678.23,
-   "last": 674.4538,
-   "pnl": 388.78
+   "last": 674.02,
+   "pnl": 356.68
   },
   {
-   "ticker": "MSTR",
+   "ticker": "GOOGL",
    "dir": 1,
-   "qty": 675,
-   "entry": 74.137,
-   "entry_time": "11:02",
-   "stop": 72.66,
-   "target": 78.58,
-   "last": 73.3,
-   "pnl": -564.98
+   "qty": 171,
+   "entry": 291.72,
+   "entry_time": "12:08",
+   "stop": 290.12,
+   "target": 296.53,
+   "last": 291.68,
+   "pnl": -6.84
   }
  ],
- "open_pnl": 517.8,
- "as_of": "12:03"
+ "open_pnl": 839.36,
+ "as_of": "12:09"
 }
