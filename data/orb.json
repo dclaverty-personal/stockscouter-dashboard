@@ -3,7 +3,52 @@
  "trades": [],
  "realized": 0.0,
  "return_pct": 0.0,
- "open": [],
- "open_pnl": 0,
- "as_of": "10:01"
+ "open": [
+  {
+   "ticker": "PLTR",
+   "dir": 1,
+   "qty": 271,
+   "entry": 183.98,
+   "entry_time": "10:01",
+   "stop": 182.23,
+   "target": 189.22,
+   "last": 182.965,
+   "pnl": -275.06
+  },
+  {
+   "ticker": "META",
+   "dir": -1,
+   "qty": 79,
+   "entry": 627.72,
+   "entry_time": "10:02",
+   "stop": 632.17,
+   "target": 614.37,
+   "last": 625.785,
+   "pnl": 152.87
+  },
+  {
+   "ticker": "BA",
+   "dir": -1,
+   "qty": 291,
+   "entry": 171.635,
+   "entry_time": "10:04",
+   "stop": 172.51,
+   "target": 169.01,
+   "last": 171.84,
+   "pnl": -59.66
+  },
+  {
+   "ticker": "HOOD",
+   "dir": 1,
+   "qty": 687,
+   "entry": 72.84,
+   "entry_time": "10:05",
+   "stop": 71.39,
+   "target": 77.2,
+   "last": 72.76,
+   "pnl": -54.96
+  }
+ ],
+ "open_pnl": -236.81,
+ "as_of": "10:06"
 }
