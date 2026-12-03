@@ -644,6 +644,40 @@ function renderSpcxIntraday(data){
   $('spcxsub').textContent=data.date?`· ${data.date} · Day ${sb.days_tested||1}/${sb.target_days||20}`:'';
   const calTxt=data.calendar_event?` · Event (${data.calendar_event.severity||''}): ${data.calendar_event.event||''}`:'';
   $('spcxdesc').innerHTML=`<b>Daily Catalyst &amp; Regime (${esc(data.date||'')}):</b> ${esc(data.catalyst_summary||rev.daily_note||'Waiting for next 09:47 ET scan.')}${calTxt?`<br><span class="mut">${esc(calTxt.slice(3))}</span>`:''}`;
+  const aiWrap=$('spcxaiwrap');
+  const aij=data.ai_judgment||{};
+  const an=aij.analyst||{};
+  const da=aij.devils_advocate||{};
+  const mid=data.midday_ai||{};
+  if(aiWrap&&(an.dominant_driver||da.long_verdict||data.judgment_rationale||mid.action)){
+    aiWrap.style.display='';
+    const vBadge=v=>{
+      const s=String(v||'APPROVE').toUpperCase();
+      const cls=s==='VETO'?'neg':(s==='CAUTION_HALF_SIZE'?'':'pos');
+      return `<b class="${cls}">${esc(s)}</b>`;
+    };
+    let h=`<div class="ai-box"><div style="margin-bottom:6px"><b>AI Judgment Desk</b> `
+      +`<span class="badge">${esc(data.decision_engine||'gemini')}</span> `
+      +`<span class="badge">Conviction ${num(data.ai_conviction_1_to_5||3,0)}/5</span>`
+      +(an.dominant_driver?` <span class="badge">Driver: ${esc(an.dominant_driver)}</span>`:'')
+      +(an.tape_vs_news?` <span class="badge">Tape: ${esc(an.tape_vs_news)}</span>`:'')
+      +`</div>`;
+    if(data.judgment_rationale)h+=`<p><b>Controller Call:</b> ${esc(data.judgment_rationale)}</p>`;
+    if(an.bull_case)h+=`<p><b class="pos">Bull Case:</b> ${esc(an.bull_case)}</p>`;
+    if(an.bear_case)h+=`<p><b class="neg">Bear Case:</b> ${esc(an.bear_case)}</p>`;
+    if(da.long_verdict||da.short_verdict){
+      h+=`<p><b>Devil's Advocate:</b> LONG ${vBadge(da.long_verdict)} · SHORT ${vBadge(da.short_verdict)}`
+        +(da.overall_risk_note?` — <span class="mut">${esc(da.overall_risk_note)}</span>`:'')+`</p>`;
+    }
+    if(mid.action){
+      const mCls=mid.action==='EXIT_NOW'?'neg':(mid.action==='ARM_AFTERNOON_SETUP'?'pos':'');
+      h+=`<p><b>Midday AI Re-Assessment (${esc(mid.timestamp_et||'13:05 ET')}):</b> <b class="${mCls}">${esc(mid.action)}</b> (${num(mid.conviction_1_to_5||3,0)}/5) — ${esc(mid.reason||'')}</p>`;
+    }
+    h+=`</div>`;
+    aiWrap.innerHTML=h;
+  }else if(aiWrap){
+    aiWrap.style.display='none';
+  }
   $('spcxtiles').innerHTML=[
     ['Sleeve Equity',sl.equity!=null?money(sl.equity):'$100,000',''],
     ['Sleeve Return',sl.return_pct!=null?`${sl.return_pct>=0?'+':''}${num(sl.return_pct,2)}%`:'0.00%',sgn(sl.return_pct||0)],
