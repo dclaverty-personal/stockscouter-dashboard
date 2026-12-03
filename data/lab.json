@@ -88,19 +88,19 @@
   },
   "CF-v3": {
    "sleeve": 100000,
-   "cum_pnl": 22.739999999999952,
-   "n": 6,
+   "cum_pnl": -542.6700000000001,
+   "n": 7,
    "wins": 2,
    "targets": 2,
-   "stops": 4,
+   "stops": 5,
    "eods": 0,
    "others": 0,
-   "sum_r": 1.9320999999999997,
-   "sum_r_model": -0.24430000000000018,
+   "sum_r": 0.9260999999999997,
+   "sum_r_model": -1.3886000000000003,
    "week": "2026-W49",
-   "week_pnl": 22.739999999999952,
+   "week_pnl": -542.6700000000001,
    "today": "2026-12-03",
-   "today_pnl": -343.63,
+   "today_pnl": -909.04,
    "halted": false
   }
  },
@@ -145,45 +145,45 @@
      633.01,
      635.2199
     ]
-   }
-  },
-  "CF-v3": {
-   "US.COIN": {
-    "track": "CF-v3",
-    "ticker": "COIN",
-    "code": "US.COIN",
-    "dir": 1,
-    "qty": 309,
-    "entry": 100.63,
-    "entry_time": "10:59",
-    "risk_ps": 1.8188999999999993,
-    "stop": 98.8111,
-    "target": 106.0867,
-    "emergency_stop": 95.1733,
+   },
+   "US.MSTR": {
+    "track": "CF-v2",
+    "ticker": "MSTR",
+    "code": "US.MSTR",
+    "dir": -1,
+    "qty": 394,
+    "entry": 71.97,
+    "entry_time": "12:38",
+    "risk_ps": 0.9920000000000044,
+    "stop": 72.962,
+    "target": 68.99399999999999,
+    "emergency_stop": 74.94600000000001,
     "emergency_order": null,
-    "order": "1035612",
-    "stop_pct": 1.808,
+    "order": "1036168",
+    "stop_pct": 1.378,
     "ctx": {
      "dow": "Thu",
-     "bucket": "10:30-12:00",
-     "spy_ret_open": -0.177,
-     "spy_vs_vwap_pct": 0.187,
+     "bucket": "12:00-14:00",
+     "spy_ret_open": 0.028,
+     "spy_vs_vwap_pct": 0.345,
      "spy_above_vwap": true,
      "vix": null,
      "vix_prev_close": null,
      "vix_chg_open": null,
-     "gap_pct": -9.36,
-     "rel_vol": 0.527,
+     "gap_pct": -12.68,
+     "rel_vol": 1.098,
      "event_day": ""
     },
-    "signal_time": "10:59",
-    "cf_main": 6517550,
-    "vwap": 98.5501,
+    "signal_time": "12:38",
+    "cf_main": -1811863,
+    "vwap": 72.6297,
     "prior15": [
-     98.8111,
-     100.13
+     72.0,
+     72.962
     ]
-   },
+   }
+  },
+  "CF-v3": {
    "US.PLTR": {
     "track": "CF-v3",
     "ticker": "PLTR",
