@@ -145,6 +145,42 @@
      633.01,
      635.2199
     ]
+   },
+   "US.COIN": {
+    "track": "CF-v2",
+    "ticker": "COIN",
+    "code": "US.COIN",
+    "dir": 1,
+    "qty": 286,
+    "entry": 99.86,
+    "entry_time": "12:19",
+    "risk_ps": 0.75,
+    "stop": 99.11,
+    "target": 102.11,
+    "emergency_stop": 97.61,
+    "emergency_order": null,
+    "order": "1036116",
+    "stop_pct": 0.751,
+    "ctx": {
+     "dow": "Thu",
+     "bucket": "12:00-14:00",
+     "spy_ret_open": 0.058,
+     "spy_vs_vwap_pct": 0.363,
+     "spy_above_vwap": true,
+     "vix": null,
+     "vix_prev_close": null,
+     "vix_chg_open": null,
+     "gap_pct": -9.36,
+     "rel_vol": 0.704,
+     "event_day": ""
+    },
+    "signal_time": "12:19",
+    "cf_main": 123209,
+    "vwap": 98.8596,
+    "prior15": [
+     99.11,
+     99.84
+    ]
    }
   },
   "CF-v3": {
