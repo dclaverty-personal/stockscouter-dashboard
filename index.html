@@ -356,6 +356,7 @@ function renderIBKRPaper(data){
     ['ai_catalyst','--neg','IBKR: AI Catalyst 100k'],
     ['dislocation_swing','--c4','IBKR: Dislocation Swing 100k'],
     ['hollow_moat_short','#a855f7','IBKR: Hollow-Moat Short 100k'],
+    ['spcx_intraday','#06b6d4','IBKR: SpaceX (SPCX) 100k'],
     ['spy_value','--c2','SPY (USD)'],
   ],'IBKR real-fill paper sleeves vs SPY in USD');
   table($('ibkrfills'),[
@@ -381,8 +382,8 @@ function renderScorecard(e2,ibkr,ss,stack,rrsp,qcfv2,qcf,fvt,trendSleeves,orb){
     rows.push({name,href,style,cur:s.currency||'USD',val:s.value,ret:s.return,spy:spyR,ex,dd:s.drawdown,day:s.day_change,since:s.start,bt});
   };
   for(const sl of (ibkr.sleeves||[])){
-    const bt=sl.key==='qcf_v2'?'Real IBKR Fills (vs QCF-v2)':(sl.key==='ai_catalyst'?'Intraday Brackets (0.5% risk)':(sl.key==='dislocation_swing'?'Swing GTC Brackets (0.5% risk, 3-15d)':(sl.key==='hollow_moat_short'?'Hedged Short + QQQ (+10.3% OOS)':'Real IBKR Fills (vs SS-C)')));
-    const href=sl.key==='ai_catalyst'?'#aicatsec':(sl.key==='dislocation_swing'?'#dislocsec':(sl.key==='hollow_moat_short'?'#moatsec':'#ibkrsec'));
+    const bt=sl.key==='qcf_v2'?'Real IBKR Fills (vs QCF-v2)':(sl.key==='ai_catalyst'?'Intraday Brackets (0.5% risk)':(sl.key==='dislocation_swing'?'Swing GTC Brackets (0.5% risk, 3-15d)':(sl.key==='hollow_moat_short'?'Hedged Short + QQQ (+10.3% OOS)':(sl.key==='spcx_intraday'?'Bi-Dir Long/Short 30d Gate (0.4% risk)':'Real IBKR Fills (vs SS-C)'))));
+    const href=sl.key==='ai_catalyst'?'#aicatsec':(sl.key==='dislocation_swing'?'#dislocsec':(sl.key==='hollow_moat_short'?'#moatsec':(sl.key==='spcx_intraday'?'#spcxsec':'#ibkrsec')));
     add(sl.label,href,`IBKR Real-Fill Paper · ${sl.style}`,sl,'spy_return',sl.excess_return,bt);
   }
   const tsMap={};for(const sl of ((trendSleeves&&trendSleeves.sleeves)||[]))tsMap[sl.key]=sl;
@@ -623,6 +624,98 @@ function renderHollowMoat(data){
     ['Devil\'s Advocate / Policy Gate',r=>`<span class="l mut">${esc(r.reason)}</span>`],
   ],verds,'No hollow-moat triage runs recorded yet.');
 }
+function renderSpcxIntraday(data){
+  const sec=$('spcxsec');
+  if(!data||(!data.date&&!(data.scoreboard&&data.scoreboard.days_tested)&&!(data.sleeve&&data.sleeve.initial))){sec.style.display='none';return}
+  sec.style.display='';
+  const sl=data.sleeve||{};
+  const tech=data.spcx||{};
+  const sb=data.scoreboard||{};
+  const gng=sb.go_no_go||{};
+  const ov=sb.overall||{};
+  const mm=sb.mfe_mae_summary||{};
+  const rev=data.review||{};
+  const app=data.approved||[];
+  const td=data.tape_decisions||[];
+  const reg=String(data.regime||'—').toUpperCase();
+  const bias=String(data.directional_bias||'TWO_SIDED').toUpperCase();
+  const verdict=String(gng.verdict||'IN_PROGRESS');
+  const vCls=verdict==='GO_LIVE_25PCT_RAMP'?'pos':(verdict==='NO_GO_KEEP_PAPER'?'neg':'');
+  $('spcxsub').textContent=data.date?`· ${data.date} · Day ${sb.days_tested||1}/${sb.target_days||20}`:'';
+  const calTxt=data.calendar_event?` · Event (${data.calendar_event.severity||''}): ${data.calendar_event.event||''}`:'';
+  $('spcxdesc').innerHTML=`<b>Daily Catalyst &amp; Regime (${esc(data.date||'')}):</b> ${esc(data.catalyst_summary||rev.daily_note||'Waiting for next 09:47 ET scan.')}${calTxt?`<br><span class="mut">${esc(calTxt.slice(3))}</span>`:''}`;
+  $('spcxtiles').innerHTML=[
+    ['Sleeve Equity',sl.equity!=null?money(sl.equity):'$100,000',''],
+    ['Sleeve Return',sl.return_pct!=null?`${sl.return_pct>=0?'+':''}${num(sl.return_pct,2)}%`:'0.00%',sgn(sl.return_pct||0)],
+    ['30d Paper Progress',`Day ${num(sb.days_tested||0,0)} / ${num(sb.target_days||20,0)}`,''],
+    ['Day-30 Go / No-Go',`${esc(verdict.replace(/_/g,' '))} (${num(gng.passed_count||0,0)}/${num(gng.total_gates||6)})`,vCls],
+    ['Regime / Bias',`${esc(reg)} · ${esc(bias)}`,reg==='EVENT_SHOCK'?'neg':(bias==='BULLISH'?'pos':(bias==='BEARISH'?'neg':''))],
+    ['SPCX Spot / VWAP',tech.last_px!=null?`$${num(tech.last_px,2)} (${tech.day_chg_pct>=0?'+':''}${num(tech.day_chg_pct,2)}%) · VWAP $${num(tech.vwap,2)}`:'–',sgn(tech.day_chg_pct)],
+    ['15m OR / $135 IPO',tech.orh_15!=null?`$${num(tech.orl_15,2)}–$${num(tech.orh_15,2)} · ${tech.dist_to_ipo_135_pct>=0?'+':''}${num(tech.dist_to_ipo_135_pct,1)}%`:'–',''],
+    ['SPCX/TSLA · RVOL',`${data.spcx_tsla_ratio!=null?num(data.spcx_tsla_ratio,4):'–'} · ${tech.rvol!=null?num(tech.rvol,2)+'×':'–'}`,''],
+  ].map(t=>`<div class="tile"><span>${t[0]}</span><b class="${t[2]}">${t[1]}</b></div>`).join('');
+
+  const gates=gng.gates||{};
+  const bs=sb.by_side||{};
+  const gRows=[
+    {metric:'Sample Size (≥ 20 trades)',val:`${num(sb.total_trades||0,0)} trades (LONG: ${num((bs.LONG||{}).n||0,0)}, SHORT: ${num((bs.SHORT||{}).n||0,0)})`,ok:!!gates.sample_size_ok},
+    {metric:'Net Expectancy (≥ +0.20R)',val:ov.avg_r!=null?`${ov.avg_r>=0?'+':''}${num(ov.avg_r,2)}R (WR ${num((ov.win_rate||0)*100,1)}%)`:'No closed trades yet',ok:!!gates.expectancy_ok},
+    {metric:'Profit Factor (≥ 1.35)',val:ov.profit_factor!=null?`${num(ov.profit_factor,2)}`:'–',ok:!!gates.profit_factor_ok},
+    {metric:'Max Drawdown (≤ 4.0%)',val:`${num(sb.max_drawdown_pct||0,2)}%`,ok:gates.drawdown_ok!==false},
+    {metric:'2-Half Consistency (W1–2 & W3–4 > 0R)',val:`H1 ${gng.first_half_r>=0?'+':''}${num(gng.first_half_r||0,2)}R · H2 ${gng.second_half_r>=0?'+':''}${num(gng.second_half_r||0,2)}R`,ok:!!gates.consistency_ok},
+    {metric:'Avg Execution Slippage (≤ 15 bp)',val:`${num(mm.avg_slippage_bp||0,1)} bp (MFE ${mm.avg_mfe_r!=null?num(mm.avg_mfe_r,2)+'R':'–'} / MAE ${mm.avg_mae_r!=null?num(mm.avg_mae_r,2)+'R':'–'})`,ok:gates.slippage_ok!==false},
+  ];
+  table($('spcxgates'),[
+    ['Go/No-Go Gate Criterion',r=>`<b>${esc(r.metric)}</b>`],
+    ['Live Measured Value',r=>`<span class="l">${esc(r.val)}</span>`],
+    ['Status',r=>r.ok?'<b class="pos">✅ PASS</b>':'<span class="mut">⏳ Pending</span>'],
+  ],gRows,'No Go/No-Go metrics yet.');
+
+  table($('spcxapproved'),[
+    ['Side',r=>`<b class="${r.side==='BUY'?'pos':'neg'}">${esc(r.side)}</b>`],
+    ['Setup',r=>`<code>${esc(r.setup)}</code>`],
+    ['Type',r=>`<small>${esc(r.entry_type||'STOP_LIMIT')}</small>`],
+    ['Entry',r=>money(r.entry_px)],
+    ['Stop Loss',r=>`<span class="neg">${money(r.stop_loss)}</span> <small class="mut">(${num(r.stop_pct,2)}%)</small>`],
+    ['Take Profit',r=>`<span class="pos">${money(r.take_profit)}</span> <small class="mut">(${num(r.rr,2)}R)</small>`],
+    ['Qty / Risk',r=>`${num(r.qty,0)} sh · ${money(r.risk_usd)}`],
+    ['Rationale',r=>`<span class="l mut">${esc(r.rationale)}</span>`],
+  ],app,'NO_TRADE — stood down or waiting for 09:47 ET scan.');
+
+  const tWrap=$('spcxtapewrap');
+  if(td.length){
+    tWrap.style.display='';
+    table($('spcxtape'),[
+      ['Side',r=>`<b class="${r.side==='BUY'?'pos':'neg'}">${esc(r.side)}</b>`],
+      ['Setup',r=>`<code>${esc(r.setup)}</code>`],
+      ['Verdict',r=>`<b class="${r.verdict==='TAPE_CONFIRMED'?'pos':(r.verdict==='INVALIDATED'||r.verdict==='TAPE_REJECTED'?'neg':'mut')}">${esc(r.verdict)}</b>`],
+      ['Prints / Last',r=>`${num((r.snapshot||{}).total_prints||0,0)} · ${(r.snapshot||{}).last_px?money(r.snapshot.last_px):'–'}`],
+      ['Buy Agg / L2 OBI',r=>`${num(((r.snapshot||{}).buy_aggression||0)*100,0)}% · ${(r.snapshot||{}).l2_obi!=null?num(r.snapshot.l2_obi,2):'–'}`],
+      ['Detail',r=>`<span class="l mut">${esc(r.reason)}</span>`],
+    ],td,'No tape evaluations yet.');
+  }else{
+    tWrap.style.display='none';
+  }
+
+  const rWrap=$('spcxreviewwrap');
+  const revRows=[
+    ...(rev.executed_trades||[]).map(x=>({...x,_kind:'EXECUTED',_r:x.realized_r})),
+    ...(rev.counterfactuals||[]).map(x=>({...x,_kind:`WHAT-IF (${x.tape_verdict||''})`,_r:x.sim_r})),
+  ];
+  if(revRows.length){
+    rWrap.style.display='';
+    table($('spcxreview'),[
+      ['Track',r=>`<small><b>${esc(r._kind)}</b></small>`],
+      ['Side / Setup',r=>`<b class="${r.side==='BUY'?'pos':'neg'}">${esc(r.side)}</b> <code>${esc(r.setup)}</code>`],
+      ['Outcome',r=>`<code>${esc(r.status||r.outcome||'—')}</code>`],
+      ['Result R',r=>r._r!=null?`<b class="${sgn(r._r)}">${r._r>=0?'+':''}${num(r._r,2)}R</b>`:'–'],
+      ['MFE / MAE',r=>`${r.mfe_r!=null?num(r.mfe_r,2)+'R':'–'} / ${r.mae_r!=null?num(r.mae_r,2)+'R':'–'}`],
+      ['Diagnostic',r=>`<code>${esc(r.diagnostic||'—')}</code>`],
+    ],revRows,'No EOD review yet.');
+  }else{
+    rWrap.style.display='none';
+  }
+}
 function renderEodAi(data){
   const sec=$('eodaisec');
   if(!data||!data.headline){sec.style.display='none';return}
@@ -720,7 +813,7 @@ function renderAITradeMemory(mem){
   const pbWrap=$('aiplaybooksWrap'),pbEl=$('aiplaybooks');
   const wrap=$('aimemwrap');
   const pbs=(mem&&mem.playbooks)||{};
-  const pbKeys=['ai_catalyst','dislocation_swing','hollow_moat_short'].filter(k=>pbs[k]);
+  const pbKeys=['ai_catalyst','dislocation_swing','hollow_moat_short','spcx_intraday'].filter(k=>pbs[k]);
   if(pbKeys.length){
     pbWrap.style.display='';
     pbEl.innerHTML=pbKeys.map(k=>{
@@ -835,7 +928,7 @@ function renderTrendSleeves(data){
   ],lg,'No monthly regime checks yet');
 }
 async function load(){
-  const [e2,ibkr,aicat,disloc,moat,eodai,eodjournal,aimem,trendSleeves,ss,stack,rrsp,qcfv2,qcf,fvt,lab,orb,meta]=await Promise.all([j('e2'),j('ibkr_paper'),j('ai_catalyst'),j('dislocation_triage'),j('hollow_moat'),j('eod_ai'),j('eod_journal'),j('ai_trade_memory'),j('trend_sleeves'),j('superstack'),j('stack'),j('rrsp'),j('qcf_v2'),j('qcf'),j('fvt'),j('lab'),j('orb'),j('meta')]);
+  const [e2,ibkr,aicat,disloc,moat,spcx,eodai,eodjournal,aimem,trendSleeves,ss,stack,rrsp,qcfv2,qcf,fvt,lab,orb,meta]=await Promise.all([j('e2'),j('ibkr_paper'),j('ai_catalyst'),j('dislocation_triage'),j('hollow_moat'),j('spcx_intraday'),j('eod_ai'),j('eod_journal'),j('ai_trade_memory'),j('trend_sleeves'),j('superstack'),j('stack'),j('rrsp'),j('qcf_v2'),j('qcf'),j('fvt'),j('lab'),j('orb'),j('meta')]);
   const s=(e2.summary||[])[0]||{};
   const sss=(ss.summary||[])[0]||{},rs=(rrsp.summary||[])[0]||{},st=(stack.summary||[])[0]||{};
   const parts=[];
@@ -852,6 +945,7 @@ async function load(){
   renderAICatalyst(aicat);
   renderDislocation(disloc);
   renderHollowMoat(moat);
+  renderSpcxIntraday(spcx);
   renderTrendSleeves(trendSleeves);
   renderSuperStack(ss);
   renderRRSP(rrsp);
