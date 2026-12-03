@@ -109,7 +109,81 @@
   "SIP-OW-v1": {},
   "SIP-noL2-v1": {},
   "IMB-v1": {},
-  "CF-v2": {},
-  "CF-v3": {}
+  "CF-v2": {
+   "US.ARM": {
+    "track": "CF-v2",
+    "ticker": "ARM",
+    "code": "US.ARM",
+    "dir": 1,
+    "qty": 159,
+    "entry": 180.04,
+    "entry_time": "10:46",
+    "risk_ps": 3.3700000000000045,
+    "stop": 176.67,
+    "target": 190.15,
+    "emergency_stop": 169.92999999999998,
+    "emergency_order": null,
+    "order": "1035540",
+    "stop_pct": 1.872,
+    "ctx": {
+     "dow": "Thu",
+     "bucket": "10:30-12:00",
+     "spy_ret_open": -0.317,
+     "spy_vs_vwap_pct": 0.021,
+     "spy_above_vwap": true,
+     "vix": null,
+     "vix_prev_close": null,
+     "vix_chg_open": null,
+     "gap_pct": 0.55,
+     "rel_vol": 0.159,
+     "event_day": ""
+    },
+    "signal_time": "10:46",
+    "cf_main": 2546719,
+    "vwap": 177.4921,
+    "prior15": [
+     176.67,
+     179.48
+    ]
+   }
+  },
+  "CF-v3": {
+   "US.ARM": {
+    "track": "CF-v3",
+    "ticker": "ARM",
+    "code": "US.ARM",
+    "dir": 1,
+    "qty": 155,
+    "entry": 180.44,
+    "entry_time": "10:46",
+    "risk_ps": 3.7700000000000102,
+    "stop": 176.67,
+    "target": 191.75000000000003,
+    "emergency_stop": 169.12999999999997,
+    "emergency_order": null,
+    "order": "1035542",
+    "stop_pct": 2.089,
+    "ctx": {
+     "dow": "Thu",
+     "bucket": "10:30-12:00",
+     "spy_ret_open": -0.317,
+     "spy_vs_vwap_pct": 0.021,
+     "spy_above_vwap": true,
+     "vix": null,
+     "vix_prev_close": null,
+     "vix_chg_open": null,
+     "gap_pct": 0.55,
+     "rel_vol": 0.159,
+     "event_day": ""
+    },
+    "signal_time": "10:46",
+    "cf_main": 2546719,
+    "vwap": 177.4921,
+    "prior15": [
+     176.67,
+     179.48
+    ]
+   }
+  }
  }
 }
