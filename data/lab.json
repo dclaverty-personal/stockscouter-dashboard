@@ -255,6 +255,42 @@
      182.465,
      183.515
     ]
+   },
+   "US.AMZN": {
+    "track": "CF-v3",
+    "ticker": "AMZN",
+    "code": "US.AMZN",
+    "dir": 1,
+    "qty": 106,
+    "entry": 260.47,
+    "entry_time": "12:25",
+    "risk_ps": 1.080000000000041,
+    "stop": 259.39,
+    "target": 263.71000000000015,
+    "emergency_stop": 257.2299999999999,
+    "emergency_order": null,
+    "order": "1036127",
+    "stop_pct": 0.415,
+    "ctx": {
+     "dow": "Thu",
+     "bucket": "12:00-14:00",
+     "spy_ret_open": 0.133,
+     "spy_vs_vwap_pct": 0.379,
+     "spy_above_vwap": true,
+     "vix": null,
+     "vix_prev_close": null,
+     "vix_chg_open": null,
+     "gap_pct": -1.58,
+     "rel_vol": 0.226,
+     "event_day": ""
+    },
+    "signal_time": "12:25",
+    "cf_main": 37509366,
+    "vwap": 258.2701,
+    "prior15": [
+     259.39,
+     260.36
+    ]
    }
   }
  }
