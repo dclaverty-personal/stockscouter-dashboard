@@ -12,8 +12,8 @@
    "entry_time": "10:01",
    "stop": 291.0,
    "target": 277.0,
-   "last": 284.77,
-   "pnl": 471.43
+   "last": 284.93,
+   "pnl": 443.74
   },
   {
    "ticker": "MSTR",
@@ -23,8 +23,8 @@
    "entry_time": "10:01",
    "stop": 68.97,
    "target": 63.54,
-   "last": 64.47,
-   "pnl": 2314.18
+   "last": 64.54,
+   "pnl": 2262.59
   },
   {
    "ticker": "AMZN",
@@ -34,8 +34,8 @@
    "entry_time": "10:02",
    "stop": 256.91,
    "target": 245.79,
-   "last": 252.89,
-   "pnl": 243.04
+   "last": 253.1257,
+   "pnl": 196.84
   },
   {
    "ticker": "TSLA",
@@ -45,8 +45,8 @@
    "entry_time": "10:02",
    "stop": 418.0,
    "target": 390.56,
-   "last": 410.395,
-   "pnl": 90.75
+   "last": 411.0589,
+   "pnl": 10.42
   },
   {
    "ticker": "AVGO",
@@ -56,10 +56,10 @@
    "entry_time": "10:03",
    "stop": 324.04,
    "target": 301.89,
-   "last": 315.99,
-   "pnl": 391.56
+   "last": 317.4,
+   "pnl": 171.6
   }
  ],
- "open_pnl": 3510.96,
- "as_of": "13:22"
+ "open_pnl": 3085.19,
+ "as_of": "13:28"
 }
