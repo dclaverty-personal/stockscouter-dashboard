@@ -109,7 +109,44 @@
   "SIP-OW-v1": {},
   "SIP-noL2-v1": {},
   "IMB-v1": {},
-  "CF-v2": {},
+  "CF-v2": {
+   "US.META": {
+    "track": "CF-v2",
+    "ticker": "META",
+    "code": "US.META",
+    "dir": -1,
+    "qty": 165,
+    "entry": 629.59,
+    "entry_time": "13:07",
+    "risk_ps": 2.669999999999959,
+    "stop": 632.26,
+    "target": 621.5800000000002,
+    "emergency_stop": 637.5999999999999,
+    "emergency_order": null,
+    "order": "1038306",
+    "stop_pct": 0.424,
+    "ctx": {
+     "dow": "Fri",
+     "bucket": "12:00-14:00",
+     "spy_ret_open": -1.65,
+     "spy_vs_vwap_pct": -0.587,
+     "spy_above_vwap": false,
+     "vix": null,
+     "vix_prev_close": null,
+     "vix_chg_open": null,
+     "gap_pct": 0.58,
+     "rel_vol": 0.332,
+     "event_day": "JOBS"
+    },
+    "signal_time": "13:07",
+    "cf_main": -21949520,
+    "vwap": 635.5078,
+    "prior15": [
+     629.44,
+     632.26
+    ]
+   }
+  },
   "CF-v3": {}
  }
 }
