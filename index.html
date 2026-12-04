@@ -87,6 +87,10 @@ footer{margin:28px 0 8px;color:var(--mut);font-size:12px}
 .btn:hover{border-color:var(--c1);color:var(--c1)}
 .btn.primary{background:var(--c1);color:#fff;border-color:var(--c1);width:100%;padding:10px}
 .titlebar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ops-banner{border-radius:8px;padding:10px 14px;margin:0 0 12px;font-size:12.5px;line-height:1.45;border:1px solid var(--neg);border-left:4px solid var(--neg);background:#fee2e2;color:#7f1d1d}
+.ops-banner.warn{border-color:var(--c3);border-left-color:var(--c3);background:#fef3c7;color:#78350f}
+@media(prefers-color-scheme:dark){.ops-banner{background:#3b1419;color:#fecaca}.ops-banner.warn{background:#3a2a0b;color:#fde68a}}
+.ops-banner ul{margin:5px 0 0;padding-left:18px}.ops-banner li{margin:2px 0}.ops-banner a{color:inherit;font-weight:700}
 </style></head><body><main id="top">
 <div class="titlebar">
   <h1>🔒 StockScouter Paper Portfolio</h1>
@@ -961,8 +965,23 @@ function renderTrendSleeves(data){
     ['Note',r=>`<span class="l mut">${esc(r.note)}</span>`],
   ],lg,'No monthly regime checks yet');
 }
+function renderOpsBanner(ops){
+  const el=$('opsbanner');
+  if(!el)return;
+  const alerts=(ops&&Array.isArray(ops.alerts))?ops.alerts:[];
+  if(!ops||ops.status==='OK'||!alerts.length){el.style.display='none';el.innerHTML='';return;}
+  el.className='ops-banner'+(ops.status==='WARN'?' warn':'');
+  el.style.display='block';
+  const hdr=`<b>${ops.status==='CRITICAL'?'🚨 Live Ops Alert':'⚠️ Live Ops Warning'}</b> (${alerts.length} active · checked ${esc(ops.checked_et||ops.checked_utc||'')})`;
+  const items=alerts.map(a=>{
+    const link=a.url?` · <a href="${esc(a.url)}" target="_blank" rel="noopener">View run</a>`:'';
+    return `<li><b>${esc(a.severity||'ALERT')}</b> <code>${esc(a.check||'')}</code>: ${esc(a.message||'')}${link}</li>`;
+  }).join('');
+  el.innerHTML=`${hdr}<ul>${items}</ul>`;
+}
 async function load(){
-  const [e2,ibkr,aicat,disloc,moat,spcx,eodai,eodjournal,aimem,trendSleeves,ss,stack,rrsp,qcfv2,qcf,fvt,lab,orb,meta]=await Promise.all([j('e2'),j('ibkr_paper'),j('ai_catalyst'),j('dislocation_triage'),j('hollow_moat'),j('spcx_intraday'),j('eod_ai'),j('eod_journal'),j('ai_trade_memory'),j('trend_sleeves'),j('superstack'),j('stack'),j('rrsp'),j('qcf_v2'),j('qcf'),j('fvt'),j('lab'),j('orb'),j('meta')]);
+  const [e2,ibkr,aicat,disloc,moat,spcx,eodai,eodjournal,aimem,opsHealth,trendSleeves,ss,stack,rrsp,qcfv2,qcf,fvt,lab,orb,meta]=await Promise.all([j('e2'),j('ibkr_paper'),j('ai_catalyst'),j('dislocation_triage'),j('hollow_moat'),j('spcx_intraday'),j('eod_ai'),j('eod_journal'),j('ai_trade_memory'),j('ops_health'),j('trend_sleeves'),j('superstack'),j('stack'),j('rrsp'),j('qcf_v2'),j('qcf'),j('fvt'),j('lab'),j('orb'),j('meta')]);
+  renderOpsBanner(opsHealth);
   const s=(e2.summary||[])[0]||{};
   const sss=(ss.summary||[])[0]||{},rs=(rrsp.summary||[])[0]||{},st=(stack.summary||[])[0]||{};
   const parts=[];
