@@ -277,7 +277,8 @@ function renderStack(data){
     ['QCF / CTA Split',split,''],
   ].map(t=>`<div class="tile"><span>${t[0]}</span><b class="${t[2]}">${t[1]}</b></div>`).join('');
   lineChart($('stackchart'),data.equity||[],[['value','--c1','Adaptive Stack 150'],['spy_value','--c2','SPY (USD)']],'Adaptive Stack 150 daily value vs SPY in USD');
-  table($('stackcta'),[['Ticker',r=>esc(r.ticker)],['Asset Class',r=>esc(r.asset_class)],['Side',r=>`<span class="${r.side==='Long'?'pos':'neg'}">${esc(r.side)}</span>`],['Port Wt',r=>pct(r.weight_pct,1)],['Qty',r=>num(r.shares,1)],['Entry',r=>num(r.entry,2)],['Last',r=>num(r.last,2)],['Notional',r=>money(r.notional)],['P&L',r=>pnlc(r.pnl)]],data.cta_positions||[],'No CTA positions');
+  const stackRows=[...(data.qcf_summary?[data.qcf_summary]:[]),...(data.cta_positions||[])];
+  table($('stackcta'),[['Ticker',r=>r.href?`<a href="${r.href}"><b>${esc(r.ticker)}</b></a>`:esc(r.ticker)],['Asset Class',r=>esc(r.asset_class)],['Side',r=>`<span class="${r.side==='Long'?'pos':'neg'}">${esc(r.side)}</span>`],['Port Wt',r=>pct(r.weight_pct,1)],['Qty',r=>num(r.shares,r.href?0:1)],['Entry',r=>r.entry==null?'–':num(r.entry,2)],['Last',r=>r.last==null?'–':num(r.last,2)],['Notional',r=>money(r.notional)],['P&L',r=>pnlc(r.pnl)]],stackRows,'No holdings');
   const lg=(data.learning_log||[]).slice().sort((p,q)=>q.date.localeCompare(p.date));
   table($('stacklog'),[['Date',r=>esc(r.date)],['QCF Wt',r=>num((r.w_qcf||0)*100,1)+'%'],['CTA Wt',r=>num((r.w_cta||0)*100,1)+'%'],['Gross',r=>num(r.gross,2)+'x'],['Update Note',r=>`<span class="l">${esc(r.note)}</span>`]],lg,'No weight updates yet');
   const a=(data.activity||[]).slice().sort((p,q)=>q.date.localeCompare(p.date));
