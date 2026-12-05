@@ -216,9 +216,9 @@ function lineChart(el,eq,series,ariaLabel){
   for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${num(v/1000,1)}k</text>`}
   const step=Math.max(1,Math.ceil(eq.length/6));
   eq.forEach((e,i)=>{if(i%step===0)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--mut)">${esc(e.date.slice(5))}</text>`});
-  series.forEach(([k,c])=>{const pts=eq.map((e,i)=>e[k]==null?null:x(i)+','+y(e[k])).filter(Boolean);
+  series.forEach(([k,c,,dash])=>{const pts=eq.map((e,i)=>e[k]==null?null:x(i)+','+y(e[k])).filter(Boolean);
     if(pts.length===1){const [cx,cy]=pts[0].split(',');g+=`<circle cx="${cx}" cy="${cy}" r="4" fill="var(${c})"/>`}
-    else g+=`<polyline fill="none" stroke="var(${c})" stroke-width="${k==='value'?2.5:1.75}" points="${pts.join(' ')}"/>`});
+    else g+=`<polyline fill="none" stroke="var(${c})" stroke-width="${k==='value'?2.5:1.75}"${dash?` stroke-dasharray="${dash}"`:''} points="${pts.join(' ')}"/>`});
   g+='<line class="cur" y1="'+T+'" y2="'+(H-B)+'" stroke="var(--mut)" style="display:none"/>';
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(ariaLabel)}">${g}</svg><div class="tip"></div>`;
   const svg=el.querySelector('svg'),tip=el.querySelector('.tip'),cur=el.querySelector('.cur');
@@ -942,7 +942,7 @@ function renderTrendSleeves(data){
     ['Last Day',r=>`<span class="${sgn(r.day_change)}">${pct(r.day_change,2)}</span>`],
     ['Look-Through (Eq / CTA / Gold / Bill)',r=>`<small class="mut">${num((r.eff_equity||0)*100,0)}% / ${num((r.eff_cta||0)*100,0)}% / ${num((r.eff_gold||0)*100,0)}% / ${num((r.eff_tbill||0)*100,0)}%</small>`],
   ],data.sleeves||[],'No 10m-SMA sleeves initialized yet');
-  lineChart($('trendchart'),data.chart||[],[['rrsp_3e_trend','--c1','RRSP 3E + 10m Flex'],['qcf_v2_trend','--pos','QCF-50 v2 + 10m SMA'],['spy_trend','--c3','SPY + 10m SMA'],['spy_value','--c2','SPY (Unfiltered)']],'Live #167 10m-SMA Trend sleeves vs SPY (USD)');
+  lineChart($('trendchart'),data.chart||[],[['rrsp_3e_trend','--c1','RRSP 3E + 10m Flex'],['qcf_v2_trend','--pos','QCF-50 v2 + 10m SMA'],['spy_trend','--c3','SPY + 10m SMA'],['spy_value','--c2','SPY (Unfiltered)','5,4']],'Live #167 10m-SMA Trend sleeves vs SPY (USD)');
   table($('trendrrsp'),[
     ['Sleeve',r=>`<b>${esc(r.sleeve)}</b>`],
     ['Role',r=>`<span class="l mut">${esc(r.role)}</span>`],
