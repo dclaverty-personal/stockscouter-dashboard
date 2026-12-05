@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>⚡ RenTech Quant + AI Paper Lab</title>
+<style>
+:root{
+  --bg:#f5f7fb;--card:#ffffff;--fg:#111827;--mut:#64748b;--line:#e2e8f0;
+  --pos:#0f7a3d;--posbg:#ecfdf3;--neg:#c0262d;--negbg:#fef2f2;
+  --warn:#b45309;--warnbg:#fffbeb;--c1:#2563eb;--c2:#7c3aed;--c3:#0d9488;--c4:#d97706;--c5:#64748b;
+  --pill:#eef2ff;--pillfg:#3730a3;--shortbg:#fdf2f8;--shortfg:#be185d;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#0b0f17;--card:#121826;--fg:#e5e7eb;--mut:#94a3b8;--line:#1f2937;
+  --pos:#34d399;--posbg:#06291d;--neg:#f87171;--negbg:#2d1216;
+  --warn:#fbbf24;--warnbg:#2c2008;--c1:#60a5fa;--c2:#a78bfa;--c3:#2dd4bf;--c4:#fbbf24;--c5:#94a3b8;
+  --pill:#1e293b;--pillfg:#93c5fd;--shortbg:#3b0f26;--shortfg:#f472b6;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1200px;margin:0 auto;padding:18px 16px 40px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:21px;margin:0;letter-spacing:-.01em}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:24px 0 9px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h3{font-size:13px;margin:14px 0 8px;color:var(--fg)}
+.sub{color:var(--mut);font-size:12.5px;margin:0 0 14px}
+.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;font:12px/1.2 inherit;font-weight:600;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);text-decoration:none;cursor:pointer}
+.btn:hover{border-color:var(--c1);color:var(--c1)}
+.btn.primary{background:var(--c1);color:#fff;border-color:var(--c1)}
+.btn.primary:hover{opacity:.92;color:#fff}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.nav a{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;text-decoration:none;color:var(--fg);background:var(--card);border:1px solid var(--line)}
+.nav a:hover{border-color:var(--c2);color:var(--c2)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--pill);color:var(--pillfg)}
+.badge.calm{background:var(--posbg);color:var(--pos)}
+.badge.chop{background:var(--warnbg);color:var(--warn)}
+.badge.stress{background:var(--negbg);color:var(--neg)}
+.badge.long{background:var(--posbg);color:var(--pos)}
+.badge.short{background:var(--shortbg);color:var(--shortfg)}
+.badge.clean{background:var(--posbg);color:var(--pos)}
+.badge.veto{background:var(--negbg);color:var(--neg)}
+.badge.caution{background:var(--warnbg);color:var(--warn)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-bottom:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.tile .lbl{display:block;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.tile .val{display:block;font-size:21px;font-weight:700;margin-top:3px}
+.tile .det{display:block;font-size:11.5px;color:var(--mut);margin-top:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:15px;margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-bottom:12px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);font-size:12.5px}
+th:first-child,td:first-child,.l{text-align:left}
+td.wrap-cell{white-space:normal;min-width:220px;max-width:440px}
+th{color:var(--mut);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.03em;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+tr.hl td{background:var(--pill);font-weight:600}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.mut{color:var(--mut)}.warn{color:var(--warn)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-bottom:8px;color:var(--mut)}
+.leg span{display:inline-flex;align-items:center;gap:5px}
+.leg i{display:inline-block;width:11px;height:3px;border-radius:2px}
+.chart-wrap{position:relative;width:100%;min-height:230px}
+.chart-tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:11.5px;box-shadow:0 6px 18px rgba(0,0,0,.15);display:none;z-index:10;min-width:175px}
+.prob-row{margin:8px 0}
+.prob-hdr{display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px}
+.bar{height:8px;border-radius:999px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px}
+.stackbar{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--line);margin:8px 0 10px}
+.stackbar i{display:block;height:100%}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.pillbtn{font:11.5px/1.2 inherit;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.pillbtn.active{background:var(--c2);color:#fff;border-color:var(--c2)}
+.callout{border-left:4px solid var(--c2);background:var(--card);border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0 10px 10px 0;padding:12px 14px;margin-bottom:12px;font-size:12.5px}
+.lockbox{max-width:440px;margin:48px auto;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.lockbox h2{margin:0 0 6px;font-size:16px;text-transform:none;letter-spacing:0;color:var(--fg)}
+.lockbox p{margin:0 0 14px;color:var(--mut);font-size:13px}
+.lockbox input[type=password]{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:15px inherit;margin-bottom:10px}
+.lockbox label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);margin-bottom:14px;cursor:pointer}
+.err{color:var(--neg);font-size:12px;margin-top:8px;min-height:16px}
+code{font:11.5px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+footer{margin:28px 0 8px;color:var(--mut);font-size:12px;border-top:1px solid var(--line);padding-top:14px}
+</style></head><body><main>
+<div class="topbar">
+  <div class="brand">
+    <h1>⚡ RenTech Quant + AI Paper Lab</h1>
+    <span class="badge" id="regimeTopBadge">Paper Mode</span>
+  </div>
+  <div class="actions">
+    <a class="btn" href="./index.html">← Main Dashboard</a>
+    <a class="btn" href="./questrade.html">🔒 Questrade Action</a>
+    <button class="btn" id="refreshBtn" style="display:none" onclick="loadAndRender()">↻ Refresh</button>
+    <button class="btn" id="lockBtn" style="display:none" onclick="lockDevice()">Lock</button>
+  </div>
+</div>
+<div class="sub" id="metaLine">Loading encrypted RenTech paper bundle…</div>
+<div id="lock"></div>
+<div id="app" style="display:none">
+  <nav class="nav">
+    <a href="#sec-overview">Overview &amp; Equity</a>
+    <a href="#sec-hmm">Causal HMM Regime</a>
+    <a href="#sec-positions">Active Book (L/S)</a>
+    <a href="#sec-ai">AI Trap-Veto Audit</a>
+    <a href="#sec-backtest">10Y PIT Backtest Proof (#216)</a>
+    <a href="#sec-trades">Closed Trades &amp; Friction</a>
+  </nav>
+
+  <section id="sec-overview">
+    <div class="tiles" id="heroTiles"></div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px">
+        <div class="leg" style="margin:0">
+          <span><i style="background:var(--c2)"></i>RenTech Meta-Engine (HMM)</span>
+          <span><i style="background:var(--c3)"></i>Stat-Arb + AI Veto</span>
+          <span><i style="background:var(--c4)"></i>Stat-Arb Raw (No AI Shadow)</span>
+          <span><i style="background:var(--c5)"></i>SPY Benchmark</span>
+        </div>
+        <span class="mut" style="font-size:11.5px" id="chartSub">Indexed to $100,000</span>
+      </div>
+      <div class="chart-wrap" id="eqChart"></div>
+    </div>
+  </section>
+
+  <section id="sec-hmm">
+    <h2>Causal 3-State Gaussian HMM Regime Monitor &amp; Orthogonal Sleeve Allocator</h2>
+    <div class="grid2">
+      <div class="card" id="hmmCard"></div>
+      <div class="card" id="allocCard"></div>
+    </div>
+    <div class="grid4" id="sleeveCards"></div>
+  </section>
+
+  <section id="sec-positions">
+    <h2>Active Paper Positions Book <span class="badge" id="posCountBadge">0</span></h2>
+    <div class="filters" id="posFilters"></div>
+    <div class="wrap" id="posTable"></div>
+  </section>
+
+  <section id="sec-ai">
+    <h2>AI Fundamental-Trap Veto Audit &amp; Counterfactual Scorecard <span class="badge" id="aiModelBadge">SEC 8-K + LLM</span></h2>
+    <div class="callout" id="aiSummaryBox"></div>
+    <div class="wrap" id="aiVetoTable"></div>
+  </section>
+
+  <section id="sec-backtest">
+    <h2>10-Year Point-in-Time Research Proof (Experiment #216 · IS 2017–2022 vs OOS 2023–2026)</h2>
+    <div class="callout" id="btVetoAuditBox"></div>
+    <div class="wrap" id="btArmsTable"></div>
+    <div class="grid2">
+      <div class="card" id="btRegimeBox"></div>
+      <div class="card" id="btCorrBox"></div>
+    </div>
+  </section>
+
+  <section id="sec-trades">
+    <h2>Recent Closed Trades &amp; Daily Execution Ledger</h2>
+    <div class="wrap" id="closedTable"></div>
+    <h3>Daily Mark-to-Market History</h3>
+    <div class="wrap" id="dailyHistTable"></div>
+  </section>
+</div>
+
+<footer>
+  <p><b>100% Paper Trading Research Lab.</b> Combines RenTech-inspired sector-neutral short-term stat-arb, an AI SEC 8-K / news Fundamental-Trap Veto, a strictly causal 3-state Gaussian HMM regime allocator, and orthogonal medium-term &amp; defensive sleeves. All fills debit realistic slippage (5bp/side) and short borrow (50bp/yr). Nothing here is investment advice.</p>
+  <p>Encrypted with <code>PBKDF2-SHA256</code> (600k) + <code>AES-256-GCM</code> in GitHub Actions; decrypted locally in your browser via Web Crypto.</p>
+</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=(x,d=0)=>x==null||isNaN(x)?'–':Number(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(x,d=2)=>x==null||isNaN(x)?'–':(x>=0?'+':'')+(Number(x)*100).toFixed(d)+'%';
+const money=(x,d=0)=>x==null||isNaN(x)?'–':(x<0?'-':'')+'$'+num(Math.abs(x),d);
+const spnl=(x,d=0)=>x==null||isNaN(x)?'–':`<span class="${x>0?'pos':x<0?'neg':''}">${x>0?'+':x<0?'-':''}$${num(Math.abs(x),d)}</span>`;
+const spct=(x,d=2)=>x==null||isNaN(x)?'–':`<span class="${x>0?'pos':x<0?'neg':''}">${pct(x,d)}</span>`;
+
+const LS_PASS='ss_dash_pass_v1',LS_PASS_QT='qt_action_pass_v1';
+let ENVELOPE=null,DATA=null,POS_FILTER='ALL';
+
+const b64=b=>{const s=atob(b);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+async function decryptEnvelope(env,pass){
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(env.salt),iterations:Number(env.iter||600000),hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(env.iv)},key,b64(env.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+function lockDevice(){
+  localStorage.removeItem(LS_PASS);
+  DATA=null;
+  $('app').style.display='none';
+  $('lockBtn').style.display='none';
+  $('refreshBtn').style.display='none';
+  renderLock();
+}
+
+function renderLock(msg=''){
+  $('lock').innerHTML=`<div class="lockbox">
+    <h2>🔒 Unlock RenTech Quant + AI Dashboard</h2>
+    <p>Enter your StockScouter dashboard passphrase (same passphrase used on the main dashboard).</p>
+    <form id="unlockForm">
+      <input type="password" id="passIn" placeholder="Dashboard passphrase" autocomplete="current-password" required>
+      <label><input type="checkbox" id="remIn" checked> Remember on this browser</label>
+      <button class="btn primary" id="subBtn" style="width:100%;justify-content:center;padding:10px" type="submit">Unlock Lab</button>
+      <div class="err" id="errBox">${esc(msg)}</div>
+    </form>
+  </div>`;
+  $('unlockForm').onsubmit=async e=>{
+    e.preventDefault();
+    const pass=$('passIn').value.trim();
+    const rem=$('remIn').checked;
+    if(!pass)return;
+    $('subBtn').disabled=true;$('subBtn').textContent='Decrypting…';$('errBox').textContent='';
+    try{
+      DATA=await decryptEnvelope(ENVELOPE,pass);
+      if(rem)localStorage.setItem(LS_PASS,pass);
+      $('lock').innerHTML='';
+      renderAll(DATA);
+    }catch{
+      $('errBox').textContent='Wrong passphrase (AES-GCM decryption failed).';
+      $('subBtn').disabled=false;$('subBtn').textContent='Unlock Lab';
+    }
+  };
+}
+
+function regimeBadge(r){
+  const u=String(r||'CALM_BULL').toUpperCase();
+  if(u==='CRISIS_STRESS')return '<span class="badge stress">🔴 CRISIS STRESS</span>';
+  if(u==='HIGH_VOL_CHOP')return '<span class="badge chop">🟡 HIGH-VOL CHOP</span>';
+  return '<span class="badge calm">🟢 CALM BULL</span>';
+}
+
+function drawEquityChart(containerId,series){
+  const el=$(containerId);
+  if(!series||series.length<1){
+    el.innerHTML='<p class="mut">Paper equity history will populate after the first trading session.</p>';
+    return;
+  }
+  const W=1060,H=235,P={t:16,r:16,b:28,l:64};
+  const keys=[
+    {k:'meta_nav',c:'var(--c2)',lbl:'Meta-Engine'},
+    {k:'statarb_ai_nav',c:'var(--c3)',lbl:'Stat-Arb+AI'},
+    {k:'statarb_raw_nav',c:'var(--c4)',lbl:'Stat-Arb Raw'},
+    {k:'spy_nav',c:'var(--c5)',lbl:'SPY'}
+  ];
+  const vals=[];
+  series.forEach(r=>keys.forEach(s=>{if(r[s.k]!=null&&isFinite(r[s.k]))vals.push(Number(r[s.k]))}));
+  let ymin=Math.min(...vals,99500),ymax=Math.max(...vals,100500);
+  const pad=(ymax-ymin)*0.08||500;ymin-=pad;ymax+=pad;
+  const n=series.length;
+  const x=i=>P.l+(n===1?(W-P.l-P.r)/2:(i/(n-1))*(W-P.l-P.r));
+  const y=v=>P.t+((ymax-v)/(ymax-ymin))*(H-P.t-P.b);
+
+  let grid='';
+  for(let g=0;g<=4;g++){
+    const v=ymin+(g/4)*(ymax-ymin),yy=y(v);
+    grid+=`<line x1="${P.l}" y1="${yy.toFixed(1)}" x2="${W-P.r}" y2="${yy.toFixed(1)}" stroke="var(--line)" stroke-dasharray="3,3"/>`;
+    grid+=`<text x="${P.l-8}" y="${(yy+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--mut)">${money(v)}</text>`;
+  }
+  const xTicks=n<=1?[0]:[0,Math.floor((n-1)/2),n-1];
+  let xlbl='';
+  xTicks.forEach(i=>{
+    xlbl+=`<text x="${x(i).toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--mut)">${esc(series[i].date)}</text>`;
+  });
+  let paths='';
+  keys.forEach(s=>{
+    const pts=series.map((r,i)=>r[s.k]!=null?`${x(i).toFixed(1)},${y(r[s.k]).toFixed(1)}`:null).filter(Boolean);
+    if(pts.length===1){
+      const [cx,cy]=pts[0].split(',');
+      paths+=`<circle cx="${cx}" cy="${cy}" r="4.5" fill="${s.c}"/>`;
+    }else if(pts.length>1){
+      const dash=s.k==='spy_nav'?' stroke-dasharray="5,4"':'';
+      const sw=s.k==='meta_nav'?'2.6':'1.8';
+      paths+=`<polyline fill="none" stroke="${s.c}" stroke-width="${sw}"${dash} points="${pts.join(' ')}"/>`;
+    }
+  });
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" id="eqSvg">
+    ${grid}${xlbl}${paths}
+    <line id="eqCross" x1="0" y1="${P.t}" x2="0" y2="${H-P.b}" stroke="var(--mut)" stroke-dasharray="2,2" style="display:none"/>
+    <rect x="${P.l}" y="${P.t}" width="${W-P.l-P.r}" height="${H-P.t-P.b}" fill="transparent" id="eqHit"/>
+  </svg><div class="chart-tip" id="eqTip"></div>`;
+  const svg=$('eqSvg'),hit=$('eqHit'),cross=$('eqCross'),tip=$('eqTip');
+  hit.onmousemove=e=>{
+    const rc=svg.getBoundingClientRect();
+    const mx=(e.clientX-rc.left)*(W/rc.width);
+    const idx=n<=1?0:Math.max(0,Math.min(n-1,Math.round(((mx-P.l)/(W-P.l-P.r))*(n-1))));
+    const r=series[idx];
+    cross.setAttribute('x1',x(idx).toFixed(1));cross.setAttribute('x2',x(idx).toFixed(1));cross.style.display='block';
+    tip.style.display='block';
+    const leftPct=Math.min(72,Math.max(2,((x(idx)/W)*100)+2));
+    tip.style.left=leftPct+'%';tip.style.top='14px';
+    tip.innerHTML=`<b>${esc(r.date)}</b> · ${esc(r.regime||'')}<br>`
+      +`Meta-Engine: <b>${money(r.meta_nav,2)}</b><br>`
+      +`Stat-Arb+AI: <b>${money(r.statarb_ai_nav,2)}</b><br>`
+      +`Stat-Arb Raw: ${money(r.statarb_raw_nav,2)}<br>`
+      +`SPY: ${money(r.spy_nav,2)}`;
+  };
+  hit.onmouseleave=()=>{cross.style.display='none';tip.style.display='none'};
+}
+
+function renderPositions(positions){
+  const filters=['ALL','STATARB_LONG','STATARB_SHORT','IBS','QUALITY_MOM','DEFENSIVE'];
+  const labels={ALL:'All',STATARB_LONG:'Stat-Arb Long',STATARB_SHORT:'Stat-Arb Short',IBS:'IBS Index',QUALITY_MOM:'Quality-Mom',DEFENSIVE:'Defensive'};
+  $('posFilters').innerHTML=filters.map(f=>`<button class="pillbtn ${POS_FILTER===f?'active':''}" onclick="setPosFilter('${f}')">${labels[f]}</button>`).join('');
+  const list=(positions||[]).filter(p=>{
+    if(POS_FILTER==='ALL')return true;
+    if(POS_FILTER==='STATARB_LONG')return p.sleeve==='stat_arb'&&p.side==='LONG';
+    if(POS_FILTER==='STATARB_SHORT')return p.sleeve==='stat_arb'&&p.side==='SHORT';
+    if(POS_FILTER==='IBS')return p.sleeve==='ibs';
+    if(POS_FILTER==='QUALITY_MOM')return p.sleeve==='quality_mom';
+    if(POS_FILTER==='DEFENSIVE')return p.sleeve==='defensive';
+    return true;
+  });
+  $('posCountBadge').textContent=`${list.length} active`;
+  if(!list.length){
+    $('posTable').innerHTML='<div style="padding:14px" class="mut">No open positions in this filter.</div>';
+    return;
+  }
+  $('posTable').innerHTML=`<table>
+    <thead><tr>
+      <th class="l">Ticker</th><th class="l">Side</th><th class="l">Sleeve</th><th class="l">Sector</th>
+      <th>Signal</th><th>Shares</th><th>Entry</th><th>Live Px</th><th>Notional</th><th>Unrl P&amp;L</th><th>Hold</th><th class="l">AI Gate</th>
+    </tr></thead>
+    <tbody>${list.map(p=>`<tr>
+      <td class="l"><b><code>${esc(p.ticker)}</code></b></td>
+      <td class="l"><span class="badge ${p.side==='SHORT'?'short':'long'}">${esc(p.side)}</span></td>
+      <td class="l">${esc(p.sleeve_label||p.sleeve)}</td>
+      <td class="l mut">${esc(p.sector||'—')}</td>
+      <td>${esc(p.signal_text||'—')}</td>
+      <td>${num(p.shares,2)}</td>
+      <td>${money(p.entry_price,2)}</td>
+      <td>${money(p.last_price,2)}</td>
+      <td>${money(p.notional_usd,0)}</td>
+      <td>${spnl(p.unrealized_pnl,2)} <span class="mut">(${pct(p.unrealized_pct,2)})</span></td>
+      <td>${p.hold_days!=null?p.hold_days+'d':'—'}</td>
+      <td class="l">${p.ai_verdict?`<span class="badge ${p.ai_verdict==='VETO_SHOCK'?'veto':p.ai_verdict==='CAUTION'?'caution':'clean'}">${esc(p.ai_verdict)}</span>`:'<span class="mut">Quant</span>'}</td>
+    </tr>`).join('')}</tbody></table>`;
+}
+window.setPosFilter=f=>{POS_FILTER=f;if(DATA)renderPositions(DATA.positions||[])};
+
+function renderAll(d){
+  $('app').style.display='block';
+  $('lockBtn').style.display='inline-flex';
+  $('refreshBtn').style.display='inline-flex';
+
+  const ov=d.overview||{};
+  const hmm=d.hmm||{};
+  const ai=d.ai_veto||{};
+  const bt=d.backtest_proof||{};
+
+  $('regimeTopBadge').innerHTML=regimeBadge(hmm.regime);
+  $('metaLine').textContent=`Updated: ${d.updated||'—'} · Trade Date: ${ov.as_of||'—'} · Start: ${ov.start_date||'—'} ($100,000 Paper Lab) · AI Gate: ${ai.engine||'deterministic_sec_8k'}`;
+
+  const aiSpread=(ov.statarb_ai_ret||0)-(ov.statarb_raw_ret||0);
+  $('heroTiles').innerHTML=`
+    <div class="tile">
+      <span class="lbl">Meta-Engine Equity</span>
+      <span class="val">${money(ov.meta_nav,2)}</span>
+      <span class="det">${spct(ov.meta_ret)} (${spnl(ov.meta_pnl,2)})</span>
+    </div>
+    <div class="tile">
+      <span class="lbl">vs SPY Alpha</span>
+      <span class="val ${((ov.alpha_vs_spy||0)>=0)?'pos':'neg'}">${pct(ov.alpha_vs_spy)}</span>
+      <span class="det">SPY same window: ${pct(ov.spy_ret)} · MaxDD ${pct(ov.max_dd)}</span>
+    </div>
+    <div class="tile">
+      <span class="lbl">Stat-Arb + AI vs Raw</span>
+      <span class="val ${aiSpread>=0?'pos':'neg'}">${pct(aiSpread)}</span>
+      <span class="det">AI: ${pct(ov.statarb_ai_ret)} · Raw Shadow: ${pct(ov.statarb_raw_ret)}</span>
+    </div>
+    <div class="tile">
+      <span class="lbl">Stat-Arb Hit Rate</span>
+      <span class="val">${ov.closed_trades>0?(ov.win_rate*100).toFixed(1)+'%':'—'}</span>
+      <span class="det">Target &gt;50.75% · ${ov.closed_trades||0} closed trades</span>
+    </div>
+    <div class="tile">
+      <span class="lbl">Causal HMM Regime</span>
+      <span class="val" style="font-size:16px;margin-top:6px">${regimeBadge(hmm.regime)}</span>
+      <span class="det">Risk Mult: ${num(hmm.equity_risk_mult,2)}× · Vol20: ${pct(hmm.spy_vol_20d,1)}</span>
+    </div>
+    <div class="tile">
+      <span class="lbl">AI Vetoes &amp; Friction</span>
+      <span class="val">${ai.total_vetoed||0} blocked</span>
+      <span class="det">Slip+Borrow: ${money(ov.total_friction_usd,2)} · Net Exp: ${pct(ov.net_exposure,0)}</span>
+    </div>`;
+
+  drawEquityChart('eqChart',d.history||[]);
+
+  // HMM Regime card
+  const p0=Number(hmm.p_calm||0),p1=Number(hmm.p_chop||0),p2=Number(hmm.p_stress||0);
+  const tm=(hmm.transition_matrix||[]);
+  const tmHtml=tm.length===3?`<h3>Causal Transition Matrix (Daily Persistence)</h3><table>
+    <thead><tr><th class="l">From \\ To</th><th>Calm</th><th>Chop</th><th>Stress</th></tr></thead>
+    <tbody>
+      <tr><td class="l">Calm Bull</td><td>${(tm[0][0]*100).toFixed(1)}%</td><td>${(tm[0][1]*100).toFixed(1)}%</td><td>${(tm[0][2]*100).toFixed(1)}%</td></tr>
+      <tr><td class="l">High-Vol Chop</td><td>${(tm[1][0]*100).toFixed(1)}%</td><td>${(tm[1][1]*100).toFixed(1)}%</td><td>${(tm[1][2]*100).toFixed(1)}%</td></tr>
+      <tr><td class="l">Crisis Stress</td><td>${(tm[2][0]*100).toFixed(1)}%</td><td>${(tm[2][1]*100).toFixed(1)}%</td><td>${(tm[2][2]*100).toFixed(1)}%</td></tr>
+    </tbody></table>`:'';
+  $('hmmCard').innerHTML=`<h3 style="margin-top:0">Live Causal 3-State Posterior Probabilities</h3>
+    <div class="prob-row"><div class="prob-hdr"><span>🟢 Calm Bull</span><b>${(p0*100).toFixed(1)}%</b></div><div class="bar"><i style="width:${(p0*100).toFixed(1)}%;background:var(--pos)"></i></div></div>
+    <div class="prob-row"><div class="prob-hdr"><span>🟡 High-Vol Chop (Mean-Reverting)</span><b>${(p1*100).toFixed(1)}%</b></div><div class="bar"><i style="width:${(p1*100).toFixed(1)}%;background:var(--warn)"></i></div></div>
+    <div class="prob-row"><div class="prob-hdr"><span>🔴 Crisis Stress (Tail Risk)</span><b>${(p2*100).toFixed(1)}%</b></div><div class="bar"><i style="width:${(p2*100).toFixed(1)}%;background:var(--neg)"></i></div></div>
+    <p class="mut" style="font-size:12px;margin:10px 0 0">Features (strictly causal ≤ t): SPY 5d return ${pct(hmm.spy_ret_5d,2)}, 20d realized vol ${pct(hmm.spy_vol_20d,1)}, cross-sectional dispersion ${pct(hmm.cs_dispersion,2)}.</p>
+    ${tmHtml}`;
+
+  // Allocation card
+  const w=hmm.weights||{stat_arb:0.25,ibs:0.20,quality_mom:0.45,defensive:0.10};
+  $('allocCard').innerHTML=`<h3 style="margin-top:0">HMM-Conditioned Unified Risk Budget</h3>
+    <div class="stackbar">
+      <i style="width:${(w.stat_arb*100).toFixed(1)}%;background:var(--c3)" title="Stat-Arb"></i>
+      <i style="width:${(w.ibs*100).toFixed(1)}%;background:var(--c1)" title="IBS"></i>
+      <i style="width:${(w.quality_mom*100).toFixed(1)}%;background:var(--c2)" title="Quality-Mom"></i>
+      <i style="width:${(w.defensive*100).toFixed(1)}%;background:var(--c4)" title="Defensive"></i>
+    </div>
+    <div class="leg">
+      <span><i style="background:var(--c3)"></i>Stat-Arb + AI (${(w.stat_arb*100).toFixed(1)}%)</span>
+      <span><i style="background:var(--c1)"></i>IBS Index (${(w.ibs*100).toFixed(1)}%)</span>
+      <span><i style="background:var(--c2)"></i>Quality-Mom (${(w.quality_mom*100).toFixed(1)}%)</span>
+      <span><i style="background:var(--c4)"></i>Defensive (${(w.defensive*100).toFixed(1)}%)</span>
+    </div>
+    <p style="font-size:12.5px;margin:8px 0 0">RenTech's single-engine principle: blend low-correlation short-term statistical reversion with orthogonal medium-term momentum and crisis protection. When <code>P(High-Vol Chop)</code> rises, capital tilts into Stat-Arb &amp; IBS; when <code>P(Crisis Stress)</code> spikes, 65% rotates defensively into Gold &amp; T-Bills.</p>`;
+
+  // 4 Sub-sleeve cards
+  const sl=d.sleeves||[];
+  $('sleeveCards').innerHTML=sl.map(s=>`<div class="tile">
+    <span class="lbl">${esc(s.name)}</span>
+    <span class="val" style="font-size:18px">${money(s.nav,2)}</span>
+    <span class="det">${spct(s.ret)} · Weight ${(Number(s.weight||0)*100).toFixed(1)}% · ${esc(s.note||'')}</span>
+  </div>`).join('');
+
+  // Positions
+  renderPositions(d.positions||[]);
+
+  // AI Trap-Veto log
+  $('aiModelBadge').textContent=ai.engine||'SEC 8-K + LLM';
+  $('aiSummaryBox').innerHTML=`<b>How the AI Layer Works:</b> Quant picks the extreme 1–5d sector-relative dislocations; AI inspects live SEC EDGAR 8-K/S-3 filings + headlines and vetoes fundamental shocks so we only mean-revert clean statistical noise.
+    <br><b>Scorecard:</b> Screened <b>${ai.total_screened||0}</b> candidates → <b>${ai.total_clean||0}</b> Clean Noise, <b>${ai.total_caution||0}</b> Caution (0.5×), <b>${ai.total_vetoed||0}</b> Vetoed Shocks.`
+    +(ai.counterfactual_evaluated>0?` Counterfactual check on <b>${ai.counterfactual_evaluated}</b> past vetoes: average avoided adverse move <b>${pct(ai.avg_veto_saved_pct,2)}</b>.`:' Counterfactual 3–5d savings populate automatically as vetoed stocks mature.');
+  const vlogs=ai.recent_decisions||[];
+  $('aiVetoTable').innerHTML=vlogs.length?`<table>
+    <thead><tr>
+      <th class="l">Date</th><th class="l">Ticker</th><th class="l">Side</th><th class="l">Verdict</th><th class="l">Trap Type</th>
+      <th>Conf</th><th>α z-score</th><th>3d Ret</th><th>3d Counterfactual</th><th class="l">SEC 8-K / AI Rationale</th>
+    </tr></thead>
+    <tbody>${vlogs.map(v=>`<tr>
+      <td class="l mut">${esc(v.trade_date)}</td>
+      <td class="l"><b><code>${esc(v.ticker)}</code></b></td>
+      <td class="l"><span class="badge ${v.side==='SHORT'?'short':'long'}">${esc(v.side)}</span></td>
+      <td class="l"><span class="badge ${v.verdict==='VETO_SHOCK'?'veto':v.verdict==='CAUTION'?'caution':'clean'}">${esc(v.verdict)}</span></td>
+      <td class="l mut">${esc(v.trap_type||'NONE')}</td>
+      <td>${v.confidence!=null?v.confidence+'%':'—'}</td>
+      <td>${num(v.alpha_z,2)}</td>
+      <td>${spct(v.ret_3d,2)}</td>
+      <td>${v.counterfactual_3d_ret!=null?spct(v.counterfactual_3d_ret,2):'<span class="mut">pending</span>'}</td>
+      <td class="l wrap-cell">${esc(v.rationale||'—')}</td>
+    </tr>`).join('')}</tbody></table>`:'<div style="padding:14px" class="mut">No AI screening entries logged yet.</div>';
+
+  // 10-Year Backtest Proof Panel
+  const va=bt.veto_audit_3d||{};
+  $('btVetoAuditBox').innerHTML=va.clean_n?`<b>10-Year Point-in-Time SEC 8-K Veto Proof (2017–2026, Zero Survivorship S&amp;P 500):</b>
+    Clean dislocations (no recent 8-K shock, <code>n=${num(va.clean_n)}</code>) averaged <b>${num(va.clean_avg_3d_bps,1)} bps / 3d</b> vs 8-K shock dislocations (<code>n=${num(va.vetoed_n)}</code>) at <b>${num(va.vetoed_avg_3d_bps,1)} bps / 3d</b>
+    (Spread: <b>${(va.clean_avg_3d_bps-va.vetoed_avg_3d_bps)>=0?'+':''}${num(va.clean_avg_3d_bps-va.vetoed_avg_3d_bps,1)} bps / 3d</b>).`
+    :'Backtest proof data pending Experiment #216 run.';
+
+  const arms=bt.arms||[];
+  $('btArmsTable').innerHTML=arms.length?`<table>
+    <thead><tr>
+      <th class="l">Arm</th><th class="l">Description</th><th>IS CAGR</th><th>IS Sh</th>
+      <th>OOS CAGR</th><th>OOS Sh</th><th>OOS ExSh</th><th>OOS MaxDD</th><th>Full CAGR</th><th>Full Sh</th><th>Full DD</th><th>Tov</th>
+    </tr></thead>
+    <tbody>${arms.map(a=>{
+      const is=a.is||{},oos=a.oos||{},fu=a.full||{};
+      const hl=String(a.arm||'').startsWith('S5-Meta-HMM')||a.arm==='S2-StatArb-8KVeto-MOC';
+      return `<tr class="${hl?'hl':''}">
+        <td class="l"><code>${esc(a.arm)}</code></td>
+        <td class="l">${esc(a.label)}</td>
+        <td>${pct(is.cagr,1)}</td><td>${num(is.sharpe,2)}</td>
+        <td><b>${pct(oos.cagr,1)}</b></td><td><b>${num(oos.sharpe,2)}</b></td><td>${num(oos.ex_sharpe,2)}</td><td class="neg">${pct(oos.max_dd,1)}</td>
+        <td>${pct(fu.cagr,1)}</td><td>${num(fu.sharpe,2)}</td><td class="neg">${pct(fu.max_dd,1)}</td><td>${num(fu.ann_turnover,1)}×</td>
+      </tr>`;
+    }).join('')}</tbody></table>`:'<div style="padding:14px" class="mut">No backtest arms loaded.</div>';
+
+  const rstats=bt.hmm_regime_stats||{};
+  const rnames=['CALM_BULL','HIGH_VOL_CHOP','CRISIS_STRESS'];
+  $('btRegimeBox').innerHTML=`<h3 style="margin-top:0">10Y Causal HMM Conditional Performance</h3><table>
+    <thead><tr><th class="l">Causal Regime</th><th>% Time</th><th>SPY Ann</th><th>SPY Vol</th><th>Stat-Arb Ann</th><th>SA Sharpe</th></tr></thead>
+    <tbody>${rnames.filter(r=>rstats[r]).map(r=>{
+      const s=rstats[r];
+      return `<tr><td class="l">${regimeBadge(r)}</td><td>${num(s.pct_time,1)}%</td><td>${spct(s.spy_ann_ret,1)}</td><td>${pct(s.spy_ann_vol,1)}</td><td>${spct(s.statarb_ann_ret,1)}</td><td><b>${num(s.statarb_sharpe,2)}</b></td></tr>`;
+    }).join('')}</tbody></table>`;
+
+  const corr=bt.oos_sleeve_corr||{};
+  const ckeys=Object.keys(corr);
+  $('btCorrBox').innerHTML=ckeys.length?`<h3 style="margin-top:0">OOS Daily Return Correlation (Orthogonality Proof)</h3><table>
+    <thead><tr><th class="l">Sleeve</th>${ckeys.map(k=>`<th>${esc(k)}</th>`).join('')}</tr></thead>
+    <tbody>${ckeys.map(r=>`<tr><td class="l"><b>${esc(r)}</b></td>${ckeys.map(c=>{
+      const v=Number((corr[c]||{})[r]);
+      const cls=r===c?'mut':(Math.abs(v)<0.25?'pos':'');
+      return `<td class="${cls}">${isFinite(v)?(v>=0?'+':'')+v.toFixed(2):'—'}</td>`;
+    }).join('')}</tr>`).join('')}</tbody></table>`:'<p class="mut">Correlation matrix unavailable.</p>';
+
+  // Closed trades
+  const closed=d.closed_trades||[];
+  $('closedTable').innerHTML=closed.length?`<table>
+    <thead><tr>
+      <th class="l">Exit Date</th><th class="l">Ticker</th><th class="l">Side</th><th class="l">Sleeve</th>
+      <th>Entry</th><th>Exit</th><th>Hold</th><th>Net P&amp;L</th><th>Return</th><th>Friction</th><th class="l">Reason</th>
+    </tr></thead>
+    <tbody>${closed.slice(0,40).map(t=>`<tr>
+      <td class="l mut">${esc(t.exit_date)}</td>
+      <td class="l"><b><code>${esc(t.ticker)}</code></b></td>
+      <td class="l"><span class="badge ${t.side==='SHORT'?'short':'long'}">${esc(t.side)}</span></td>
+      <td class="l">${esc(t.sleeve)}</td>
+      <td>${money(t.entry_price,2)}</td><td>${money(t.exit_price,2)}</td><td>${t.hold_days}d</td>
+      <td>${spnl(t.net_pnl_usd,2)}</td><td>${spct(t.net_ret,2)}</td><td class="mut">${money(t.friction_usd,2)}</td>
+      <td class="l mut">${esc(t.exit_reason||'—')}</td>
+    </tr>`).join('')}</tbody></table>`:'<div style="padding:14px" class="mut">No closed trades yet — positions are live and will log here upon exit (1–5d stat-arb horizon).</div>';
+
+  // Daily history
+  const hist=(d.history||[]).slice().reverse();
+  $('dailyHistTable').innerHTML=hist.length?`<table>
+    <thead><tr>
+      <th class="l">Date</th><th class="l">HMM Regime</th><th>Meta-Engine</th><th>Day Ret</th>
+      <th>Stat-Arb+AI</th><th>Stat-Arb Raw</th><th>SPY</th><th>Alpha</th><th>Vetoes</th>
+    </tr></thead>
+    <tbody>${hist.slice(0,30).map(h=>`<tr>
+      <td class="l"><b>${esc(h.date)}</b></td>
+      <td class="l">${regimeBadge(h.regime)}</td>
+      <td><b>${money(h.meta_nav,2)}</b></td>
+      <td>${spct(h.meta_day_ret,2)}</td>
+      <td>${money(h.statarb_ai_nav,2)}</td>
+      <td class="mut">${money(h.statarb_raw_nav,2)}</td>
+      <td>${money(h.spy_nav,2)}</td>
+      <td>${spct((h.meta_nav/100000)-(h.spy_nav/100000),2)}</td>
+      <td>${h.vetoed_today||0}</td>
+    </tr>`).join('')}</tbody></table>`:'<div style="padding:14px" class="mut">No daily snapshots yet.</div>';
+}
+
+async function loadAndRender(){
+  try{
+    const resp=await fetch('./data/rentech.enc.json?t='+Date.now(),{cache:'no-store'});
+    if(!resp.ok)throw new Error('HTTP '+resp.status);
+    ENVELOPE=await resp.json();
+    const saved=localStorage.getItem(LS_PASS)||localStorage.getItem(LS_PASS_QT);
+    if(saved){
+      try{
+        DATA=await decryptEnvelope(ENVELOPE,saved);
+        $('lock').innerHTML='';
+        renderAll(DATA);
+        return;
+      }catch{}
+    }
+    renderLock();
+  }catch(e){
+    $('metaLine').textContent='Waiting for first encrypted RenTech dashboard publish ('+e.message+').';
+  }
+}
+loadAndRender();
+</script>
+</body></html>
