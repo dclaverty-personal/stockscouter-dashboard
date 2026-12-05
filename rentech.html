@@ -73,6 +73,8 @@ tr.hl td{background:var(--pill);font-weight:600}
 .pillbtn{font:11.5px/1.2 inherit;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
 .pillbtn.active{background:var(--c2);color:#fff;border-color:var(--c2)}
 .callout{border-left:4px solid var(--c2);background:var(--card);border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0 10px 10px 0;padding:12px 14px;margin-bottom:12px;font-size:12.5px}
+.warn-banner{border:1px solid var(--warn);border-left:4px solid var(--warn);background:var(--warnbg);color:var(--fg);border-radius:10px;padding:12px 15px;margin-bottom:14px;font-size:12.5px;line-height:1.5}
+.warn-banner b{color:var(--warn)}
 .lockbox{max-width:440px;margin:48px auto;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:12px}
 .lockbox h2{margin:0 0 6px;font-size:16px;text-transform:none;letter-spacing:0;color:var(--fg)}
 .lockbox p{margin:0 0 14px;color:var(--mut);font-size:13px}
@@ -85,6 +87,7 @@ footer{margin:28px 0 8px;color:var(--mut);font-size:12px;border-top:1px solid va
 <div class="topbar">
   <div class="brand">
     <h1>⚡ RenTech Quant + AI Paper Lab</h1>
+    <span class="badge chop">EXPERIMENTAL · UNVALIDATED · PAPER ONLY</span>
     <span class="badge" id="regimeTopBadge">Paper Mode</span>
   </div>
   <div class="actions">
@@ -97,12 +100,17 @@ footer{margin:28px 0 8px;color:var(--mut);font-size:12px;border-top:1px solid va
 <div class="sub" id="metaLine">Loading encrypted RenTech paper bundle…</div>
 <div id="lock"></div>
 <div id="app" style="display:none">
+  <div class="warn-banner">
+    <b>⚠️ Unvalidated Experimental Forward Paper Lab — No Proven Edge / No Real Money:</b>
+    Audit on Experiment <code>#216</code> confirmed that on realistic <b>T+1 Next-Open</b> historical fills, short-term L/S Stat-Arb <b>FAILED</b> (<code>-13% to -14%/yr</code> OOS); earlier same-close MOC gains reflected close-to-close bid-ask bounce / lookahead. This live <code>15:52 ET</code> paper engine is strictly causal and runs solely as <b>forward-only evidence</b> against the frozen 12-month pass bar below. <b>Do not deploy real money.</b>
+  </div>
   <nav class="nav">
     <a href="#sec-overview">Overview &amp; Equity</a>
+    <a href="#sec-gate">12-Mo Pre-Registered Bar</a>
     <a href="#sec-hmm">Causal HMM Regime</a>
     <a href="#sec-positions">Active Book (L/S)</a>
     <a href="#sec-ai">AI Trap-Veto Audit</a>
-    <a href="#sec-backtest">10Y PIT Backtest Proof (#216)</a>
+    <a href="#sec-backtest">Causal Next-Open Audit (#216)</a>
     <a href="#sec-trades">Closed Trades &amp; Friction</a>
   </nav>
 
@@ -122,8 +130,13 @@ footer{margin:28px 0 8px;color:var(--mut);font-size:12px;border-top:1px solid va
     </div>
   </section>
 
+  <section id="sec-gate">
+    <h2>Pre-Registered 12-Month Forward Paper Pass Bar (#216 / #113 Gate · Rules Frozen)</h2>
+    <div class="card" id="passBarCard"></div>
+  </section>
+
   <section id="sec-hmm">
-    <h2>Causal 3-State Gaussian HMM Regime Monitor &amp; Orthogonal Sleeve Allocator</h2>
+    <h2>Causal 3-State Gaussian HMM Regime Monitor &amp; Sleeve Allocator</h2>
     <div class="grid2">
       <div class="card" id="hmmCard"></div>
       <div class="card" id="allocCard"></div>
@@ -144,13 +157,14 @@ footer{margin:28px 0 8px;color:var(--mut);font-size:12px;border-top:1px solid va
   </section>
 
   <section id="sec-backtest">
-    <h2>10-Year Point-in-Time Research Proof (Experiment #216 · IS 2017–2022 vs OOS 2023–2026)</h2>
+    <h2>10-Year Strictly Causal T+1 Next-Open Backtest Audit (Experiment #216 · IS 2017–2022 vs OOS 2023–2026)</h2>
     <div class="callout" id="btVetoAuditBox"></div>
     <div class="wrap" id="btArmsTable"></div>
     <div class="grid2">
       <div class="card" id="btRegimeBox"></div>
       <div class="card" id="btCorrBox"></div>
     </div>
+    <div class="card" id="btBiasBox"></div>
   </section>
 
   <section id="sec-trades">
@@ -419,7 +433,24 @@ function renderAll(d){
       <span><i style="background:var(--c2)"></i>Quality-Mom (${(w.quality_mom*100).toFixed(1)}%)</span>
       <span><i style="background:var(--c4)"></i>Defensive (${(w.defensive*100).toFixed(1)}%)</span>
     </div>
-    <p style="font-size:12.5px;margin:8px 0 0">RenTech's single-engine principle: blend low-correlation short-term statistical reversion with orthogonal medium-term momentum and crisis protection. When <code>P(High-Vol Chop)</code> rises, capital tilts into Stat-Arb &amp; IBS; when <code>P(Crisis Stress)</code> spikes, 65% rotates defensively into Gold &amp; T-Bills.</p>`;
+    <p style="font-size:12.5px;margin:8px 0 0">Blend short-term statistical reversion with medium-term momentum and defensive sleeves using causal HMM state probabilities. When <code>P(High-Vol Chop)</code> rises, capital tilts into Stat-Arb &amp; IBS; when <code>P(Crisis Stress)</code> spikes, 45% rotates defensively into Gold &amp; T-Bills. Note: these weights remain frozen for the 12-month forward paper test.</p>`;
+
+  // Pre-Registered 12-Month Pass Bar (canonical timestamped record lives on GitHub Issue #216)
+  const pb=bt.pre_registered_pass_bar||{
+    canonical_record:'GitHub Issue #216 (canonical timestamped record)',
+    start_date:'2026-12-04',eval_date:'2027-12-04',
+    rule_freeze:'No rule or weight changes during the 12-month window (any change restarts the clock as v2). Live ledger debits 5bp/side slippage + 50bp/yr short borrow.',
+    benchmarks:['SPY Buy & Hold','SPY + 10m SMA (#167)','S4-SPY-HMM (Causal 3-State HMM)'],
+    meta_pass_criteria:'ALL must hold: (1) Net return >= SPY - 2%/yr, AND (2) Max drawdown depth <= SPY max DD + 5 pts, AND (3) Sharpe >= S4-SPY-HMM. If no >= 7% S&P pullback occurs in the 12m window, record as INCONCLUSIVE (not pass or fail).',
+    statarb_pass_criteria:'ALL must hold: (1) Beats SGOV T-bills & Raw Shadow Book with hit rate > 52%, AND (2) Daily P&L spread (AI-Veto minus Raw Shadow) has Newey-West t >= 2.0, AND (3) >= 100 total AI screening decisions (vetoed + non-vetoed), else INCONCLUSIVE.',
+    real_money_status:'PROHIBITED — Paper forward evidence only until 12-month bar passes.'
+  };
+  $('passBarCard').innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;font-size:12.5px">
+    <div><span class="mut">Canonical Record &amp; Window</span><br><b>${esc(pb.start_date)} → ${esc(pb.eval_date)} (12 months)</b><br><span class="mut">${esc(pb.canonical_record||'GitHub Issue #216')} · ${esc(pb.rule_freeze)}</span></div>
+    <div><span class="mut">Benchmarks (#113 Gate)</span><br><b>${(pb.benchmarks||[]).map(esc).join(' · ')}</b><br><span class="neg"><b>${esc(pb.real_money_status)}</b></span></div>
+    <div><span class="mut">Meta-Engine Pass Bar (ALL Required)</span><br>${esc(pb.meta_pass_criteria)}</div>
+    <div><span class="mut">Stat-Arb + AI Veto Bar (ALL Required)</span><br>${esc(pb.statarb_pass_criteria)}</div>
+  </div>`;
 
   // 4 Sub-sleeve cards
   const sl=d.sleeves||[];
@@ -434,8 +465,8 @@ function renderAll(d){
 
   // AI Trap-Veto log
   $('aiModelBadge').textContent=ai.engine||'SEC 8-K + LLM';
-  $('aiSummaryBox').innerHTML=`<b>How the AI Layer Works:</b> Quant picks the extreme 1–5d sector-relative dislocations; AI inspects live SEC EDGAR 8-K/S-3 filings + headlines and vetoes fundamental shocks so we only mean-revert clean statistical noise.
-    <br><b>Scorecard:</b> Screened <b>${ai.total_screened||0}</b> candidates → <b>${ai.total_clean||0}</b> Clean Noise, <b>${ai.total_caution||0}</b> Caution (0.5×), <b>${ai.total_vetoed||0}</b> Vetoed Shocks.`
+  $('aiSummaryBox').innerHTML=`<b>How the AI Layer Works:</b> Quant picks extreme 1–5d sector-relative dislocations; AI inspects live SEC EDGAR 8-K/S-3 filings + headlines and vetoes fundamental shocks.
+    <br><b>Live Forward Scorecard:</b> Screened <b>${ai.total_screened||0}</b> candidates → <b>${ai.total_clean||0}</b> Clean Noise, <b>${ai.total_caution||0}</b> Caution (0.5×), <b>${ai.total_vetoed||0}</b> Vetoed Shocks.`
     +(ai.counterfactual_evaluated>0?` Counterfactual check on <b>${ai.counterfactual_evaluated}</b> past vetoes: average avoided adverse move <b>${pct(ai.avg_veto_saved_pct,2)}</b>.`:' Counterfactual 3–5d savings populate automatically as vetoed stocks mature.');
   const vlogs=ai.recent_decisions||[];
   $('aiVetoTable').innerHTML=vlogs.length?`<table>
@@ -456,24 +487,41 @@ function renderAll(d){
       <td class="l wrap-cell">${esc(v.rationale||'—')}</td>
     </tr>`).join('')}</tbody></table>`:'<div style="padding:14px" class="mut">No AI screening entries logged yet.</div>';
 
-  // 10-Year Backtest Proof Panel
-  const va=bt.veto_audit_3d||{};
-  $('btVetoAuditBox').innerHTML=va.clean_n?`<b>10-Year Point-in-Time SEC 8-K Veto Proof (2017–2026, Zero Survivorship S&amp;P 500):</b>
-    Clean dislocations (no recent 8-K shock, <code>n=${num(va.clean_n)}</code>) averaged <b>${num(va.clean_avg_3d_bps,1)} bps / 3d</b> vs 8-K shock dislocations (<code>n=${num(va.vetoed_n)}</code>) at <b>${num(va.vetoed_avg_3d_bps,1)} bps / 3d</b>
-    (Spread: <b>${(va.clean_avg_3d_bps-va.vetoed_avg_3d_bps)>=0?'+':''}${num(va.clean_avg_3d_bps-va.vetoed_avg_3d_bps,1)} bps / 3d</b>).`
-    :'Backtest proof data pending Experiment #216 run.';
+  // 10-Year Strictly Causal T+1 Next-Open Backtest Audit
+  const vt=bt.veto_tests||{};
+  if(vt.oos_open||vt.full_open){
+    const vrows=[
+      ['IS (2017–22) Strict Next-Open',vt.is_open],
+      ['OOS (2023–26) Strict Next-Open',vt.oos_open],
+      ['Full (2017–26) Strict Next-Open',vt.full_open],
+      ['OOS (2023–26) Biased Same-Close',vt.oos_close]
+    ].filter(r=>r[1]);
+    $('btVetoAuditBox').innerHTML=`<b>PIT SEC 8-K Veto Welch Two-Sample t-Tests (3-Day Forward Returns on Oversold Signals):</b>
+      <table style="margin-top:8px"><thead><tr><th class="l">Window &amp; Fill Basis</th><th>Clean</th><th>Vetoed</th><th>Spread</th><th>SE</th><th>Welch t</th><th>p-val</th></tr></thead>
+      <tbody>${vrows.map(([lbl,x])=>`<tr><td class="l">${esc(lbl)}</td><td>${num(x.clean_bps,1)} bp (n=${num(x.n_clean)})</td><td>${num(x.vetoed_bps,1)} bp (n=${num(x.n_vetoed)})</td><td><b>${x.spread_bps>=0?'+':''}${num(x.spread_bps,1)} bp</b></td><td>±${num(x.se_bps,1)} bp</td><td>${x.t_stat>=0?'+':''}${num(x.t_stat,2)}</td><td>${Number(x.p_val).toFixed(4)}</td></tr>`).join('')}</tbody></table>`;
+  } else {
+    $('btVetoAuditBox').innerHTML='<b>Audit Status:</b> Waiting for restated causal Next-Open backtest JSON.';
+  }
 
+  const verdictBadge=v=>{
+    const u=String(v||'').toUpperCase();
+    if(u==='FAIL')return '<span class="badge veto">FAIL</span>';
+    if(u==='PASS')return '<span class="badge clean">PASS</span>';
+    if(u==='IS-PROMISING'||u==='PROMISING'||u==='MIXED')return '<span class="badge caution">'+esc(u)+'</span>';
+    return '<span class="badge">'+esc(u||'—')+'</span>';
+  };
   const arms=bt.arms||[];
   $('btArmsTable').innerHTML=arms.length?`<table>
     <thead><tr>
-      <th class="l">Arm</th><th class="l">Description</th><th>IS CAGR</th><th>IS Sh</th>
+      <th class="l">Arm (All Strict T+1 Next-Open)</th><th class="l">Audit</th><th class="l">Description</th><th>IS CAGR</th><th>IS Sh</th>
       <th>OOS CAGR</th><th>OOS Sh</th><th>OOS ExSh</th><th>OOS MaxDD</th><th>Full CAGR</th><th>Full Sh</th><th>Full DD</th><th>Tov</th>
     </tr></thead>
     <tbody>${arms.map(a=>{
       const is=a.is||{},oos=a.oos||{},fu=a.full||{};
-      const hl=String(a.arm||'').startsWith('S5-Meta-HMM')||a.arm==='S2-StatArb-8KVeto-MOC';
+      const hl=a.arm==='S4-SPY-HMM-Open'||a.arm==='BENCH-SPY';
       return `<tr class="${hl?'hl':''}">
         <td class="l"><code>${esc(a.arm)}</code></td>
+        <td class="l">${verdictBadge(a.verdict)}</td>
         <td class="l">${esc(a.label)}</td>
         <td>${pct(is.cagr,1)}</td><td>${num(is.sharpe,2)}</td>
         <td><b>${pct(oos.cagr,1)}</b></td><td><b>${num(oos.sharpe,2)}</b></td><td>${num(oos.ex_sharpe,2)}</td><td class="neg">${pct(oos.max_dd,1)}</td>
@@ -481,24 +529,33 @@ function renderAll(d){
       </tr>`;
     }).join('')}</tbody></table>`:'<div style="padding:14px" class="mut">No backtest arms loaded.</div>';
 
-  const rstats=bt.hmm_regime_stats||{};
   const rnames=['CALM_BULL','HIGH_VOL_CHOP','CRISIS_STRESS'];
-  $('btRegimeBox').innerHTML=`<h3 style="margin-top:0">10Y Causal HMM Conditional Performance</h3><table>
-    <thead><tr><th class="l">Causal Regime</th><th>% Time</th><th>SPY Ann</th><th>SPY Vol</th><th>Stat-Arb Ann</th><th>SA Sharpe</th></tr></thead>
-    <tbody>${rnames.filter(r=>rstats[r]).map(r=>{
-      const s=rstats[r];
-      return `<tr><td class="l">${regimeBadge(r)}</td><td>${num(s.pct_time,1)}%</td><td>${spct(s.spy_ann_ret,1)}</td><td>${pct(s.spy_ann_vol,1)}</td><td>${spct(s.statarb_ann_ret,1)}</td><td><b>${num(s.statarb_sharpe,2)}</b></td></tr>`;
+  const renderRegTbl=(title,rs)=>`<h3 style="margin-top:0">${title}</h3><table>
+    <thead><tr><th class="l">Causal Regime</th><th>% Time</th><th>SPY Open</th><th>SPY Vol</th><th>Stat-Arb Open</th><th>SA Sh</th></tr></thead>
+    <tbody>${rnames.filter(r=>rs&&rs[r]).map(r=>{
+      const s=rs[r];
+      return `<tr><td class="l">${regimeBadge(r)}</td><td>${num(s.pct_time,1)}%</td><td>${spct(s.spy_ann_ret,1)}</td><td>${pct(s.spy_ann_vol,1)}</td><td>${spct(s.statarb_ann_ret,1)}</td><td>${num(s.statarb_sharpe,2)}</td></tr>`;
     }).join('')}</tbody></table>`;
+  $('btRegimeBox').innerHTML=(bt.hmm_regime_stats_is||bt.hmm_regime_stats_oos)
+    ? renderRegTbl('In-Sample (2017–2022) HMM Next-Open',bt.hmm_regime_stats_is)
+      + '<div style="margin-top:12px">' + renderRegTbl('Out-of-Sample (2023–2026) HMM Next-Open',bt.hmm_regime_stats_oos) + '</div>'
+    : '<p class="mut">Separated IS/OOS regime tables pending causal re-run.</p>';
 
   const corr=bt.oos_sleeve_corr||{};
   const ckeys=Object.keys(corr);
-  $('btCorrBox').innerHTML=ckeys.length?`<h3 style="margin-top:0">OOS Daily Return Correlation (Orthogonality Proof)</h3><table>
+  $('btCorrBox').innerHTML=ckeys.length?`<h3 style="margin-top:0">OOS Daily Return Correlation (Strict Next-Open)</h3><table>
     <thead><tr><th class="l">Sleeve</th>${ckeys.map(k=>`<th>${esc(k)}</th>`).join('')}</tr></thead>
     <tbody>${ckeys.map(r=>`<tr><td class="l"><b>${esc(r)}</b></td>${ckeys.map(c=>{
       const v=Number((corr[c]||{})[r]);
       const cls=r===c?'mut':(Math.abs(v)<0.25?'pos':'');
       return `<td class="${cls}">${isFinite(v)?(v>=0?'+':'')+v.toFixed(2):'—'}</td>`;
     }).join('')}</tr>`).join('')}</tbody></table>`:'<p class="mut">Correlation matrix unavailable.</p>';
+
+  const biasRows=bt.same_close_bias_appendix||[];
+  $('btBiasBox').innerHTML=biasRows.length?`<h3 style="margin-top:0">⚠️ Same-Close Lookahead Bias Diagnostic (DO NOT Quote as Alpha)</h3>
+    <p class="mut" style="font-size:12px;margin:0 0 8px">These same-close rows fill at the exact 16:00 close that generated the signal, inflating annual returns by 12–17% via bid-ask bounce compared to the strict T+1 Next-Open table above.</p>
+    <table><thead><tr><th class="l">Biased Same-Close Arm</th><th>IS CAGR</th><th>OOS CAGR</th><th>Full CAGR</th><th class="l">Diagnostic Note</th></tr></thead>
+    <tbody>${biasRows.map(b=>`<tr><td class="l"><code>${esc(b.arm)}</code></td><td>${pct(b.is&&b.is.cagr,1)}</td><td>${pct(b.oos&&b.oos.cagr,1)}</td><td>${pct(b.full&&b.full.cagr,1)}</td><td class="l mut">${esc(b.label)}</td></tr>`).join('')}</tbody></table>`:'';
 
   // Closed trades
   const closed=d.closed_trades||[];
