@@ -6,13 +6,13 @@
 :root{
   --bg:#f5f7fb;--card:#ffffff;--fg:#111827;--mut:#64748b;--line:#e2e8f0;
   --pos:#0f7a3d;--posbg:#ecfdf3;--neg:#c0262d;--negbg:#fef2f2;
-  --warn:#b45309;--warnbg:#fffbeb;--c1:#2563eb;--c2:#7c3aed;--c3:#0d9488;--c4:#d97706;--c5:#64748b;
+  --warn:#b45309;--warnbg:#fffbeb;--c1:#2563eb;--c2:#7c3aed;--c3:#0d9488;--c4:#d97706;--c5:#64748b;--c6:#db2777;--c7:#059669;
   --pill:#eef2ff;--pillfg:#3730a3;--shortbg:#fdf2f8;--shortfg:#be185d;
 }
 @media(prefers-color-scheme:dark){:root{
   --bg:#0b0f17;--card:#121826;--fg:#e5e7eb;--mut:#94a3b8;--line:#1f2937;
   --pos:#34d399;--posbg:#06291d;--neg:#f87171;--negbg:#2d1216;
-  --warn:#fbbf24;--warnbg:#2c2008;--c1:#60a5fa;--c2:#a78bfa;--c3:#2dd4bf;--c4:#fbbf24;--c5:#94a3b8;
+  --warn:#fbbf24;--warnbg:#2c2008;--c1:#60a5fa;--c2:#a78bfa;--c3:#2dd4bf;--c4:#fbbf24;--c5:#94a3b8;--c6:#f472b6;--c7:#34d399;
   --pill:#1e293b;--pillfg:#93c5fd;--shortbg:#3b0f26;--shortfg:#f472b6;
 }}
 *{box-sizing:border-box}
@@ -56,7 +56,7 @@ tr.hl td{background:var(--pill);font-weight:600}
 .leg span{display:inline-flex;align-items:center;gap:5px}
 .leg i{display:inline-block;width:12px;height:3px;border-radius:2px}
 .chart-wrap{position:relative;width:100%;min-height:245px}
-.chart-tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:11.5px;box-shadow:0 6px 18px rgba(0,0,0,.16);display:none;z-index:10;min-width:190px}
+.chart-tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:11.5px;box-shadow:0 6px 18px rgba(0,0,0,.16);display:none;z-index:10;min-width:210px}
 .filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .pillbtn{font:11.5px/1.2 inherit;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
 .pillbtn.active{background:var(--c1);color:#fff;border-color:var(--c1)}
@@ -97,12 +97,13 @@ a{color:var(--c1)}
 <div id="app" style="display:none">
   <div class="warn-banner">
     <b>Forward Paper Validation Only (Zero Real Money Risked):</b>
-    Tracking <b>#227 Run 2 — Nasdaq Overnight Bias + 15m Opening Range (3:30 PM ET Exit)</b> automatically after market close using free 1-minute <code>MNQ=F</code> bars (<code>$2.70</code>/contract fee+slippage debited on every fill). Remember: in backtesting, flipping a coin at the open kept ~60% of the profit, so we collect <b>60+ live paper trades</b> first before ever risking real capital.
+    Tracking <b>#230 (#227 Run 2 — Nasdaq Overnight Bias + 15m ORB, 3:30 PM ET Exit)</b> as the <b>100% frozen primary baseline</b> using free 1-minute <code>MNQ=F</code> bars (<code>$2.70</code>/contract fee+slippage). Alongside it, <b>#233 V1 (Overnight FRVP 70% Value Area)</b> and <b>Tiered 2×/1× (B0+V1 Agreement)</b> run as <b>read-only parallel shadows</b> without modifying #230's rules or pass bar. Collect <b>60+ live paper trades</b> first before ever risking real capital.
   </div>
 
   <nav class="nav">
     <a href="#sec-overview">Live Summary</a>
     <a href="#sec-growth">$10,000 Growth Chart</a>
+    <a href="#sec-frvp">#233 FRVP Shadows</a>
     <a href="#sec-rules">Pass Gate &amp; Rules</a>
     <a href="#sec-ledger">Live Daily Ledger</a>
     <a href="#sec-placebo">7.5-Yr Backtest &amp; Coin-Flip Check</a>
@@ -114,14 +115,16 @@ a{color:var(--c1)}
   </section>
 
   <section id="sec-growth">
-    <h2>Interactive $10,000 Growth Explorer — Strategy vs. Simply Holding Nasdaq</h2>
+    <h2>Interactive $10,000 Growth Explorer — Strategy vs. Parallel Shadows vs. Nasdaq</h2>
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
         <div class="filters" style="margin:0" id="chartModeBtns"></div>
         <div class="leg" style="margin:0">
-          <span><i style="background:var(--c1)"></i>3:30 PM Exit (1 MNQ, $2/pt)</span>
-          <span><i style="background:var(--c2)"></i>3:30 PM Exit (1% Risk/Trade)</span>
-          <span><i style="background:var(--c3)"></i>3:30 PM Exit (1× Unleveraged)</span>
+          <span><i style="background:var(--c1)"></i>#230 Baseline (1 MNQ)</span>
+          <span><i style="background:var(--c6)"></i>#233 Tiered 2×/1× (B0+V1)</span>
+          <span><i style="background:var(--c7)"></i>#233 V1 ON-FRVP VA (1 MNQ)</span>
+          <span><i style="background:var(--c2)"></i>#230 (1% Risk/Trade)</span>
+          <span><i style="background:var(--c3)"></i>#230 (1× Unleveraged)</span>
           <span><i style="background:var(--c4)"></i>1:00 PM Exit (1 MNQ)</span>
           <span><i style="background:var(--c5)"></i>Buy &amp; Hold Nasdaq (Dashed)</span>
         </div>
@@ -132,6 +135,12 @@ a{color:var(--c1)}
       <div class="wrap" id="growthSizingTable"></div>
       <div class="wrap" id="yearlyTable"></div>
     </div>
+  </section>
+
+  <section id="sec-frvp">
+    <h2>Parallel FRVP Shadows (#233 — Read-Only Alongside Frozen #230)</h2>
+    <div class="callout" id="frvpCallout"></div>
+    <div class="wrap" id="frvpShadowTable"></div>
   </section>
 
   <section id="sec-rules">
@@ -159,7 +168,7 @@ a{color:var(--c1)}
   </section>
 
   <section id="sec-catalog">
-    <h2>Every TradingView Idea Tested So Far (#220 – #229)</h2>
+    <h2>Every TradingView Idea Tested So Far (#220 – #233)</h2>
     <div class="wrap" id="catalogTable"></div>
   </section>
 </div>
@@ -243,6 +252,14 @@ function biasBadge(b){
   return `<span class="badge">${esc(b||'SKIP')}</span>`;
 }
 
+function frvpBiasBadge(b){
+  const u=String(b||'').toUpperCase();
+  if(u==='ABOVE_ON_VAH')return '<span class="badge pass">▲ &gt;VAH → LONG</span>';
+  if(u==='BELOW_ON_VAL')return '<span class="badge short">▼ &lt;VAL → SHORT</span>';
+  if(u==='IN_ON_VA')return '<span class="badge pending">— IN VA (SKIP)</span>';
+  return '<span class="mut">–</span>';
+}
+
 function setChartMode(m){
   CHART_MODE=m;
   if(DATA)renderGrowthSection(DATA);
@@ -256,7 +273,7 @@ function setLedgerFilter(f){
 function buildLiveCurve(live){
   const hist=live.history||[];
   const startDt=live.start_date||'2026-12-07';
-  const pts=[{date:startDt+' (Start)',r2_1mnq:10000,r1_1mnq:10000,r2_1pct:10000,r2_1x:10000,bh_mnq:10000}];
+  const pts=[{date:startDt+' (Start)',r2_1mnq:10000,r1_1mnq:10000,r2_1pct:10000,r2_1x:10000,bh_mnq:10000,v1_1mnq:10000,tiered_usd:10000}];
   hist.forEach(h=>{
     pts.push({
       date:h.date,
@@ -265,6 +282,8 @@ function buildLiveCurve(live){
       r2_1pct:h.equity_1pct??10000,
       r2_1x:h.equity_1x??10000,
       bh_mnq:h.equity_bh??10000,
+      v1_1mnq:h.frvp_v1_equity_1mnq??10000,
+      tiered_usd:h.tiered_equity_usd??10000,
     });
   });
   return pts;
@@ -278,10 +297,12 @@ function drawGrowthChart(containerId,series){
   }
   const W=1060,H=250,P={t:16,r:16,b:28,l:66};
   const keys=[
-    {k:'r2_1mnq',c:'var(--c1)',lbl:'3:30 PM (1 MNQ)',sw:'2.6',dash:''},
-    {k:'r2_1pct',c:'var(--c2)',lbl:'3:30 PM (1% Risk)',sw:'1.9',dash:''},
-    {k:'r2_1x',c:'var(--c3)',lbl:'3:30 PM (1× No Lev)',sw:'1.9',dash:''},
-    {k:'r1_1mnq',c:'var(--c4)',lbl:'1:00 PM (1 MNQ)',sw:'1.6',dash:''},
+    {k:'r2_1mnq',c:'var(--c1)',lbl:'#230 Baseline (1 MNQ)',sw:'2.6',dash:''},
+    {k:'tiered_usd',c:'var(--c6)',lbl:'#233 Tiered 2×/1×',sw:'2.1',dash:''},
+    {k:'v1_1mnq',c:'var(--c7)',lbl:'#233 V1 ON-VA (1 MNQ)',sw:'2.0',dash:' stroke-dasharray="3,2"'},
+    {k:'r2_1pct',c:'var(--c2)',lbl:'#230 (1% Risk)',sw:'1.8',dash:''},
+    {k:'r2_1x',c:'var(--c3)',lbl:'#230 (1× No Lev)',sw:'1.8',dash:''},
+    {k:'r1_1mnq',c:'var(--c4)',lbl:'1:00 PM (1 MNQ)',sw:'1.5',dash:''},
     {k:'bh_mnq',c:'var(--c5)',lbl:'Buy & Hold MNQ',sw:'1.8',dash:' stroke-dasharray="5,4"'}
   ];
   const vals=[];
@@ -324,12 +345,14 @@ function drawGrowthChart(containerId,series){
     const r=series[idx];
     cross.setAttribute('x1',x(idx).toFixed(1));cross.setAttribute('x2',x(idx).toFixed(1));cross.style.display='block';
     tip.style.display='block';
-    const leftPct=Math.min(72,Math.max(2,((x(idx)/W)*100)+2));
+    const leftPct=Math.min(70,Math.max(2,((x(idx)/W)*100)+2));
     tip.style.left=leftPct+'%';tip.style.top='14px';
     tip.innerHTML=`<b>${esc(r.date)}</b><br>`
-      +`3:30 PM (1 MNQ): <b>${money(r.r2_1mnq,2)}</b><br>`
-      +`3:30 PM (1% Risk): <b>${money(r.r2_1pct,2)}</b><br>`
-      +`3:30 PM (1× No Lev): <b>${money(r.r2_1x,2)}</b><br>`
+      +`#230 Baseline (1 MNQ): <b>${money(r.r2_1mnq,2)}</b><br>`
+      +(r.tiered_usd!=null?`#233 Tiered 2×/1×: <b>${money(r.tiered_usd,2)}</b><br>`:'')
+      +(r.v1_1mnq!=null?`#233 V1 ON-VA (1 MNQ): <b>${money(r.v1_1mnq,2)}</b><br>`:'')
+      +`#230 (1% Risk): ${money(r.r2_1pct,2)}<br>`
+      +`#230 (1× No Lev): ${money(r.r2_1x,2)}<br>`
       +`1:00 PM (1 MNQ): ${money(r.r1_1mnq,2)}<br>`
       +`Buy &amp; Hold MNQ: ${money(r.bh_mnq,2)}`;
   };
@@ -338,7 +361,7 @@ function drawGrowthChart(containerId,series){
 
 function renderGrowthSection(d){
   const live=d.live||{},bt=d.backtest||{};
-  const liveHist=live.history||[];
+  const frvpProof=bt.frvp_shadow_proof||{};
   const opts=[
     {k:'LIVE',lbl:`Live Paper (${live.n_sessions||0}d)`},
     {k:'FULL',lbl:'7.5-Yr Backtest (2019–2026)'},
@@ -354,14 +377,17 @@ function renderGrowthSection(d){
     drawGrowthChart('growthChart',bt.curves_full||[]);
   }
 
-  // Sizing comparison table for active mode (or 7.5-yr FULL when LIVE has 0 trades yet)
   const showBacktest=(CHART_MODE==='OOS')?(bt.run2_growth_10k||{}).OOS:(bt.run2_growth_10k||{}).FULL;
   const showR1=(CHART_MODE==='OOS')?(bt.run1_growth_10k||{}).OOS:(bt.run1_growth_10k||{}).FULL;
+  const splitKey=(CHART_MODE==='OOS')?'OOS':'FULL';
+  const v1Live=live.shadow_frvp_v1||{},tdLive=live.shadow_tiered_2x1x||{};
   if(CHART_MODE==='LIVE'){
     const rows=[
-      {nm:'3:30 PM Exit (1 MNQ, $2/pt)',end:live.equity_1mnq,ret:live.ret_1mnq,dd:live.max_dd_pct_1mnq},
-      {nm:'3:30 PM Exit (1% Risk/Trade)',end:live.equity_1pct,ret:live.ret_1pct,dd:live.max_dd_pct_1pct},
-      {nm:'3:30 PM Exit (1× No Leverage)',end:live.equity_1x,ret:live.ret_1x,dd:live.max_dd_pct_1x},
+      {nm:'#230 Baseline (1 MNQ, $2/pt)',end:live.equity_1mnq,ret:live.ret_1mnq,dd:live.max_dd_pct_1mnq},
+      {nm:'#233 Tiered 2×/1× (Shadow)',end:tdLive.equity_usd??10000,ret:tdLive.ret_pct??0,dd:tdLive.max_dd_pct??0},
+      {nm:'#233 V1 ON-FRVP VA (1 MNQ, Shadow)',end:v1Live.equity_1mnq??10000,ret:v1Live.ret_1mnq??0,dd:v1Live.max_dd_pct_1mnq??0},
+      {nm:'#230 Baseline (1% Risk/Trade)',end:live.equity_1pct,ret:live.ret_1pct,dd:live.max_dd_pct_1pct},
+      {nm:'#230 Baseline (1× No Leverage)',end:live.equity_1x,ret:live.ret_1x,dd:live.max_dd_pct_1x},
       {nm:'1:00 PM Shadow (1 MNQ)',end:(live.shadow_1300||{}).equity_1mnq??10000,ret:(((live.shadow_1300||{}).equity_1mnq??10000)/10000)-1,dd:0},
       {nm:'Buy &amp; Hold Nasdaq (MNQ)',end:live.equity_bh,ret:live.ret_bh,dd:live.max_dd_pct_bh},
     ];
@@ -371,11 +397,15 @@ function renderGrowthSection(d){
         <td class="l">${r.nm}</td><td><b>${money(r.end,2)}</b></td><td>${spct(r.ret,2)}</td><td class="neg">${pct(r.dd,2)}</td>
       </tr>`).join('')}</tbody></table>`;
   }else if(showBacktest){
+    const v1G=((frvpProof.v1_on_va||{})[splitKey]||{}).growth_1mnq;
+    const tdG=(frvpProof.tiered_2x1x||{})[splitKey];
     const srows=[
-      ['3:30 PM Exit (1 MNQ, $2/pt)',showBacktest.one_mnq_contract,true],
-      ['3:30 PM Exit (1% Risk/Trade)',showBacktest.risk_1_0pct,false],
-      ['3:30 PM Exit (0.5% Risk/Trade)',showBacktest.risk_0_5pct,false],
-      ['3:30 PM Exit (1× Unleveraged)',showBacktest.unleveraged_1x,false],
+      ['#230 Baseline (1 MNQ, $2/pt)',showBacktest.one_mnq_contract,true],
+      ['#233 Tiered 2×/1× (B0+V1, Shadow)',tdG,false],
+      ['#233 V1 ON-FRVP VA (1 MNQ, Shadow)',v1G,false],
+      ['#230 Baseline (1% Risk/Trade)',showBacktest.risk_1_0pct,false],
+      ['#230 Baseline (0.5% Risk/Trade)',showBacktest.risk_0_5pct,false],
+      ['#230 Baseline (1× Unleveraged)',showBacktest.unleveraged_1x,false],
       ['1:00 PM Exit (1 MNQ)',showR1?showR1.one_mnq_contract:null,false],
       ['Buy &amp; Hold Nasdaq (MNQ)',showBacktest.buy_hold_mnq,false],
     ].filter(x=>x[1]);
@@ -402,6 +432,48 @@ function renderGrowthSection(d){
     }).join('')}</tbody></table>`:'<div style="padding:14px" class="mut">Year-by-year breakdown unavailable.</div>';
 }
 
+function renderFrvpShadows(live,bt){
+  const fp=bt.frvp_shadow_proof||{};
+  const v1L=live.shadow_frvp_v1||{},tdL=live.shadow_tiered_2x1x||{};
+  const runs=bt.runs||[];
+  const b0OOS=(runs[1]||{}).OOS||{},b0Full=(runs[1]||{}).FULL||{};
+  const v1OOS=(fp.v1_on_va||{}).OOS||{},v1Full=(fp.v1_on_va||{}).FULL||{};
+  const tdOOS=(fp.tiered_2x1x||{}).OOS||{},tdFull=(fp.tiered_2x1x||{}).FULL||{};
+
+  $('frvpCallout').innerHTML=`<b>Why these two shadows run read-only beside #230:</b> In <a href="https://github.com/dclaverty-personal/stockscouter/issues/233" target="_blank" rel="noopener"><b>#233</b></a>, replacing geometric overnight thirds with the <b>24-bin Overnight 70% Value Area</b> (<code>V1</code>: open &gt; <code>ON_VAH</code> long / &lt; <code>ON_VAL</code> short) lifted OOS PF from <b>1.45 → 1.76</b> (+31.5 vs +20.2 pts/trade) while trading half as often. <b>Tiered 2×/1×</b> trades 2 contracts when both agree and 1 when only #230 fires (a post-hoc hypothesis — judged strictly out-of-sample forward here).`;
+
+  $('frvpShadowTable').innerHTML=`<table>
+    <thead><tr>
+      <th class="l">Track (Zero Impact on Frozen #230)</th>
+      <th>Live Trades</th><th>Live PF</th><th>Live Balance</th><th>Live P&amp;L</th>
+      <th>4-Yr OOS PF (+t)</th><th>7.5-Yr PF ($10k End)</th>
+      <th class="l">Rule</th>
+    </tr></thead>
+    <tbody>
+      <tr class="hl">
+        <td class="l"><b>#230 Baseline B0</b> <span class="badge pass">FROZEN PRIMARY</span></td>
+        <td>${live.n_trades||0}</td><td>${(live.n_trades||0)?num(live.pf_net,2):'–'}</td><td><b>${money(live.equity_1mnq||10000,2)}</b></td><td>${spnl(live.pnl_1mnq||0,2)}</td>
+        <td>${num(b0OOS.pf_net||1.45,2)} (<code>+${num(b0OOS.nw_t_net||3.17,2)}</code>)</td>
+        <td>${num(b0Full.pf_net||1.35,2)} (<b>$36,324</b>)</td>
+        <td class="l mut">1 MNQ · Geometric 00:00–09:29 ET thirds</td>
+      </tr>
+      <tr>
+        <td class="l"><b>#233 V1: Overnight FRVP 70% VA</b> <span class="badge pending">SHADOW</span></td>
+        <td>${v1L.n_trades||0}</td><td>${(v1L.n_trades||0)?num(v1L.pf_net,2):'–'}</td><td><b>${money(v1L.equity_1mnq||10000,2)}</b></td><td>${spnl(v1L.pnl_1mnq||0,2)}</td>
+        <td><b>${num(v1OOS.pf_net||1.76,2)}</b> (<code>+${num(v1OOS.nw_t_net||3.31,2)}</code>)</td>
+        <td><b>${num(v1Full.pf_net||1.54,2)}</b> (<b>${money((v1Full.growth_1mnq||{}).end_usd||28675,0)}</b>)</td>
+        <td class="l mut">1 MNQ · Open &gt; ON_VAH / &lt; ON_VAL</td>
+      </tr>
+      <tr>
+        <td class="l"><b>#233 Tiered 2×/1× (B0 + V1)</b> <span class="badge pending">SHADOW</span></td>
+        <td>${tdL.n_trades||0} <span class="mut">(${tdL.n_high_2x||0}×2 / ${tdL.n_std_1x||0}×1)</span></td><td>${(tdL.n_trades||0)?num(tdL.pf_net,2):'–'}</td><td><b>${money(tdL.equity_usd||10000,2)}</b></td><td>${spnl(tdL.pnl_usd||0,2)}</td>
+        <td><b>${num(tdOOS.pf_net||1.53,2)}</b> (<code>+${num(tdOOS.nw_t||3.55,2)}</code>)</td>
+        <td><b>${num(tdFull.pf_net||1.41,2)}</b> (<b>${money(tdFull.end_usd||54082,0)}</b>)</td>
+        <td class="l mut">2 MNQ if B0 &amp; V1 agree, else 1 MNQ</td>
+      </tr>
+    </tbody></table>`;
+}
+
 function renderLedger(live){
   const hist=(live.history||[]).slice().reverse();
   const filt=['ALL','TRADED','SKIPPED'];
@@ -414,28 +486,31 @@ function renderLedger(live){
   });
   $('ledgerBadge').textContent=`${live.n_sessions||0} sessions · ${live.n_trades||0} trades`;
   if(!rows.length){
-    $('ledgerTable').innerHTML='<div style="padding:16px" class="mut">No live sessions logged yet. After Monday Dec 7, 2026 closes at 4:05 PM ET, each trading day (bias zone, OR levels, fill, net $, and coin-opposite shadow) will appear automatically here.</div>';
+    $('ledgerTable').innerHTML='<div style="padding:16px" class="mut">No live sessions logged yet. After Monday Dec 7, 2026 closes at 4:05 PM ET, each trading day (bias zone, ON-VA zone, OR levels, fill, net $, and all shadows) will appear automatically here.</div>';
     return;
   }
   $('ledgerTable').innerHTML=`<table>
     <thead><tr>
-      <th class="l">Date</th><th class="l">9:30 Bias Zone</th><th>Open %</th><th>15m OR Range</th>
-      <th>Entry</th><th>Exit</th><th class="l">Reason</th><th>Net $ (1 MNQ)</th><th>Shadow Flip $</th><th>1 PM Exit $</th><th>Account Bal</th>
+      <th class="l">Date</th><th class="l">9:30 Bias Zone</th><th class="l">ON-VA Zone</th><th>Open %</th><th>15m OR Range</th>
+      <th>Entry</th><th>Exit</th><th class="l">Reason</th><th>#230 Net $</th><th>V1 Shadow $</th><th>Tiered 2×/1× $</th><th>Flip $</th><th>Account Bal</th>
     </tr></thead>
     <tbody>${rows.slice(0,80).map(h=>{
-      const r=h.real||{},fl=h.shadow_flipped||{},s13=h.shadow_1300||{};
+      const r=h.real||{},fl=h.shadow_flipped||{},v1=h.shadow_frvp_v1||{},td=h.shadow_tiered_2x1x||{};
       const orStr=(h.or_low!=null&&h.or_high!=null)?`${num(h.or_low,2)}–${num(h.or_high,2)}`:'–';
+      const tdCell=td.traded?`${spnl(td.pnl_usd,2)} <span class="badge ${td.tier==='HIGH_2X'?'pass':''}">${td.contracts||1}×</span>`:'–';
       return `<tr>
         <td class="l"><b>${esc(h.date)}</b></td>
         <td class="l">${biasBadge(h.bias_bin)}</td>
+        <td class="l">${frvpBiasBadge(h.frvp_bias_bin)}</td>
         <td>${h.open_loc!=null?(Number(h.open_loc)*100).toFixed(0)+'%':'–'}</td>
         <td class="mut">${orStr}</td>
         <td>${r.traded?num(r.entry_px,2):'–'}</td>
         <td>${r.traded?num(r.exit_px,2):'–'}</td>
         <td class="l mut">${esc(r.exit_reason||h.status||'–')}</td>
         <td><b>${r.traded?spnl(r.pnl_usd_1mnq,2):'<span class="mut">$0.00</span>'}</b></td>
+        <td class="mut">${v1.traded?spnl(v1.pnl_usd_1mnq,2):'–'}</td>
+        <td>${tdCell}</td>
         <td class="mut">${fl.traded?spnl(fl.pnl_usd_1mnq,2):'–'}</td>
-        <td class="mut">${s13.traded?spnl(s13.pnl_usd_1mnq,2):'–'}</td>
         <td><b>${money(h.equity_1mnq,2)}</b></td>
       </tr>`;
     }).join('')}</tbody></table>`;
@@ -486,6 +561,7 @@ function renderAll(d){
   // Auto-select FULL if LIVE has < 2 points cleanly on initial open unless user switched
   if((live.history||[]).length>=2 && CHART_MODE==='FULL'){/* keep user default or stay FULL for big picture */}
   renderGrowthSection(d);
+  renderFrvpShadows(live,bt);
 
   // Pass gate card
   const bar=(lbl,valTxt,ratio,ok)=>{
