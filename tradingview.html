@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>📈 TradingView Strategy Lab &amp; Paper Tracker</title>
+<style>
+:root{
+  --bg:#f5f7fb;--card:#ffffff;--fg:#111827;--mut:#64748b;--line:#e2e8f0;
+  --pos:#0f7a3d;--posbg:#ecfdf3;--neg:#c0262d;--negbg:#fef2f2;
+  --warn:#b45309;--warnbg:#fffbeb;--c1:#2563eb;--c2:#7c3aed;--c3:#0d9488;--c4:#d97706;--c5:#64748b;
+  --pill:#eef2ff;--pillfg:#3730a3;--shortbg:#fdf2f8;--shortfg:#be185d;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#0b0f17;--card:#121826;--fg:#e5e7eb;--mut:#94a3b8;--line:#1f2937;
+  --pos:#34d399;--posbg:#06291d;--neg:#f87171;--negbg:#2d1216;
+  --warn:#fbbf24;--warnbg:#2c2008;--c1:#60a5fa;--c2:#a78bfa;--c3:#2dd4bf;--c4:#fbbf24;--c5:#94a3b8;
+  --pill:#1e293b;--pillfg:#93c5fd;--shortbg:#3b0f26;--shortfg:#f472b6;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1200px;margin:0 auto;padding:18px 16px 44px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:21px;margin:0;letter-spacing:-.01em}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:24px 0 9px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h3{font-size:13px;margin:12px 0 8px;color:var(--fg)}
+.sub{color:var(--mut);font-size:12.5px;margin:0 0 14px}
+.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;font:12px/1.2 inherit;font-weight:600;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);text-decoration:none;cursor:pointer}
+.btn:hover{border-color:var(--c1);color:var(--c1)}
+.btn.primary{background:var(--c1);color:#fff;border-color:var(--c1)}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.nav a{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;text-decoration:none;color:var(--fg);background:var(--card);border:1px solid var(--line)}
+.nav a:hover{border-color:var(--c1);color:var(--c1)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--pill);color:var(--pillfg)}
+.badge.pass{background:var(--posbg);color:var(--pos)}
+.badge.pending{background:var(--warnbg);color:var(--warn)}
+.badge.fail{background:var(--negbg);color:var(--neg)}
+.badge.short{background:var(--shortbg);color:var(--shortfg)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:10px;margin-bottom:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.tile .lbl{display:block;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.tile .val{display:block;font-size:21px;font-weight:700;margin-top:3px}
+.tile .det{display:block;font-size:11.5px;color:var(--mut);margin-top:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:15px;margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-bottom:12px}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);font-size:12.5px}
+th:first-child,td:first-child,.l{text-align:left}
+td.wrap-cell{white-space:normal;min-width:220px;max-width:440px}
+th{color:var(--mut);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.03em;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+tr.hl td{background:var(--pill);font-weight:600}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.mut{color:var(--mut)}.warn{color:var(--warn)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-bottom:8px;color:var(--mut)}
+.leg span{display:inline-flex;align-items:center;gap:5px}
+.leg i{display:inline-block;width:12px;height:3px;border-radius:2px}
+.chart-wrap{position:relative;width:100%;min-height:245px}
+.chart-tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:11.5px;box-shadow:0 6px 18px rgba(0,0,0,.16);display:none;z-index:10;min-width:190px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.pillbtn{font:11.5px/1.2 inherit;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.pillbtn.active{background:var(--c1);color:#fff;border-color:var(--c1)}
+.prob-row{margin:9px 0}
+.prob-hdr{display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px}
+.bar{height:8px;border-radius:999px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px}
+.warn-banner{border:1px solid var(--warn);border-left:4px solid var(--warn);background:var(--warnbg);color:var(--fg);border-radius:10px;padding:12px 15px;margin-bottom:14px;font-size:12.5px;line-height:1.5}
+.warn-banner b{color:var(--warn)}
+.callout{border-left:4px solid var(--c1);background:var(--card);border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0 10px 10px 0;padding:12px 14px;margin-bottom:12px;font-size:12.5px}
+.lockbox{max-width:440px;margin:48px auto;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.lockbox h2{margin:0 0 6px;font-size:16px;text-transform:none;letter-spacing:0;color:var(--fg)}
+.lockbox p{margin:0 0 14px;color:var(--mut);font-size:13px}
+.lockbox input[type=password]{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:15px inherit;margin-bottom:10px}
+.lockbox label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);margin-bottom:14px;cursor:pointer}
+.err{color:var(--neg);font-size:12px;margin-top:8px;min-height:16px}
+code{font:11.5px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+footer{margin:28px 0 8px;color:var(--mut);font-size:12px;border-top:1px solid var(--line);padding-top:14px}
+a{color:var(--c1)}
+</style></head><body><main>
+<div class="topbar">
+  <div class="brand">
+    <h1>📈 TradingView Strategy Lab &amp; Paper Tracker</h1>
+    <span class="badge pending">PAPER ONLY · $0 LIVE COST</span>
+    <span class="badge" id="topVerdictBadge">Loading…</span>
+  </div>
+  <div class="actions">
+    <a class="btn" href="./index.html">← Main Dashboard</a>
+    <a class="btn" href="./rentech.html">⚡ RenTech Lab</a>
+    <a class="btn" href="./questrade.html">🔒 Questrade Action</a>
+    <button class="btn" id="refreshBtn" style="display:none" onclick="loadAndRender()">↻ Refresh</button>
+    <button class="btn" id="lockBtn" style="display:none" onclick="lockDevice()">Lock</button>
+  </div>
+</div>
+<div class="sub" id="metaLine">Loading encrypted TradingView Strategy Lab bundle…</div>
+<div id="lock"></div>
+
+<div id="app" style="display:none">
+  <div class="warn-banner">
+    <b>Forward Paper Validation Only (Zero Real Money Risked):</b>
+    Tracking <b>#227 Run 2 — Nasdaq Overnight Bias + 15m Opening Range (3:30 PM ET Exit)</b> automatically after market close using free 1-minute <code>MNQ=F</code> bars (<code>$2.70</code>/contract fee+slippage debited on every fill). Remember: in backtesting, flipping a coin at the open kept ~60% of the profit, so we collect <b>60+ live paper trades</b> first before ever risking real capital.
+  </div>
+
+  <nav class="nav">
+    <a href="#sec-overview">Live Summary</a>
+    <a href="#sec-growth">$10,000 Growth Chart</a>
+    <a href="#sec-rules">Pass Gate &amp; Rules</a>
+    <a href="#sec-ledger">Live Daily Ledger</a>
+    <a href="#sec-placebo">7.5-Yr Backtest &amp; Coin-Flip Check</a>
+    <a href="#sec-catalog">All Tested TradingView Ideas</a>
+  </nav>
+
+  <section id="sec-overview">
+    <div class="tiles" id="heroTiles"></div>
+  </section>
+
+  <section id="sec-growth">
+    <h2>Interactive $10,000 Growth Explorer — Strategy vs. Simply Holding Nasdaq</h2>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+        <div class="filters" style="margin:0" id="chartModeBtns"></div>
+        <div class="leg" style="margin:0">
+          <span><i style="background:var(--c1)"></i>3:30 PM Exit (1 MNQ, $2/pt)</span>
+          <span><i style="background:var(--c2)"></i>3:30 PM Exit (1% Risk/Trade)</span>
+          <span><i style="background:var(--c3)"></i>3:30 PM Exit (1× Unleveraged)</span>
+          <span><i style="background:var(--c4)"></i>1:00 PM Exit (1 MNQ)</span>
+          <span><i style="background:var(--c5)"></i>Buy &amp; Hold Nasdaq (Dashed)</span>
+        </div>
+      </div>
+      <div class="chart-wrap" id="growthChart"></div>
+    </div>
+    <div class="grid2">
+      <div class="wrap" id="growthSizingTable"></div>
+      <div class="wrap" id="yearlyTable"></div>
+    </div>
+  </section>
+
+  <section id="sec-rules">
+    <h2>Frozen 60-Trade Live Pass Gate &amp; Plain-English Strategy Rules</h2>
+    <div class="grid2">
+      <div class="card" id="passGateCard"></div>
+      <div class="card" id="rulesCard"></div>
+    </div>
+  </section>
+
+  <section id="sec-ledger">
+    <h2>Live Daily Session &amp; Trade Ledger <span class="badge" id="ledgerBadge">0 sessions</span></h2>
+    <div class="filters" id="ledgerFilters"></div>
+    <div class="wrap" id="ledgerTable"></div>
+  </section>
+
+  <section id="sec-placebo">
+    <h2>7.5-Year Backtest Proof (#227) &amp; Real vs. Coin-Flip Check</h2>
+    <div class="callout" id="placeboCallout"></div>
+    <div class="wrap" id="runsTable"></div>
+    <div class="grid2">
+      <div class="wrap" id="placeboTable"></div>
+      <div class="wrap" id="sidesTable"></div>
+    </div>
+  </section>
+
+  <section id="sec-catalog">
+    <h2>Every TradingView Idea Tested So Far (#220 – #229)</h2>
+    <div class="wrap" id="catalogTable"></div>
+  </section>
+</div>
+
+<footer>
+  <p><b>100% Paper Research Lab — not financial advice.</b> Automated weekday tracking runs at 16:05 ET (13:20 ET half-days) on free Yahoo 1-minute <code>MNQ=F</code> futures bars inside GitHub Actions (<code>$0.00</code>/mo).</p>
+  <p>Encrypted with <code>PBKDF2-SHA256</code> (600k) + <code>AES-256-GCM</code> in GitHub Actions; decrypted locally in your browser via Web Crypto.</p>
+</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=(x,d=0)=>x==null||isNaN(x)?'–':Number(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(x,d=1)=>x==null||isNaN(x)?'–':(x>=0?'+':'')+(Number(x)*100).toFixed(d)+'%';
+const pctRaw=(x,d=1)=>x==null||isNaN(x)?'–':(x>=0?'+':'')+Number(x).toFixed(d)+'%';
+const money=(x,d=0)=>x==null||isNaN(x)?'–':(x<0?'-':'')+'$'+num(Math.abs(x),d);
+const spnl=(x,d=0)=>x==null||isNaN(x)?'–':`<span class="${x>0?'pos':x<0?'neg':''}">${x>0?'+':x<0?'-':''}$${num(Math.abs(x),d)}</span>`;
+const spct=(x,d=1)=>x==null||isNaN(x)?'–':`<span class="${x>0?'pos':x<0?'neg':''}">${pct(x,d)}</span>`;
+
+const LS_PASS='ss_dash_pass_v1',LS_PASS_QT='qt_action_pass_v1';
+let ENVELOPE=null,DATA=null,CHART_MODE='FULL',LEDGER_FILTER='ALL';
+
+const b64=b=>{const s=atob(b);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+async function decryptEnvelope(env,pass){
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(env.salt),iterations:Number(env.iter||600000),hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(env.iv)},key,b64(env.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+function lockDevice(){
+  localStorage.removeItem(LS_PASS);
+  DATA=null;
+  $('app').style.display='none';
+  $('lockBtn').style.display='none';
+  $('refreshBtn').style.display='none';
+  renderLock();
+}
+
+function renderLock(msg=''){
+  $('lock').innerHTML=`<div class="lockbox">
+    <h2>🔒 Unlock TradingView Strategy Lab</h2>
+    <p>Enter your StockScouter dashboard passphrase (same passphrase used on the main dashboard).</p>
+    <form id="unlockForm">
+      <input type="password" id="passIn" placeholder="Dashboard passphrase" autocomplete="current-password" required>
+      <label><input type="checkbox" id="remIn" checked> Remember on this browser</label>
+      <button class="btn primary" id="subBtn" style="width:100%;justify-content:center;padding:10px" type="submit">Unlock Lab</button>
+      <div class="err" id="errBox">${esc(msg)}</div>
+    </form>
+  </div>`;
+  $('unlockForm').onsubmit=async e=>{
+    e.preventDefault();
+    const pass=$('passIn').value.trim();
+    const rem=$('remIn').checked;
+    if(!pass)return;
+    $('subBtn').disabled=true;$('subBtn').textContent='Decrypting…';$('errBox').textContent='';
+    try{
+      DATA=await decryptEnvelope(ENVELOPE,pass);
+      if(rem)localStorage.setItem(LS_PASS,pass);
+      $('lock').innerHTML='';
+      renderAll(DATA);
+    }catch{
+      $('errBox').textContent='Wrong passphrase (AES-GCM decryption failed).';
+      $('subBtn').disabled=false;$('subBtn').textContent='Unlock Lab';
+    }
+  };
+}
+
+function verdictBadge(v){
+  const u=String(v||'').toUpperCase();
+  if(u.includes('PASS')||u.includes('TRACKING'))return `<span class="badge pass">${esc(v)}</span>`;
+  if(u.includes('PENDING'))return `<span class="badge pending">${esc(v)}</span>`;
+  return `<span class="badge fail">${esc(v)}</span>`;
+}
+
+function biasBadge(b){
+  const u=String(b||'').toUpperCase();
+  if(u==='UPPER'||u==='LONG')return '<span class="badge pass">▲ UPPER → LONG</span>';
+  if(u==='LOWER'||u==='SHORT')return '<span class="badge short">▼ LOWER → SHORT</span>';
+  if(u==='MIDDLE')return '<span class="badge pending">— MIDDLE (SKIP)</span>';
+  return `<span class="badge">${esc(b||'SKIP')}</span>`;
+}
+
+function setChartMode(m){
+  CHART_MODE=m;
+  if(DATA)renderGrowthSection(DATA);
+}
+
+function setLedgerFilter(f){
+  LEDGER_FILTER=f;
+  if(DATA)renderLedger(DATA.live||{});
+}
+
+function buildLiveCurve(live){
+  const hist=live.history||[];
+  const startDt=live.start_date||'2026-12-07';
+  const pts=[{date:startDt+' (Start)',r2_1mnq:10000,r1_1mnq:10000,r2_1pct:10000,r2_1x:10000,bh_mnq:10000}];
+  hist.forEach(h=>{
+    pts.push({
+      date:h.date,
+      r2_1mnq:h.equity_1mnq??10000,
+      r1_1mnq:h.s1300_equity_1mnq??10000,
+      r2_1pct:h.equity_1pct??10000,
+      r2_1x:h.equity_1x??10000,
+      bh_mnq:h.equity_bh??10000,
+    });
+  });
+  return pts;
+}
+
+function drawGrowthChart(containerId,series){
+  const el=$(containerId);
+  if(!series||series.length<2){
+    el.innerHTML='<div style="padding:36px 16px;text-align:center" class="mut">No completed live sessions logged yet — automated tracking starts Mon Dec 7, 2026 at 4:05 PM ET.<br>Click <b>7.5-Yr Backtest (2019–2026)</b> or <b>4-Yr Out-of-Sample</b> above to inspect the full verified curves.</div>';
+    return;
+  }
+  const W=1060,H=250,P={t:16,r:16,b:28,l:66};
+  const keys=[
+    {k:'r2_1mnq',c:'var(--c1)',lbl:'3:30 PM (1 MNQ)',sw:'2.6',dash:''},
+    {k:'r2_1pct',c:'var(--c2)',lbl:'3:30 PM (1% Risk)',sw:'1.9',dash:''},
+    {k:'r2_1x',c:'var(--c3)',lbl:'3:30 PM (1× No Lev)',sw:'1.9',dash:''},
+    {k:'r1_1mnq',c:'var(--c4)',lbl:'1:00 PM (1 MNQ)',sw:'1.6',dash:''},
+    {k:'bh_mnq',c:'var(--c5)',lbl:'Buy & Hold MNQ',sw:'1.8',dash:' stroke-dasharray="5,4"'}
+  ];
+  const vals=[];
+  series.forEach(r=>keys.forEach(s=>{if(r[s.k]!=null&&isFinite(r[s.k]))vals.push(Number(r[s.k]))}));
+  let ymin=Math.min(...vals,9500),ymax=Math.max(...vals,10500);
+  const pad=(ymax-ymin)*0.08||400;ymin-=pad;ymax+=pad;
+  const n=series.length;
+  const x=i=>P.l+(n===1?(W-P.l-P.r)/2:(i/(n-1))*(W-P.l-P.r));
+  const y=v=>P.t+((ymax-v)/(ymax-ymin))*(H-P.t-P.b);
+
+  let grid='';
+  for(let g=0;g<=4;g++){
+    const v=ymin+(g/4)*(ymax-ymin),yy=y(v);
+    grid+=`<line x1="${P.l}" y1="${yy.toFixed(1)}" x2="${W-P.r}" y2="${yy.toFixed(1)}" stroke="var(--line)" stroke-dasharray="3,3"/>`;
+    grid+=`<text x="${P.l-8}" y="${(yy+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--mut)">${money(v)}</text>`;
+  }
+  const xTicks=n<=1?[0]:[0,Math.floor((n-1)*0.25),Math.floor((n-1)*0.5),Math.floor((n-1)*0.75),n-1];
+  let xlbl='';
+  xTicks.forEach(i=>{
+    xlbl+=`<text x="${x(i).toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--mut)">${esc(series[i].date)}</text>`;
+  });
+  let paths='';
+  keys.forEach(s=>{
+    const pts=series.map((r,i)=>r[s.k]!=null?`${x(i).toFixed(1)},${y(r[s.k]).toFixed(1)}`:null).filter(Boolean);
+    if(pts.length>1){
+      paths+=`<polyline fill="none" stroke="${s.c}" stroke-width="${s.sw}"${s.dash} points="${pts.join(' ')}"/>`;
+    }
+  });
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" id="grSvg">
+    ${grid}${xlbl}${paths}
+    <line id="grCross" x1="0" y1="${P.t}" x2="0" y2="${H-P.b}" stroke="var(--mut)" stroke-dasharray="2,2" style="display:none"/>
+    <rect x="${P.l}" y="${P.t}" width="${W-P.l-P.r}" height="${H-P.t-P.b}" fill="transparent" id="grHit"/>
+  </svg><div class="chart-tip" id="grTip"></div>`;
+
+  const svg=$('grSvg'),hit=$('grHit'),cross=$('grCross'),tip=$('grTip');
+  hit.onmousemove=e=>{
+    const rc=svg.getBoundingClientRect();
+    const mx=(e.clientX-rc.left)*(W/rc.width);
+    const idx=Math.max(0,Math.min(n-1,Math.round(((mx-P.l)/(W-P.l-P.r))*(n-1))));
+    const r=series[idx];
+    cross.setAttribute('x1',x(idx).toFixed(1));cross.setAttribute('x2',x(idx).toFixed(1));cross.style.display='block';
+    tip.style.display='block';
+    const leftPct=Math.min(72,Math.max(2,((x(idx)/W)*100)+2));
+    tip.style.left=leftPct+'%';tip.style.top='14px';
+    tip.innerHTML=`<b>${esc(r.date)}</b><br>`
+      +`3:30 PM (1 MNQ): <b>${money(r.r2_1mnq,2)}</b><br>`
+      +`3:30 PM (1% Risk): <b>${money(r.r2_1pct,2)}</b><br>`
+      +`3:30 PM (1× No Lev): <b>${money(r.r2_1x,2)}</b><br>`
+      +`1:00 PM (1 MNQ): ${money(r.r1_1mnq,2)}<br>`
+      +`Buy &amp; Hold MNQ: ${money(r.bh_mnq,2)}`;
+  };
+  hit.onmouseleave=()=>{cross.style.display='none';tip.style.display='none'};
+}
+
+function renderGrowthSection(d){
+  const live=d.live||{},bt=d.backtest||{};
+  const liveHist=live.history||[];
+  const opts=[
+    {k:'LIVE',lbl:`Live Paper (${live.n_sessions||0}d)`},
+    {k:'FULL',lbl:'7.5-Yr Backtest (2019–2026)'},
+    {k:'OOS',lbl:'4-Yr Out-of-Sample (2023–2026)'},
+  ];
+  $('chartModeBtns').innerHTML=opts.map(o=>`<button class="pillbtn ${CHART_MODE===o.k?'active':''}" onclick="setChartMode('${o.k}')">${o.lbl}</button>`).join('');
+
+  if(CHART_MODE==='LIVE'){
+    drawGrowthChart('growthChart',buildLiveCurve(live));
+  }else if(CHART_MODE==='OOS'){
+    drawGrowthChart('growthChart',bt.curves_oos||[]);
+  }else{
+    drawGrowthChart('growthChart',bt.curves_full||[]);
+  }
+
+  // Sizing comparison table for active mode (or 7.5-yr FULL when LIVE has 0 trades yet)
+  const showBacktest=(CHART_MODE==='OOS')?(bt.run2_growth_10k||{}).OOS:(bt.run2_growth_10k||{}).FULL;
+  const showR1=(CHART_MODE==='OOS')?(bt.run1_growth_10k||{}).OOS:(bt.run1_growth_10k||{}).FULL;
+  if(CHART_MODE==='LIVE'){
+    const rows=[
+      {nm:'3:30 PM Exit (1 MNQ, $2/pt)',end:live.equity_1mnq,ret:live.ret_1mnq,dd:live.max_dd_pct_1mnq},
+      {nm:'3:30 PM Exit (1% Risk/Trade)',end:live.equity_1pct,ret:live.ret_1pct,dd:live.max_dd_pct_1pct},
+      {nm:'3:30 PM Exit (1× No Leverage)',end:live.equity_1x,ret:live.ret_1x,dd:live.max_dd_pct_1x},
+      {nm:'1:00 PM Shadow (1 MNQ)',end:(live.shadow_1300||{}).equity_1mnq??10000,ret:(((live.shadow_1300||{}).equity_1mnq??10000)/10000)-1,dd:0},
+      {nm:'Buy &amp; Hold Nasdaq (MNQ)',end:live.equity_bh,ret:live.ret_bh,dd:live.max_dd_pct_bh},
+    ];
+    $('growthSizingTable').innerHTML=`<table>
+      <thead><tr><th class="l">Live Paper Sizing ($10,000 Start · Since ${esc(live.start_date||'2026-12-07')})</th><th>Value</th><th>Return</th><th>Worst Drop</th></tr></thead>
+      <tbody>${rows.map((r,i)=>`<tr class="${i===0?'hl':''}">
+        <td class="l">${r.nm}</td><td><b>${money(r.end,2)}</b></td><td>${spct(r.ret,2)}</td><td class="neg">${pct(r.dd,2)}</td>
+      </tr>`).join('')}</tbody></table>`;
+  }else if(showBacktest){
+    const srows=[
+      ['3:30 PM Exit (1 MNQ, $2/pt)',showBacktest.one_mnq_contract,true],
+      ['3:30 PM Exit (1% Risk/Trade)',showBacktest.risk_1_0pct,false],
+      ['3:30 PM Exit (0.5% Risk/Trade)',showBacktest.risk_0_5pct,false],
+      ['3:30 PM Exit (1× Unleveraged)',showBacktest.unleveraged_1x,false],
+      ['1:00 PM Exit (1 MNQ)',showR1?showR1.one_mnq_contract:null,false],
+      ['Buy &amp; Hold Nasdaq (MNQ)',showBacktest.buy_hold_mnq,false],
+    ].filter(x=>x[1]);
+    const hdr=CHART_MODE==='OOS'?'Out-of-Sample (Jan 2023 – Dec 2026)':'Full 7.5 Years (Jun 2019 – Dec 2026)';
+    $('growthSizingTable').innerHTML=`<table>
+      <thead><tr><th class="l">${hdr} ($10k Start)</th><th>End Balance</th><th>Gain/Yr</th><th>Worst Drop</th></tr></thead>
+      <tbody>${srows.map(([nm,c,hl])=>`<tr class="${hl?'hl':''}">
+        <td class="l">${nm}</td><td><b>${money(c.end_usd,2)}</b></td><td>${pctRaw(c.cagr_pct,1)}</td><td class="neg">${pctRaw(c.max_dd_pct,1)}</td>
+      </tr>`).join('')}</tbody></table>`;
+  }
+
+  // Year-by-year table (Run 2 3:30 PM ET backtest)
+  const yrs=((bt.run2_attribution||{}).years)||{};
+  const yKeys=Object.keys(yrs).sort();
+  let eqRun=10000;
+  $('yearlyTable').innerHTML=yKeys.length?`<table>
+    <thead><tr><th class="l">Year (3:30 PM · 1 MNQ)</th><th>Trades</th><th>Win %</th><th>Year $ P&amp;L</th><th>PF</th><th>Year-End Balance</th></tr></thead>
+    <tbody>${yKeys.map(y=>{
+      const r=yrs[y],pnlUsd=(r.cum_net_pts||0)*2.0;
+      eqRun+=pnlUsd;
+      return `<tr><td class="l"><b>${esc(y)}</b>${y==='2022'?' <span class="mut">(Crash)</span>':y==='2019'?' <span class="mut">(Half)</span>':''}</td>
+        <td>${r.n_trades}</td><td>${num(r.hit_net_pct,1)}%</td><td><b>${spnl(pnlUsd,0)}</b></td>
+        <td>${num(r.pf_net,2)}</td><td><b>${money(eqRun,0)}</b></td></tr>`;
+    }).join('')}</tbody></table>`:'<div style="padding:14px" class="mut">Year-by-year breakdown unavailable.</div>';
+}
+
+function renderLedger(live){
+  const hist=(live.history||[]).slice().reverse();
+  const filt=['ALL','TRADED','SKIPPED'];
+  const lbl={ALL:'All Sessions ('+hist.length+')',TRADED:'Traded Days ('+hist.filter(h=>h.real&&h.real.traded).length+')',SKIPPED:'Skipped / No Breakout'};
+  $('ledgerFilters').innerHTML=filt.map(f=>`<button class="pillbtn ${LEDGER_FILTER===f?'active':''}" onclick="setLedgerFilter('${f}')">${lbl[f]}</button>`).join('');
+  const rows=hist.filter(h=>{
+    if(LEDGER_FILTER==='TRADED')return h.real&&h.real.traded;
+    if(LEDGER_FILTER==='SKIPPED')return !(h.real&&h.real.traded);
+    return true;
+  });
+  $('ledgerBadge').textContent=`${live.n_sessions||0} sessions · ${live.n_trades||0} trades`;
+  if(!rows.length){
+    $('ledgerTable').innerHTML='<div style="padding:16px" class="mut">No live sessions logged yet. After Monday Dec 7, 2026 closes at 4:05 PM ET, each trading day (bias zone, OR levels, fill, net $, and coin-opposite shadow) will appear automatically here.</div>';
+    return;
+  }
+  $('ledgerTable').innerHTML=`<table>
+    <thead><tr>
+      <th class="l">Date</th><th class="l">9:30 Bias Zone</th><th>Open %</th><th>15m OR Range</th>
+      <th>Entry</th><th>Exit</th><th class="l">Reason</th><th>Net $ (1 MNQ)</th><th>Shadow Flip $</th><th>1 PM Exit $</th><th>Account Bal</th>
+    </tr></thead>
+    <tbody>${rows.slice(0,80).map(h=>{
+      const r=h.real||{},fl=h.shadow_flipped||{},s13=h.shadow_1300||{};
+      const orStr=(h.or_low!=null&&h.or_high!=null)?`${num(h.or_low,2)}–${num(h.or_high,2)}`:'–';
+      return `<tr>
+        <td class="l"><b>${esc(h.date)}</b></td>
+        <td class="l">${biasBadge(h.bias_bin)}</td>
+        <td>${h.open_loc!=null?(Number(h.open_loc)*100).toFixed(0)+'%':'–'}</td>
+        <td class="mut">${orStr}</td>
+        <td>${r.traded?num(r.entry_px,2):'–'}</td>
+        <td>${r.traded?num(r.exit_px,2):'–'}</td>
+        <td class="l mut">${esc(r.exit_reason||h.status||'–')}</td>
+        <td><b>${r.traded?spnl(r.pnl_usd_1mnq,2):'<span class="mut">$0.00</span>'}</b></td>
+        <td class="mut">${fl.traded?spnl(fl.pnl_usd_1mnq,2):'–'}</td>
+        <td class="mut">${s13.traded?spnl(s13.pnl_usd_1mnq,2):'–'}</td>
+        <td><b>${money(h.equity_1mnq,2)}</b></td>
+      </tr>`;
+    }).join('')}</tbody></table>`;
+}
+
+function renderAll(d){
+  $('app').style.display='block';
+  $('lockBtn').style.display='inline-flex';
+  $('refreshBtn').style.display='inline-flex';
+
+  const live=d.live||{},bt=d.backtest||{};
+  const pb=live.pass_bar||{},gates=pb.gates||{};
+  $('topVerdictBadge').outerHTML=verdictBadge(pb.verdict||'PENDING_SAMPLE').replace('<span ','<span id="topVerdictBadge" ');
+  $('metaLine').textContent=`Updated ${d.updated||'–'} · Forward start ${live.start_date||'2026-12-07'} (${live.n_sessions||0} live days logged) · Decrypted locally`;
+
+  // Hero KPI tiles
+  const nTr=live.n_trades||0;
+  const fl=live.shadow_flipped||{};
+  const lastSes=live.latest_session||{};
+  const r2Full=((bt.runs||[])[1]||{}).FULL||{};
+  $('heroTiles').innerHTML=`
+    <div class="tile">
+      <span class="lbl">Live Paper Account (1 MNQ)</span>
+      <span class="val">${money(live.equity_1mnq||10000,2)}</span>
+      <span class="det">${spnl(live.pnl_1mnq||0,2)} (${spct(live.ret_1mnq||0,1)}) · Max DD ${pct(live.max_dd_pct_1mnq||0,1)}</span>
+    </div>
+    <div class="tile">
+      <span class="lbl">60-Trade Validation Gate</span>
+      <span class="val">${nTr} / 60 trades</span>
+      <span class="det">${nTr?`Win ${num((live.win_rate||0)*100,1)}% · PF ${num(live.pf_net,2)} · NW t=${num(live.nw_t,2)}`:'Starts Mon Dec 7 (4:05 PM ET)'}</span>
+    </div>
+    <div class="tile">
+      <span class="lbl">Live Bias vs. Opposite Flip</span>
+      <span class="val">${nTr?`${num(live.pf_net,2)} vs ${num(fl.pf_net,2)}`:'Waiting'}</span>
+      <span class="det">${nTr?`Spread: ${spnl(fl.diff_pnl_usd||0,2)} (t=${num(fl.diff_nw_t,2)})`:'Tracks real vs opposite direction daily'}</span>
+    </div>
+    <div class="tile">
+      <span class="lbl">Latest Morning Zone</span>
+      <span class="val">${lastSes.bias_bin?esc(lastSes.bias_bin):'No session yet'}</span>
+      <span class="det">${lastSes.date?`${esc(lastSes.date)} · Open at ${(Number(lastSes.open_loc||0)*100).toFixed(0)}% of overnight range`:'Upper 1/3=Long · Middle=Skip · Lower 1/3=Short'}</span>
+    </div>
+    <div class="tile">
+      <span class="lbl">7.5-Yr Backtest Benchmark</span>
+      <span class="val pos">$36,324</span>
+      <span class="det">PF ${num(r2Full.pf_net||1.35,2)} (NW t=+${num(r2Full.nw_t_net||3.62,2)}) across ${r2Full.n_trades||939} trades</span>
+    </div>`;
+
+  // Auto-select FULL if LIVE has < 2 points cleanly on initial open unless user switched
+  if((live.history||[]).length>=2 && CHART_MODE==='FULL'){/* keep user default or stay FULL for big picture */}
+  renderGrowthSection(d);
+
+  // Pass gate card
+  const bar=(lbl,valTxt,ratio,ok)=>{
+    const pctW=Math.max(4,Math.min(100,ratio*100));
+    const col=ok?'var(--pos)':'var(--c1)';
+    return `<div class="prob-row"><div class="prob-hdr"><span>${lbl}</span><b>${valTxt} ${ok?'✅':'⏳'}</b></div><div class="bar"><i style="width:${pctW}%;background:${col}"></i></div></div>`;
+  };
+  $('passGateCard').innerHTML=`<h3 style="margin-top:0">Frozen Pre-Registered Pass Bar (Must Pass ALL)</h3>
+    ${bar('Sample size (need 60+ live trades)',`${nTr} / 60`,nTr/60,gates.min_trades)}
+    ${bar('Profit Factor after fees (need >= 1.30)',nTr?num(live.pf_net,2):'–',(live.pf_net||0)/1.6,gates.pf_ge_1_30)}
+    ${bar('Statistical t-stat (need NW t >= 1.50 [6m] / 2.0 [12m])',nTr?num(live.nw_t,2):'–',Math.max(0,(live.nw_t||0))/2.0,gates.nw_t_ge_1_50)}
+    ${bar('Overnight Bias beats Flipped-Opposite Control',nTr?`${num(live.pf_net,2)} > ${num(fl.pf_net,2)}`:'–',gates.real_beats_flipped?1:0.25,gates.real_beats_flipped)}
+    ${bar('Drawdown containment (stay shallower than -25%)',pct(live.max_dd_pct_1mnq||0,1),1,gates.max_dd_ok)}`;
+
+  $('rulesCard').innerHTML=`<h3 style="margin-top:0">Plain-English Trading Rules (Exact #227 Run 2)</h3>
+    <ol style="margin:6px 0 0;padding-left:18px;font-size:12.5px;line-height:1.6">
+      <li><b>Measure Overnight (12:00 AM – 9:29 AM ET):</b> Find Nasdaq's overnight low and high, and split that range into 3 equal thirds.</li>
+      <li><b>Pick Direction at 9:30 AM Open:</b> Open in <b>Top 1/3</b> → Longs only. Open in <b>Bottom 1/3</b> → Shorts only. Open in <b>Middle 1/3</b> → Sit in cash all day.</li>
+      <li><b>Wait for the 15-Minute Box (9:30 – 9:45 AM ET):</b> Enter max 1 trade/day if a 1-minute bar closes outside the box in your bias direction (fills next minute open + 1 tick).</li>
+      <li><b>Cut Losers at Opposite Side of the Box:</b> Stop loss sits at the opposite end of that 15-minute box.</li>
+      <li><b>Hold Winners Until 3:30 PM ET:</b> If never stopped out, close automatically at 3:30 PM ET (or 1:00 PM on market half-days) and sit 100% in cash every night.</li>
+    </ol>`;
+
+  renderLedger(live);
+
+  // Backtest & Placebo section
+  const runs=bt.runs||[];
+  const pbs=bt.placebos_by_run||[];
+  $('placeboCallout').innerHTML=`<b>What the coin-flip placebo test proved on 7.5 years of real CME data:</b> Across all 3 variants and every time split, <b>Real Bias &gt; Random Coin Flip &gt; Flipped Opposite</b> held monotonically. On Run 2 (<code>15:30 ET</code>), Real made <b>+$26,324</b> (PF <b>1.35</b>, OOS PF <b>1.45</b>), median Random made ~$15,978 (PF 1.20), and Flipped made ~$5,712 (PF 1.07) — meaning ~60% comes from the breakout/hold mechanics and ~40% comes from avoiding middle-third chop.`;
+
+  $('runsTable').innerHTML=runs.length?`<table>
+    <thead><tr><th class="l">Pre-Registered Variant</th><th>Split</th><th>Trades</th><th>Win %</th><th>Avg Net Pts</th><th>PF Net</th><th>Cum Net Pts</th><th>Max DD</th><th>NW t</th><th class="l">Grade</th></tr></thead>
+    <tbody>${runs.flatMap(r=>['FIT','OOS','FULL'].map(sp=>{
+      const s=r[sp]||{};const hl=r.run_num===2&&sp!=='FIT';
+      return `<tr class="${hl?'hl':''}"><td class="l"><b>${esc(r.label)}</b></td><td>${sp}</td><td>${s.n_trades}</td><td>${num(s.hit_net_pct,1)}%</td>
+        <td>${(s.exp_net_pts>=0?'+':'')+num(s.exp_net_pts,2)}</td><td><b>${num(s.pf_net,2)}</b></td>
+        <td>${(s.cum_net_pts>=0?'+':'')+num(s.cum_net_pts,1)}</td><td class="neg">-${num(s.max_dd_pts,1)}</td>
+        <td><b>${(s.nw_t_net>=0?'+':'')+num(s.nw_t_net,2)}</b></td><td class="l">${verdictBadge(s.verdict)}</td></tr>`;
+    })).join('')}</tbody></table>`:'';
+
+  const r2p=pbs[1]||pbs[0];
+  $('placeboTable').innerHTML=(r2p&&runs[1])?`<table>
+    <thead><tr><th class="l">Run 2 (15:30 ET) Placebo Check</th><th>Split</th><th>PF Net</th><th>Cum Net Pts</th><th>Real Edge (t)</th></tr></thead>
+    <tbody>${['FIT','OOS','FULL'].map(sp=>{
+      const rv=runs[1][sp],fl=r2p.flipped[sp],rnd=r2p.random_summary[sp],sf=r2p.spread_vs_flipped[sp],sr=r2p.spread_vs_random_median[sp];
+      return `<tr class="${sp==='OOS'?'hl':''}"><td class="l"><b>Real Bias</b></td><td>${sp}</td><td><b>${num(rv.pf_net,2)}</b></td><td>+${num(rv.cum_net_pts,0)}</td><td>Baseline</td></tr>
+        <tr><td class="l">Random Coin Flip (5 seeds)</td><td>${sp}</td><td>${num(rnd.min_pf,2)} / <b>${num(rnd.med_pf,2)}</b> / ${num(rnd.max_pf,2)}</td><td>${num(rnd.med_cum_pts,0)}</td><td>t=${num(sr.nw_t,2)}</td></tr>
+        <tr><td class="l">Flipped Opposite Bias</td><td>${sp}</td><td>${num(fl.pf_net,2)}</td><td>${num(fl.cum_net_pts,0)}</td><td>t=${num(sf.nw_t,2)}</td></tr>`;
+    }).join('')}</tbody></table>`:'';
+
+  const sides=((bt.run2_attribution||{}).sides)||{};
+  $('sidesTable').innerHTML=`<table>
+    <thead><tr><th class="l">Run 2 (7.5 Yrs) Direction Breakdown</th><th>Trades</th><th>Win %</th><th>Avg Net Pts</th><th>PF Net</th><th>Total $ (1 MNQ)</th></tr></thead>
+    <tbody>${['LONG','SHORT'].filter(k=>sides[k]).map(k=>{
+      const s=sides[k];
+      return `<tr><td class="l">${biasBadge(k)}</td><td>${s.n}</td><td>${num(s.hit_pct,1)}%</td><td>+${num(s.exp_net_pts,2)}</td><td><b>${num(s.pf_net,2)}</b></td><td><b>${spnl((s.cum_net_pts||0)*2,0)}</b></td></tr>`;
+    }).join('')}</tbody></table>`;
+
+  // Catalog table
+  const ideas=d.tested_ideas||[];
+  $('catalogTable').innerHTML=ideas.length?`<table>
+    <thead><tr><th class="l">Issue &amp; Idea</th><th class="l">Verdict</th><th>OOS PF</th><th>$10k Ended</th><th>Buy &amp; Hold</th><th>Worst Drop</th><th class="l">Plain-English Lesson</th></tr></thead>
+    <tbody>${ideas.map((x,i)=>`<tr class="${i===0?'hl':''}">
+      <td class="l"><a href="${esc(x.url)}" target="_blank" rel="noopener"><b>#${x.issue}</b></a> ${esc(x.name)}<br><span class="mut" style="font-size:11px">${esc(x.asset)} · ${esc(x.window)}</span></td>
+      <td class="l">${verdictBadge(x.verdict)}</td>
+      <td><b>${num(x.pf_oos,2)}</b></td>
+      <td><b>${money(x.ten_k_end,0)}</b></td>
+      <td class="mut">${money(x.ten_k_bh,0)}</td>
+      <td class="neg">${pctRaw(x.max_dd_pct,1)}</td>
+      <td class="l wrap-cell">${esc(x.summary)}</td>
+    </tr>`).join('')}</tbody></table>`:'<div style="padding:14px" class="mut">No catalog rows loaded.</div>';
+}
+
+async function loadAndRender(){
+  try{
+    const resp=await fetch('./data/tradingview.enc.json?t='+Date.now(),{cache:'no-store'});
+    if(!resp.ok)throw new Error('HTTP '+resp.status);
+    ENVELOPE=await resp.json();
+    const saved=localStorage.getItem(LS_PASS)||localStorage.getItem(LS_PASS_QT);
+    if(saved){
+      try{
+        DATA=await decryptEnvelope(ENVELOPE,saved);
+        $('lock').innerHTML='';
+        renderAll(DATA);
+        return;
+      }catch{}
+    }
+    renderLock();
+  }catch(e){
+    $('metaLine').textContent='Waiting for first encrypted TradingView Strategy Lab publish ('+e.message+').';
+  }
+}
+loadAndRender();
+</script>
+</body></html>

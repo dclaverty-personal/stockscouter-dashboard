@@ -13,6 +13,7 @@ Direct URL: https://dclaverty-personal.github.io/stockscouter-dashboard/
 - [Dislocation Watchlist & Swing 100k](https://dclaverty-personal.github.io/stockscouter-dashboard/#dislocsec)
 - [RRSP 4-Engine Super-Stack C](https://dclaverty-personal.github.io/stockscouter-dashboard/#sssec)
 - [Moomoo Strategy Lab & Breakout Bot (ORB)](https://dclaverty-personal.github.io/stockscouter-dashboard/#labsec)
+- [📈 TradingView Strategy Lab & Paper Tracker](https://dclaverty-personal.github.io/stockscouter-dashboard/tradingview.html)
 
 ---
 
