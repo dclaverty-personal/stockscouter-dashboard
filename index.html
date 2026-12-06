@@ -113,7 +113,7 @@ const sgn=x=>x>0?'pos':x<0?'neg':'';
 const pnlc=x=>`<span class="${sgn(x)}">${x==null?'–':(x>0?'+':x<0?'-':'')+'$'+num(Math.abs(x))}</span>`;
 async function j(n){return (BUNDLE&&BUNDLE.files&&BUNDLE.files[n])||{}}
 // ---- Encrypted bundle (PBKDF2-SHA256 + AES-256-GCM, same format as questrade.html) ----
-const LS_PASS='ss_dash_pass_v1',LS_PASS_QT='qt_action_pass_v1',UI_VER='92fea19f25e2';
+const LS_PASS='ss_dash_pass_v1',LS_PASS_QT='qt_action_pass_v1',UI_VER='88154916fd1d';
 let BUNDLE=null,PASS=null,KEYC={salt:null,key:null},LAST_IV=null;
 const b64=b=>{const s=atob(b);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
 async function deriveKey(pass,env){
@@ -146,7 +146,7 @@ async function refreshBundle(){
 // Re-inject markup only when encrypted HTML template actually changes (preserves scroll on data-only refreshes).
 function _htmlSig(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return s.length+':'+h}
 function injectHtml(data){
-  if(data.ui_ver&&UI_VER!=='92fea19f25e2'&&data.ui_ver!==UI_VER){
+  if(data.ui_ver&&UI_VER!=='88154916fd1d'&&data.ui_ver!==UI_VER){
     const k='ss_ui_reloaded';
     if(sessionStorage.getItem(k)!==data.ui_ver){sessionStorage.setItem(k,data.ui_ver);location.reload();return;}
   }
@@ -431,6 +431,16 @@ function labRows(l){
   const open=Array.isArray(l.open)?l.open:[];
   return arr.map(r=>{const t=r.track||r.name||r.id;return Object.assign({},r,{_t:t,_open:r.open_count??(Array.isArray(l.open)?open.filter(o=>(o.track||o.ledger)===t).length:Object.keys((l.open||{})[t]||{}).length)})});
 }
+function frvpZoneBadge(z){
+  const s=String(z||'UNKNOWN').toUpperCase();
+  if(s==='ABOVE_VAH')return '<b class="pos">ABOVE VAH</b>';
+  if(s==='BELOW_VAL')return '<b class="neg">BELOW VAL</b>';
+  if(s==='INSIDE_VA')return '<span class="mut">INSIDE VA</span>';
+  return '<span class="mut">—</span>';
+}
+function fmtVaLvl(p){
+  return (p&&p.valid&&p.poc!=null)?`$${num(p.val,2)} / $${num(p.poc,2)} / $${num(p.vah,2)}`:'—';
+}
 function renderAICatalyst(data){
   const sec=$('aicatsec');
   if(!data||!data.date){sec.style.display='none';return}
@@ -512,6 +522,45 @@ function renderAICatalyst(data){
       ['Avg Bracket',r=>r.avg_bracket_ret_pct==null?'–':`<span class="${sgn(r.avg_bracket_ret_pct)}">${r.avg_bracket_ret_pct>=0?'+':''}${num(r.avg_bracket_ret_pct,2)}%</span>`],
       ['Avg R',r=>r.avg_r==null?'–':`<b class="${sgn(r.avg_r)}">${r.avg_r>=0?'+':''}${num(r.avg_r,2)}R</b>`],
     ],abRows,'');
+  }
+  const fc=data.frvp_candidates||[];
+  if($('aicatfrvp')){
+    table($('aicatfrvp'),[
+      ['Ticker',r=>`<b>${esc(r.ticker)}</b>`],
+      ['PM Mode',r=>`<code>${esc(r.pm_profile_mode||'tpo')}</code>`],
+      ['Open vs PM VA',r=>frvpZoneBadge(r.pm_open_zone)],
+      ['PM VAL / POC / VAH',r=>`<small>${fmtVaLvl(r.pm_profile)}</small>`],
+      ['Open vs Prev VA',r=>frvpZoneBadge(r.prev_rth_open_zone)],
+      ['Spot vs 4d VA',r=>frvpZoneBadge(r.prev_4d_ref_zone)],
+      ['OR60 POC Pos',r=>r.or_poc_pos!=null?num(r.or_poc_pos,2):'–'],
+    ],fc,'Shadow telemetry armed (PR #235) — populates automatically at the next 10:20 AM ET scan without changing live AI prompts.');
+  }
+  const zEl=$('aicatfrvpzones');
+  if(zEl){
+    const bf=ab.by_frvp_zone||{};
+    const zRows=[];
+    for(const [dim,lbl] of [['pm_open_zone','Open vs PM VA'],['prev_4d_ref_zone','Spot vs 4d VA']]){
+      const dm=bf[dim]||{};
+      for(const z of ['ABOVE_VAH','INSIDE_VA','BELOW_VAL','UNKNOWN']){
+        const st=(dm[z]||{}).STAGE0_ALL||{};
+        const ai=(dm[z]||{}).AI_APPROVED||{};
+        if((st.n||0)>0||(ai.n||0)>0){
+          zRows.push({dim:lbl,zone:z,st_n:st.n||0,st_wr:st.win_rate,st_ret:st.avg_eod_ret_pct,ai_n:ai.n||0,ai_ret:ai.avg_eod_ret_pct});
+        }
+      }
+    }
+    zEl.style.display=zRows.length?'':'none';
+    if(zRows.length){
+      table(zEl,[
+        ['Dimension',r=>`<b>${esc(r.dim)}</b>`],
+        ['Zone',r=>frvpZoneBadge(r.zone)],
+        ['Stage-0 n / WR',r=>`${num(r.st_n,0)} · ${r.st_wr==null?'–':num(r.st_wr*100,1)+'%'}`],
+        ['Stage-0 EOD',r=>r.st_ret==null?'–':`<b class="${sgn(r.st_ret)}">${r.st_ret>=0?'+':''}${num(r.st_ret,2)}%</b>`],
+        ['AI Approved n / EOD',r=>r.ai_n?`${num(r.ai_n,0)} · <b class="${sgn(r.ai_ret)}">${r.ai_ret>=0?'+':''}${num(r.ai_ret,2)}%</b>`:'<span class="mut">0</span>'],
+      ],zRows,'');
+    }else{
+      zEl.innerHTML='';
+    }
   }
   table($('aicatdossiers'),[
     ['Ticker',r=>`<b>${esc(r.ticker)}</b>`],
@@ -761,6 +810,58 @@ function renderSpcxIntraday(data){
     ],revRows,'No EOD review yet.');
   }else{
     rWrap.style.display='none';
+  }
+  const ft=data.frvp_telemetry||{};
+  const spcxFrvpRows=[];
+  for(const [lbl,key,zone,extra] of [
+    ['Pre-Market (04:00–09:29 ET)','pm_profile',ft.pm_open_zone,''],
+    ['Prior RTH Session','prev_rth_profile',ft.prev_rth_open_zone,''],
+    ['Prior 4-Day Composite','prev_4d_profile',ft.prev_4d_ref_zone,'Spot vs 4d VA'],
+    ['15m Opening Range','or_profile',ft.or_poc_pos!=null?`POC Pos ${num(ft.or_poc_pos,2)}`:'',ft.or_poc_pos!=null?'OR Skew':''],
+  ]){
+    const p=ft[key];
+    if(p&&p.valid){
+      spcxFrvpRows.push({lbl,mode:p.profile_mode||'volume',val:p.val,poc:p.poc,vah:p.vah,va_w:p.va_width_pct,zone,extra});
+    }
+  }
+  if($('spcxfrvp')){
+    table($('spcxfrvp'),[
+      ['Profile',r=>`<b>${esc(r.lbl)}</b>`],
+      ['Mode',r=>`<code>${esc(r.mode)}</code>`],
+      ['VAL',r=>r.val!=null?`$${num(r.val,2)}`:'–'],
+      ['POC',r=>r.poc!=null?`<b>$${num(r.poc,2)}</b>`:'–'],
+      ['VAH',r=>r.vah!=null?`$${num(r.vah,2)}`:'–'],
+      ['VA Width',r=>r.va_w!=null?`${num(r.va_w,2)}%`:'–'],
+      ['Open / Spot Zone',r=>r.extra==='OR Skew'?`<code>${esc(r.zone||'—')}</code>`:frvpZoneBadge(r.zone)],
+    ],spcxFrvpRows,'Shadow telemetry armed (PR #235) — populates automatically at the next 09:47 AM ET scan without changing live AI Judgment Desk rules.');
+  }
+  const szEl=$('spcxfrvpzones');
+  if(szEl){
+    const bz=sb.by_frvp_zone||{};
+    const zRows=[];
+    for(const [dim,lbl] of [['pm_open_zone','Open vs PM VA'],['prev_rth_open_zone','Open vs Prev VA']]){
+      const dm=bz[dim]||{};
+      for(const z of ['ABOVE_VAH','INSIDE_VA','BELOW_VAL','UNKNOWN']){
+        const row=dm[z]||{};
+        if((row.n||0)>0){
+          zRows.push(Object.assign({dim:lbl,zone:z},row));
+        }
+      }
+    }
+    szEl.style.display=zRows.length?'':'none';
+    if(zRows.length){
+      table(szEl,[
+        ['Dimension',r=>`<b>${esc(r.dim)}</b>`],
+        ['Zone',r=>frvpZoneBadge(r.zone)],
+        ['Trades',r=>num(r.n||0,0)],
+        ['Win Rate',r=>r.win_rate==null?'–':`${num(r.win_rate*100,1)}%`],
+        ['Avg R',r=>r.avg_r==null?'–':`<b class="${sgn(r.avg_r)}">${r.avg_r>=0?'+':''}${num(r.avg_r,2)}R</b>`],
+        ['PF',r=>r.profit_factor==null?'–':num(r.profit_factor,2)],
+        ['P&L',r=>pnlc(r.total_pnl_usd)],
+      ],zRows,'');
+    }else{
+      szEl.innerHTML='';
+    }
   }
 }
 function renderEodAi(data){
