@@ -145,6 +145,78 @@
      361.45,
      365.69
     ]
+   },
+   "US.MSTR": {
+    "track": "CF-v2",
+    "ticker": "MSTR",
+    "code": "US.MSTR",
+    "dir": -1,
+    "qty": 491,
+    "entry": 64.22,
+    "entry_time": "11:29",
+    "risk_ps": 1.105000000000004,
+    "stop": 65.325,
+    "target": 60.90499999999999,
+    "emergency_stop": 67.53500000000001,
+    "emergency_order": null,
+    "order": "1039411",
+    "stop_pct": 1.721,
+    "ctx": {
+     "dow": "Mon",
+     "bucket": "10:30-12:00",
+     "spy_ret_open": -1.421,
+     "spy_vs_vwap_pct": -0.443,
+     "spy_above_vwap": false,
+     "vix": null,
+     "vix_prev_close": null,
+     "vix_chg_open": null,
+     "gap_pct": -0.87,
+     "rel_vol": 0.497,
+     "event_day": ""
+    },
+    "signal_time": "11:29",
+    "cf_main": -17482492,
+    "vwap": 64.39,
+    "prior15": [
+     64.31,
+     65.325
+    ]
+   },
+   "US.ARM": {
+    "track": "CF-v2",
+    "ticker": "ARM",
+    "code": "US.ARM",
+    "dir": -1,
+    "qty": 213,
+    "entry": 153.7501,
+    "entry_time": "11:30",
+    "risk_ps": 1.2498999999999967,
+    "stop": 155.0,
+    "target": 150.0004,
+    "emergency_stop": 157.4998,
+    "emergency_order": null,
+    "order": "1039412",
+    "stop_pct": 0.813,
+    "ctx": {
+     "dow": "Mon",
+     "bucket": "10:30-12:00",
+     "spy_ret_open": -1.465,
+     "spy_vs_vwap_pct": -0.473,
+     "spy_above_vwap": false,
+     "vix": null,
+     "vix_prev_close": null,
+     "vix_chg_open": null,
+     "gap_pct": -4.09,
+     "rel_vol": 0.221,
+     "event_day": ""
+    },
+    "signal_time": "11:30",
+    "cf_main": -568838,
+    "vwap": 154.5115,
+    "prior15": [
+     153.81,
+     155.0
+    ]
    }
   },
   "CF-v3": {
