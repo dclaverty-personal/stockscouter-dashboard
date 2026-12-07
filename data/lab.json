@@ -145,6 +145,42 @@
      361.45,
      365.69
     ]
+   },
+   "US.GOOGL": {
+    "track": "CF-v2",
+    "ticker": "GOOGL",
+    "code": "US.GOOGL",
+    "dir": 1,
+    "qty": 222,
+    "entry": 290.225,
+    "entry_time": "10:33",
+    "risk_ps": 1.4250000000000114,
+    "stop": 288.8,
+    "target": 294.50000000000006,
+    "emergency_stop": 285.95,
+    "emergency_order": null,
+    "order": "1039297",
+    "stop_pct": 0.491,
+    "ctx": {
+     "dow": "Mon",
+     "bucket": "10:30-12:00",
+     "spy_ret_open": -0.945,
+     "spy_vs_vwap_pct": -0.393,
+     "spy_above_vwap": false,
+     "vix": null,
+     "vix_prev_close": null,
+     "vix_chg_open": null,
+     "gap_pct": 2.0,
+     "rel_vol": 0.122,
+     "event_day": ""
+    },
+    "signal_time": "10:33",
+    "cf_main": 1206115,
+    "vwap": 289.0919,
+    "prior15": [
+     288.8,
+     290.01
+    ]
    }
   },
   "CF-v3": {
@@ -182,6 +218,42 @@
     "prior15": [
      361.45,
      365.69
+    ]
+   },
+   "US.GOOGL": {
+    "track": "CF-v3",
+    "ticker": "GOOGL",
+    "code": "US.GOOGL",
+    "dir": 1,
+    "qty": 209,
+    "entry": 290.225,
+    "entry_time": "10:33",
+    "risk_ps": 1.4250000000000114,
+    "stop": 288.8,
+    "target": 294.50000000000006,
+    "emergency_stop": 285.95,
+    "emergency_order": null,
+    "order": "1039299",
+    "stop_pct": 0.491,
+    "ctx": {
+     "dow": "Mon",
+     "bucket": "10:30-12:00",
+     "spy_ret_open": -0.945,
+     "spy_vs_vwap_pct": -0.393,
+     "spy_above_vwap": false,
+     "vix": null,
+     "vix_prev_close": null,
+     "vix_chg_open": null,
+     "gap_pct": 2.0,
+     "rel_vol": 0.122,
+     "event_day": ""
+    },
+    "signal_time": "10:33",
+    "cf_main": 1206115,
+    "vwap": 289.0919,
+    "prior15": [
+     288.8,
+     290.01
     ]
    }
   }
