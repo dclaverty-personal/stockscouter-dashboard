@@ -36,8 +36,8 @@
    "entry_time": "10:01",
    "stop": 166.48,
    "target": 157.46,
-   "last": 165.335,
-   "pnl": -335.92
+   "last": 165.58,
+   "pnl": -410.4
   },
   {
    "ticker": "RBLX",
@@ -47,8 +47,8 @@
    "entry_time": "10:01",
    "stop": 65.6,
    "target": 60.47,
-   "last": 63.175,
-   "pnl": 890.81
+   "last": 63.705,
+   "pnl": 478.47
   },
   {
    "ticker": "JPM",
@@ -58,8 +58,8 @@
    "entry_time": "10:03",
    "stop": 317.16,
    "target": 312.61,
-   "last": 316.78,
-   "pnl": -119.29
+   "last": 316.81,
+   "pnl": -124.03
   },
   {
    "ticker": "COIN",
@@ -69,10 +69,21 @@
    "entry_time": "10:04",
    "stop": 93.26,
    "target": 100.88,
-   "last": 96.52,
-   "pnl": 711.9
+   "last": 97.285,
+   "pnl": 1113.52
+  },
+  {
+   "ticker": "SPY",
+   "dir": -1,
+   "qty": 69,
+   "entry": 722.06,
+   "entry_time": "10:48",
+   "stop": 724.23,
+   "target": 715.56,
+   "last": 722.701,
+   "pnl": -44.23
   }
  ],
- "open_pnl": 1147.5,
- "as_of": "10:47"
+ "open_pnl": 1013.33,
+ "as_of": "10:55"
 }
