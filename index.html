@@ -39,7 +39,7 @@ th:first-child,td:first-child,.l{text-align:left}th{color:var(--mut);font-weight
 td a{color:var(--c1);text-decoration:none;font-weight:600}td a:hover{text-decoration:underline}
 tr:last-child td{border-bottom:0}
 .pos{color:var(--pos)}.neg{color:var(--neg)}.mut{color:var(--mut)}.empty{padding:14px;color:var(--mut);text-align:center}
-#chart,#ibkrchart,#sschart,#stackchart,#rrspchart,#fvtchart,#qcfchart,#qcfv2chart,#cfv2chart,#orbchart{position:relative}svg{display:block;width:100%;height:auto}
+#chart,#ibkrchart,#sschart,#stackchart,#rrspchart,#fvtchart,#qcfchart,#qcfv2chart,#cfv2chart,#cfv5chart,#orbchart{position:relative}svg{display:block;width:100%;height:auto}
 .leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);padding:2px 6px 6px}
 .leg i{display:inline-block;width:10px;height:3px;margin-right:5px;vertical-align:middle}
 .tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 9px;font-size:12px;display:none;box-shadow:0 2px 10px #0003;white-space:nowrap;z-index:5}
@@ -113,7 +113,7 @@ const sgn=x=>x>0?'pos':x<0?'neg':'';
 const pnlc=x=>`<span class="${sgn(x)}">${x==null?'–':(x>0?'+':x<0?'-':'')+'$'+num(Math.abs(x))}</span>`;
 async function j(n){return (BUNDLE&&BUNDLE.files&&BUNDLE.files[n])||{}}
 // ---- Encrypted bundle (PBKDF2-SHA256 + AES-256-GCM, same format as questrade.html) ----
-const LS_PASS='ss_dash_pass_v1',LS_PASS_QT='qt_action_pass_v1',UI_VER='88154916fd1d';
+const LS_PASS='ss_dash_pass_v1',LS_PASS_QT='qt_action_pass_v1',UI_VER='04f623a074dc';
 let BUNDLE=null,PASS=null,KEYC={salt:null,key:null},LAST_IV=null;
 const b64=b=>{const s=atob(b);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
 async function deriveKey(pass,env){
@@ -146,7 +146,7 @@ async function refreshBundle(){
 // Re-inject markup only when encrypted HTML template actually changes (preserves scroll on data-only refreshes).
 function _htmlSig(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return s.length+':'+h}
 function injectHtml(data){
-  if(data.ui_ver&&UI_VER!=='88154916fd1d'&&data.ui_ver!==UI_VER){
+  if(data.ui_ver&&UI_VER!=='04f623a074dc'&&data.ui_ver!==UI_VER){
     const k='ss_ui_reloaded';
     if(sessionStorage.getItem(k)!==data.ui_ver){sessionStorage.setItem(k,data.ui_ver);location.reload();return;}
   }
@@ -384,7 +384,38 @@ function renderIBKRPaper(data){
     ['Total bp',r=>`${(r.total_cost_bp||0)>=0?'+':''}${num(r.total_cost_bp,2)}`],
   ],data.fills||[],'No IBKR fills logged yet');
 }
-function renderScorecard(e2,ibkr,ss,stack,rrsp,qcfv2,qcf,fvt,trendSleeves,orb,cfv2){
+function renderCFv5(d){
+  const cs=((d&&d.summary)||[])[0]||{};
+  if($('cfv5sec'))$('cfv5sec').style.display=cs.date?'':'none';
+  if(!cs.date)return;
+  const posPct=r=>(r.qty&&r.entry&&r.pnl!=null)?100*r.pnl/(r.qty*r.entry):null;
+  const pp=v=>v==null?'–':`<span class="${sgn(v)}">${v>=0?'+':''}${num(v,2)}%</span>`;
+  $('cfv5d').textContent=cs.start?`· since ${cs.start} (as of ${cs.date})`:'';
+  $('cfv5tiles').innerHTML=[
+    ['Value (USD)',money(cs.value),''],
+    ['Return',pct(cs.return,2),sgn(cs.return)],
+    ['SPY (Same Window)',pct(cs.spy_return,2),sgn(cs.spy_return)],
+    ['vs SPY (Alpha)',pct(cs.excess_return,2),sgn(cs.excess_return)],
+    ['Drawdown',pct(cs.drawdown,2),sgn(cs.drawdown)],
+    ['Last Day',pct(cs.day_change,2),sgn(cs.day_change)],
+    ['Win %',cs.trades?`${num((cs.win_rate||0)*100,1)}% (${cs.winners}/${cs.trades}${cs.net_r!=null?' · '+(cs.net_r>=0?'+':'')+num(cs.net_r,2)+'R':''})`:'–',''],
+  ].map(t=>`<div class="tile"><span>${t[0]}</span><b class="${t[2]}">${t[1]}</b></div>`).join('');
+  lineChart($('cfv5chart'),d.equity||[],[['value','--c1','CF-v5 ($3k fixed)'],['spy_value','--c2','SPY (USD)']],'CF-v5 cumulative value vs SPY in USD');
+  table($('cfv5hist'),[
+    ['Date',r=>esc(r.date)+(r.note?` <small class="mut">(${esc(r.note)})</small>`:'')],
+    ['Trades',r=>num(r.trades,0)],
+    ['Win %',r=>r.trades?`${num(r.winners/r.trades*100,0)}%`:'–'],
+    ['Day P&L',r=>pnlc(r.pnl)],
+    ['Day %',r=>`<span class="${sgn(r.return_pct)}">${r.return_pct>=0?'+':''}${num(r.return_pct,2)}%</span>`],
+    ['Cum P&L',r=>pnlc(r.cum_pnl)],
+    ['Equity',r=>money(r.value)],
+    ['vs SPY',r=>r.excess_pct==null?'–':`<span class="${sgn(r.excess_pct)}">${r.excess_pct>=0?'+':''}${num(r.excess_pct,2)}%</span>`],
+  ],(d.daily||[]).slice().reverse(),'No daily history yet');
+  $('cfv5asof').textContent=d.as_of?`· as of ${d.as_of} ET · open P&L `+(d.open_pnl==null?'–':(d.open_pnl>=0?'+':'')+Math.round(d.open_pnl).toLocaleString()):'';
+  table($('cfv5open'),[['Ticker',r=>esc(r.ticker)],['Side',r=>r.dir===-1?'Short':'Long'],['Qty',r=>num(r.qty)],['Size',r=>money(r.qty*r.entry)],['In',r=>num(r.entry,2)],['Last',r=>num(r.last,2)],['Stop',r=>num(r.stop,2)],['P&L',r=>pnlc(r.pnl)],['% of Position',r=>pp(posPct(r))]],d.open||[],'No open positions');
+  table($('cfv5trades'),[['Ticker',r=>esc(r.ticker)],['Side',r=>r.dir===-1?'Short':'Long'],['Size',r=>money(r.qty*r.entry)],['In',r=>num(r.entry,2)],['Out',r=>num(r.exit,2)],['Exit',r=>esc(r.why)],['Spread',r=>r.spread_bp==null?'–':num(r.spread_bp,1)+'bp'],['Entry Slip',r=>r.entry_slip_bp==null?'–':num(r.entry_slip_bp,1)+'bp'],['% of Position',r=>pp(posPct(r))],['P&L',r=>pnlc(r.pnl)]],d.trades||[],'No trades yet');
+}
+function renderScorecard(e2,ibkr,ss,stack,rrsp,qcfv2,qcf,fvt,trendSleeves,orb,cfv2,cfv5){
   const rows=[];
   const add=(name,href,style,s,spyKey,exVal,bt)=>{
     if(!s||!s.date)return;
@@ -409,6 +440,8 @@ function renderScorecard(e2,ibkr,ss,stack,rrsp,qcfv2,qcf,fvt,trendSleeves,orb,cf
   add('FVT-50','#fvtsec','Long-Only All-Cap EW',(fvt.summary||[])[0],'spy_return',(fvt.summary||[])[0]?.excess_return,'+10.1% / -41% DD');
   const cfs=(cfv2&&cfv2.summary||[])[0];
   add('CF-v2 (Capital Flow)','#cfv2sec','Moomoo L2 Order Flow Intraday (0.5% risk, 3R)',cfs,'spy_return',cfs?.excess_return,'Live Lab Standout (#64)');
+  const cf5=(cfv5&&cfv5.summary||[])[0];
+  add('CF-v5 (Capital Flow, $3k fixed)','#cfv5sec','Moomoo L2 Order Flow Intraday ($3k/trade, 1.5% stop, no target)',cf5,'spy_return',cf5?.excess_return,'New Dec 9 (#64)');
   const os=(orb&&orb.summary||[])[0];
   add('Breakout Bot (ORB)','#orbsec','30m ORB + VWAP Intraday (Moomoo Paper)',os,'spy_return',os?.excess_return,'1yr Replay -0.5%/wk OOS (#40)');
   const es=(e2.summary||[])[0];
@@ -1090,7 +1123,7 @@ function renderOpsBanner(ops){
   el.innerHTML=`${hdr}<ul>${items}</ul>`;
 }
 async function load(){
-  const [e2,ibkr,aicat,disloc,moat,spcx,eodai,eodjournal,aimem,opsHealth,trendSleeves,ss,stack,rrsp,qcfv2,qcf,fvt,cfv2,lab,orb,meta]=await Promise.all([j('e2'),j('ibkr_paper'),j('ai_catalyst'),j('dislocation_triage'),j('hollow_moat'),j('spcx_intraday'),j('eod_ai'),j('eod_journal'),j('ai_trade_memory'),j('ops_health'),j('trend_sleeves'),j('superstack'),j('stack'),j('rrsp'),j('qcf_v2'),j('qcf'),j('fvt'),j('cf_v2'),j('lab'),j('orb'),j('meta')]);
+  const [e2,ibkr,aicat,disloc,moat,spcx,eodai,eodjournal,aimem,opsHealth,trendSleeves,ss,stack,rrsp,qcfv2,qcf,fvt,cfv2,cfv5,lab,orb,meta]=await Promise.all([j('e2'),j('ibkr_paper'),j('ai_catalyst'),j('dislocation_triage'),j('hollow_moat'),j('spcx_intraday'),j('eod_ai'),j('eod_journal'),j('ai_trade_memory'),j('ops_health'),j('trend_sleeves'),j('superstack'),j('stack'),j('rrsp'),j('qcf_v2'),j('qcf'),j('fvt'),j('cf_v2'),j('cf_v5'),j('lab'),j('orb'),j('meta')]);
   renderOpsBanner(opsHealth);
   const s=(e2.summary||[])[0]||{};
   const sss=(ss.summary||[])[0]||{},rs=(rrsp.summary||[])[0]||{},st=(stack.summary||[])[0]||{};
@@ -1103,7 +1136,8 @@ async function load(){
   renderEodAi(eodai);
   renderAITradeMemory(aimem);
   renderEodJournal(eodjournal,aimem);
-  renderScorecard(e2,ibkr,ss,stack,rrsp,qcfv2,qcf,fvt,trendSleeves,orb,cfv2);
+  renderScorecard(e2,ibkr,ss,stack,rrsp,qcfv2,qcf,fvt,trendSleeves,orb,cfv2,cfv5);
+  renderCFv5(cfv5);
   renderIBKRPaper(ibkr);
   renderAICatalyst(aicat);
   renderDislocation(disloc);
