@@ -113,7 +113,7 @@ const sgn=x=>x>0?'pos':x<0?'neg':'';
 const pnlc=x=>`<span class="${sgn(x)}">${x==null?'–':(x>0?'+':x<0?'-':'')+'$'+num(Math.abs(x))}</span>`;
 async function j(n){return (BUNDLE&&BUNDLE.files&&BUNDLE.files[n])||{}}
 // ---- Encrypted bundle (PBKDF2-SHA256 + AES-256-GCM, same format as questrade.html) ----
-const LS_PASS='ss_dash_pass_v1',LS_PASS_QT='qt_action_pass_v1',UI_VER='04f623a074dc';
+const LS_PASS='ss_dash_pass_v1',LS_PASS_QT='qt_action_pass_v1',UI_VER='2265f3cf809c';
 let BUNDLE=null,PASS=null,KEYC={salt:null,key:null},LAST_IV=null;
 const b64=b=>{const s=atob(b);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
 async function deriveKey(pass,env){
@@ -146,7 +146,7 @@ async function refreshBundle(){
 // Re-inject markup only when encrypted HTML template actually changes (preserves scroll on data-only refreshes).
 function _htmlSig(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return s.length+':'+h}
 function injectHtml(data){
-  if(data.ui_ver&&UI_VER!=='04f623a074dc'&&data.ui_ver!==UI_VER){
+  if(data.ui_ver&&UI_VER!=='2265f3cf809c'&&data.ui_ver!==UI_VER){
     const k='ss_ui_reloaded';
     if(sessionStorage.getItem(k)!==data.ui_ver){sessionStorage.setItem(k,data.ui_ver);location.reload();return;}
   }
@@ -386,8 +386,15 @@ function renderIBKRPaper(data){
 }
 function renderCFv5(d){
   const cs=((d&&d.summary)||[])[0]||{};
-  if($('cfv5sec'))$('cfv5sec').style.display=cs.date?'':'none';
-  if(!cs.date)return;
+  if(!cs.date){
+    // Always show the section: before the first trade, say when it starts instead of hiding it.
+    $('cfv5d').textContent='· waiting for first trades (live from Dec 9, 10:30 ET)';
+    $('cfv5tiles').innerHTML='<div class="tile"><span>Status</span><b>No trades yet</b></div>';
+    table($('cfv5hist'),[['Date',r=>esc(r.date)]],[],'No daily history yet');
+    table($('cfv5open'),[['Ticker',r=>esc(r.ticker)]],[],'No open positions');
+    table($('cfv5trades'),[['Ticker',r=>esc(r.ticker)]],[],'No trades yet');
+    return;
+  }
   const posPct=r=>(r.qty&&r.entry&&r.pnl!=null)?100*r.pnl/(r.qty*r.entry):null;
   const pp=v=>v==null?'–':`<span class="${sgn(v)}">${v>=0?'+':''}${num(v,2)}%</span>`;
   $('cfv5d').textContent=cs.start?`· since ${cs.start} (as of ${cs.date})`:'';
