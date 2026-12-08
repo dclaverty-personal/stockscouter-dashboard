@@ -99,11 +99,14 @@ footer{margin:28px 0 8px;color:var(--mut);font-size:12px;border-top:1px solid va
   </div>
 </div>
 <div class="sub" id="metaLine">Loading encrypted RenTech paper bundle…</div>
+<div class="sub" id="verNote">v1 (from Dec 4, 2026, original rules) and v2 (from Dec 8, 2026: late-filing notices, narrower dilution gate, past-decisions context, gemini-4-hydrogen judge) run side by side on the same quant engine and the same prices, as a forward A/B test of the AI veto layer (#216).</div>
+<div id="verBar" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"></div>
+<div id="verCmp" style="overflow-x:auto;margin:0 0 10px"></div>
 <div id="lock"></div>
 <div id="app" style="display:none">
   <div class="warn-banner">
     <b>⚠️ Unvalidated Experimental Forward Paper Lab — No Proven Edge / No Real Money:</b>
-    Audit on Experiment <code>#216</code> confirmed that on realistic <b>T+1 Next-Open</b> historical fills, short-term L/S Stat-Arb <b>FAILED</b> (<code>-13% to -14%/yr</code> OOS); earlier same-close MOC gains reflected close-to-close bid-ask bounce / lookahead. This live <code>15:52 ET</code> paper engine is strictly causal and runs solely as <b>forward-only evidence</b> against the frozen 12-month pass bar below. <b>Do not deploy real money.</b>
+    Audit on Experiment <code>#216</code> confirmed that on realistic <b>T+1 Next-Open</b> historical fills, short-term L/S Stat-Arb <b>FAILED</b> (<code>-13% to -14%/yr</code> OOS); earlier same-close MOC gains reflected close-to-close bid-ask bounce / lookahead. This live <code>15:45 ET</code> paper engine is strictly causal and runs solely as <b>forward-only evidence</b> against the frozen 12-month pass bar below. <b>Do not deploy real money.</b>
   </div>
   <nav class="nav">
     <a href="#sec-overview">Overview &amp; Equity</a>
@@ -354,7 +357,26 @@ function renderPositions(positions){
 }
 window.setPosFilter=f=>{POS_FILTER=f;if(DATA)renderPositions(DATA.positions||[])};
 
-function renderAll(d){
+let VIEW_VER=null;
+function setVersion(v){VIEW_VER=v;renderAll(DATA);}
+function renderAll(root){
+  const vers=(root&&root.versions)||null;
+  if(!vers){$('verBar').innerHTML='';$('verCmp').innerHTML='';return renderVersion(root);}
+  if(!VIEW_VER||!vers[VIEW_VER])VIEW_VER=root.active_version||'v2';
+  $('verBar').innerHTML=['v2','v1'].filter(v=>vers[v]).map(v=>
+    `<button class="btn" onclick="setVersion('${v}')" style="${v===VIEW_VER?'border-color:var(--c2);box-shadow:0 0 0 1px var(--c2) inset':''}">${esc(vers[v].version_label||v)}${vers[v].configured?'':' (starts at its first run)'}</button>`).join('');
+  const row=(lbl,f)=>`<tr><td class="mut">${lbl}</td>${['v2','v1'].map(v=>`<td>${vers[v]&&vers[v].configured?f(vers[v]):'–'}</td>`).join('')}</tr>`;
+  $('verCmp').innerHTML=`<table style="font-size:12.5px;border-collapse:collapse;min-width:360px"><thead><tr><th></th><th style="text-align:left">v2</th><th style="text-align:left">v1</th></tr></thead><tbody>`
+    +row('Start → eval',x=>esc((x.pass_bar_dates||{}).start_date)+' → '+esc((x.pass_bar_dates||{}).eval_date))
+    +row('Meta NAV',x=>money((x.overview||{}).meta_nav)+' ('+pct((x.overview||{}).meta_ret)+')')
+    +row('vs SPY',x=>pct((x.overview||{}).alpha_vs_spy))
+    +row('StatArb + AI vs Raw (no AI)',x=>money((x.overview||{}).statarb_ai_nav)+' vs '+money((x.overview||{}).statarb_raw_nav))
+    +row('AI screened / vetoed',x=>((x.ai_veto||{}).total_screened||0)+' / '+((x.ai_veto||{}).total_vetoed||0))
+    +row('AI model (last answer)',x=>esc((x.ai_veto||{}).engine||'–'))
+    +`</tbody></table>`;
+  return renderVersion(vers[VIEW_VER]);
+}
+function renderVersion(d){
   $('app').style.display='block';
   $('lockBtn').style.display='inline-flex';
   $('refreshBtn').style.display='inline-flex';
@@ -437,7 +459,7 @@ function renderAll(d){
     <p style="font-size:12.5px;margin:8px 0 0">Blend short-term statistical reversion with medium-term momentum and defensive sleeves using causal HMM state probabilities. When <code>P(High-Vol Chop)</code> rises, capital tilts into Stat-Arb &amp; IBS; when <code>P(Crisis Stress)</code> spikes, 45% rotates defensively into Gold &amp; T-Bills. Note: these weights remain frozen for the 12-month forward paper test.</p>`;
 
   // Pre-Registered 12-Month Pass Bar (canonical timestamped record lives on GitHub Issue #216)
-  const pb=bt.pre_registered_pass_bar||{
+  const pb0=bt.pre_registered_pass_bar||{
     canonical_record:'GitHub Issue #216 (canonical timestamped record)',
     start_date:'2026-12-04',eval_date:'2027-12-04',
     rule_freeze:'No rule or weight changes during the 12-month window (any change restarts the clock as v2). Live ledger debits 5bp/side slippage + 50bp/yr short borrow.',
@@ -446,6 +468,9 @@ function renderAll(d){
     statarb_pass_criteria:'ALL must hold: (1) Beats SGOV T-bills & Raw Shadow Book with hit rate > 52%, AND (2) Daily P&L spread (AI-Veto minus Raw Shadow) has Newey-West t >= 2.0, AND (3) >= 100 total AI screening decisions (vetoed + non-vetoed), else INCONCLUSIVE.',
     real_money_status:'PROHIBITED — Paper forward evidence only until 12-month bar passes.'
   };
+  // Each lab version has its own 12-month window (v1 from Dec 4 2026, v2 from Dec 8 2026).
+  const pbd=d.pass_bar_dates||{};
+  const pb=Object.assign({},pb0,pbd.start_date?{start_date:pbd.start_date,eval_date:pbd.eval_date||pb0.eval_date}:{});
   $('passBarCard').innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;font-size:12.5px">
     <div><span class="mut">Canonical Record &amp; Window</span><br><b>${esc(pb.start_date)} → ${esc(pb.eval_date)} (12 months)</b><br><span class="mut">${esc(pb.canonical_record||'GitHub Issue #216')} · ${esc(pb.rule_freeze)}</span></div>
     <div><span class="mut">Benchmarks (#113 Gate)</span><br><b>${(pb.benchmarks||[]).map(esc).join(' · ')}</b><br><span class="neg"><b>${esc(pb.real_money_status)}</b></span></div>
@@ -466,7 +491,7 @@ function renderAll(d){
 
   // AI Trap-Veto log
   $('aiModelBadge').textContent=ai.engine||'SEC 8-K + LLM';
-  $('aiSummaryBox').innerHTML=`<b>How the AI Layer Works:</b> Quant picks extreme 1–5d sector-relative dislocations; AI inspects live SEC EDGAR 8-K/S-3 filings + headlines and vetoes fundamental shocks.
+  $('aiSummaryBox').innerHTML=`<b>How the AI Layer Works${d.version?' ('+esc(d.version)+')':''}:</b> ${esc(d.version_ai_summary||'Quant picks extreme 1–5d sector-relative dislocations; AI inspects live SEC EDGAR 8-K/S-3 filings + headlines and vetoes fundamental shocks.')}
     <br><b>Live Forward Scorecard:</b> Screened <b>${ai.total_screened||0}</b> candidates → <b>${ai.total_clean||0}</b> Clean Noise, <b>${ai.total_caution||0}</b> Caution (0.5×), <b>${ai.total_vetoed||0}</b> Vetoed Shocks.`
     +(ai.counterfactual_evaluated>0?` Counterfactual check on <b>${ai.counterfactual_evaluated}</b> past vetoes: average avoided adverse move <b>${pct(ai.avg_veto_saved_pct,2)}</b>.`:' Counterfactual 3–5d savings populate automatically as vetoed stocks mature.');
   const vlogs=ai.recent_decisions||[];
