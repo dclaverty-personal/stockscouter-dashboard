@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Start-Month Backtest</title>
+<style>
+:root{
+  --bg:#f5f7fb;--card:#ffffff;--fg:#111827;--mut:#64748b;--line:#e2e8f0;
+  --pos:#0f7a3d;--posbg:#ecfdf3;--neg:#c0262d;--negbg:#fef2f2;--warn:#b45309;--warnbg:#fffbeb;
+  --c1:#2563eb;--c2:#7c3aed;--c3:#0d9488;--c4:#d97706;--c5:#64748b;--c6:#db2777;--c7:#059669;
+  --pill:#eef2ff;--pillfg:#3730a3;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b0f17;--card:#121826;--fg:#e5e7eb;--mut:#94a3b8;--line:#1f2937;
+  --pos:#34d399;--posbg:#06291d;--neg:#f87171;--negbg:#2d1216;--warn:#fbbf24;--warnbg:#2c2008;
+  --c1:#60a5fa;--c2:#a78bfa;--c3:#2dd4bf;--c4:#fbbf24;--c5:#94a3b8;--c6:#f472b6;--c7:#34d399;
+  --pill:#1e293b;--pillfg:#93c5fd;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 44px}
+h1{font-size:21px;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:26px 0 9px}
+.sub{color:var(--mut);font-size:12.5px;margin:0 0 14px}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.nav a{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;text-decoration:none;color:var(--fg);background:var(--card);border:1px solid var(--line)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.tile .lbl{display:block;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.tile .val{display:block;font-size:20px;font-weight:700;margin-top:3px}
+.tile .det{display:block;font-size:11.5px;color:var(--mut);margin-top:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);font-size:12.5px}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+th{color:var(--mut);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.03em;background:var(--bg)}
+th:first-child{background:var(--bg)}
+tr:last-child td{border-bottom:0}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.mut{color:var(--mut)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+.callout{border-left:4px solid var(--c3);background:var(--card);border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0 10px 10px 0;padding:12px 14px;margin-bottom:12px;font-size:13px}
+.warn{border-left-color:var(--warn)}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.pillbtn{font:11.5px/1.2 inherit;font-weight:600;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mut);cursor:pointer}
+.pillbtn.on{color:var(--fg);border-color:currentColor}
+.pillbtn i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+select{font:14px inherit;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+svg text{fill:var(--mut);font-size:11px}
+.chart-wrap{position:relative}
+.tip{position:absolute;max-width:92vw;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:11.5px;box-shadow:0 6px 18px rgba(0,0,0,.18);display:none;white-space:nowrap;z-index:2}
+ul.notes{margin:6px 0 0;padding-left:18px;font-size:12.5px;color:var(--mut)}
+ul.notes li{margin:4px 0}
+footer{margin:28px 0 8px;color:var(--mut);font-size:12px;border-top:1px solid var(--line);padding-top:14px}
+a{color:var(--c1)}
+.lockbox{max-width:440px;margin:40px auto;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.lockbox h3{margin:0 0 6px;font-size:16px}
+.lockbox p{margin:0 0 14px;color:var(--mut);font-size:13px}
+.lockbox input[type=password]{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:15px inherit;margin-bottom:10px}
+.lockbox label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);margin-bottom:14px}
+.lockbox button{width:100%;padding:10px;border-radius:8px;border:1px solid var(--c1);background:var(--c1);color:#fff;font:600 13px inherit;cursor:pointer}
+.err{color:var(--neg);font-size:12px;margin-top:8px;min-height:16px}
+</style></head><body><main>
+<h1>What if Rich started on a different month?</h1>
+<p class="sub" id="sub">Loading…</p>
+<nav class="nav"><a href="./index.html">← Main dashboard</a><a href="#range">Worst → best</a><a href="#table">Numbers</a><a href="#bystart">By start month</a><a href="#window">One window</a><a href="#notes">How it's tested</a></nav>
+
+<div id="lock"></div>
+<div id="app" style="display:none">
+<div class="tiles" id="tiles"></div>
+<div class="callout" id="takeaway"></div>
+
+<h2 id="range">Worst, middle and best ending value · every start month</h2>
+<div class="card">
+  <div class="mut" style="font-size:12px;margin-bottom:8px">Thin line = worst to best window · thick bar = middle 80% of windows · dot = median · tick = mean. Dashed lines: money put in and the same money at a steady 5%.</div>
+  <div id="rangechart"></div>
+</div>
+
+<h2 id="table">The numbers</h2>
+<div class="wrap"><table id="tbl"></table></div>
+<div class="card"><ul class="notes" id="desc"></ul></div>
+<p class="mut" style="font-size:12px;margin-top:-4px">"Best ÷ worst" is how far apart the luckiest and unluckiest start months end up; lower means the outcome depends less on when you started. "At 15 bp" re-runs the IBS sleeves with three times the trading cost.</p>
+
+<h2 id="bystart">Ending value by start month</h2>
+<div class="card">
+  <div class="filters" id="chips"></div>
+  <div class="chart-wrap" id="linewrap"><div id="linechart"></div><div class="tip" id="tip"></div></div>
+</div>
+
+<h2 id="window">One window</h2>
+<div class="card">
+  <label class="mut" style="font-size:12px">Start month <select id="startSel"></select></label>
+  <div class="wrap" style="margin:10px 0 0"><table id="wtbl"></table></div>
+</div>
+
+<h2 id="notes">How it's tested</h2>
+<div class="card"><ul class="notes" id="notelist"></ul></div>
+</div>
+<footer>Learning tool, not advice. Overlapping windows are not independent results; past rules can stop working. <span id="gen"></span></footer>
+</main>
+<script>
+const COLORS = {bh:'var(--c5)', sma:'var(--c1)', sma_tsy:'var(--c2)', ibs:'var(--c4)', sma_ibs:'var(--c6)', mix:'var(--c3)', mix_tsy:'var(--c7)'};
+const fmt = v => '$' + Math.round(v).toLocaleString('en-US');
+const fmtK = v => v >= 1e6 ? '$' + (v/1e6).toFixed(2) + 'M' : '$' + Math.round(v/1e3) + 'k';
+const pct = v => (v*100).toFixed(0) + '%';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const svgNS = 'http://www.w3.org/2000/svg';
+let D, shown;
+
+// Data is an encrypted bundle (same passphrase and format as the main dashboard; PBKDF2-SHA256 + AES-256-GCM).
+const LS_PASS = 'ss_dash_pass_v1', LS_PASS_QT = 'qt_action_pass_v1';
+const b64 = b => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+async function decryptEnvelope(env, pass){
+  const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:b64(env.salt), iterations:Number(env.iter || 600000), hash:'SHA-256'},
+    km, {name:'AES-GCM', length:256}, false, ['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(env.iv)}, key, b64(env.ct))));
+}
+function show(d){ D = d; document.getElementById('lock').innerHTML = ''; document.getElementById('app').style.display = ''; render(); }
+function lockForm(env){
+  const box = document.getElementById('lock');
+  box.innerHTML = `<form class="lockbox" id="uf"><h3>🔒 Unlock</h3><p>Same passphrase as the main dashboard.</p>
+    <input type="password" id="pw" placeholder="Dashboard passphrase" autocomplete="current-password" required>
+    <label><input type="checkbox" id="rem" checked> Remember on this browser</label><button id="ub" type="submit">Unlock</button><div class="err" id="er"></div></form>`;
+  document.getElementById('uf').onsubmit = async e => { e.preventDefault();
+    const pass = document.getElementById('pw').value.trim(), ub = document.getElementById('ub'); ub.disabled = true; ub.textContent = 'Decrypting…';
+    try { const d = await decryptEnvelope(env, pass); try { if (document.getElementById('rem').checked) localStorage.setItem(LS_PASS, pass); } catch {} show(d); }
+    catch { document.getElementById('er').textContent = 'Wrong passphrase.'; ub.disabled = false; ub.textContent = 'Unlock'; } };
+}
+(async () => {
+  document.getElementById('sub').textContent = 'Rich\'s 14-year plan replayed from every start month since 1993, against our multi-day rules.';
+  try {
+    const resp = await fetch('./data/dca.enc.json?t=' + Date.now(), {cache:'no-store'});
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const env = await resp.json();
+    let saved = null; try { saved = localStorage.getItem(LS_PASS) || localStorage.getItem(LS_PASS_QT); } catch {}
+    if (saved) { try { return show(await decryptEnvelope(env, saved)); } catch {} }
+    lockForm(env);
+  } catch (e) {
+    // Local preview only: plaintext copy written by DASHBOARD_PLAINTEXT=1
+    try { const r = await fetch('./data/dca.json'); if (r.ok) return show(await r.json()); } catch {}
+    document.getElementById('lock').innerHTML = `<div class="card mut">Waiting for the first encrypted publish (${esc(e.message)}).</div>`;
+  }
+})();
+
+function render(){
+  const P = D.plan, S = D.strategies, by = Object.fromEntries(S.map(s => [s.key, s]));
+  document.getElementById('sub').innerHTML =
+    `Rich's ${P.years}-year plan (${fmt(P.initial)} to start, then monthly contributions; ${fmt(P.put_in)} put in) replayed from every start month, ` +
+    `${D.starts[0]} to ${D.starts[D.starts.length-1]} (${D.starts.length} windows, data to ${D.data_end}), against our multi-day rules. All values in CAD.`;
+  const bh = by.bh.summary, tight = S.slice().sort((a,b) => a.summary.best_over_worst - b.summary.best_over_worst)[0];
+  const tiles = [
+    ['Buy & hold range', `${fmtK(bh.worst)} – ${fmtK(bh.best)}`, `median ${fmtK(bh.median)} · best is ${bh.best_over_worst.toFixed(1)}× worst`],
+    ['Tightest range', `${fmtK(tight.summary.worst)} – ${fmtK(tight.summary.best)}`, `${esc(tight.label)} · median ${fmtK(tight.summary.median)} · ${tight.summary.best_over_worst.toFixed(2)}×`],
+    ['Put in', fmt(P.put_in), `same money at a steady ${pct(P.steady_rate)}: ${fmt(P.steady_value)}`],
+    ['Windows', D.starts.length, `start ${D.starts[0]} → ${D.starts[D.starts.length-1]}, ${P.years} years each`],
+  ];
+  document.getElementById('tiles').innerHTML = tiles.map(t => `<div class="tile"><span class="lbl">${t[0]}</span><span class="val">${t[1]}</span><span class="det">${t[2]}</span></div>`).join('');
+  const m = by.mix_tsy.summary, mi = by.mix.summary, ib = by.ibs.summary;
+  document.getElementById('takeaway').innerHTML =
+    `<b>What narrows the range:</b> mixing the 10-month SMA with our IBS dip-buy rule. Half in each squeezes buy-and-hold's ` +
+    `${bh.best_over_worst.toFixed(1)}× spread to about ${mi.best_over_worst.toFixed(1)}×: the worst start month ends at ${fmtK(mi.worst)} (buy & hold ${fmtK(bh.worst)}), ` +
+    `the best at ${fmtK(mi.best)}. Using Treasuries instead of T-bills on the SMA side lifts the worst case to ${fmtK(m.worst)}. ` +
+    `<b>The catch:</b> IBS trades about ${Math.round(D.ibs_round_trips_per_year)} round trips a year and its <i>level</i> depends heavily on trading costs ` +
+    `(at 15 bp a side the IBS-only median falls from ${fmtK(ib.median)} to ${fmtK(by.ibs.stress_15bp.median)}). The narrowing holds at higher costs; the extra return may not.`;
+  rangeChart(S, P);
+  table(S);
+  shown = new Set(['bh','sma','mix','mix_tsy']);
+  chips(S); lineChart();
+  windowPicker();
+  document.getElementById('notelist').innerHTML = [
+    `Contributions follow the savings-planner app exactly: the plan's yearly amounts spread over 12 months, each invested at the previous month-end level. Buy & hold and the 10m SMA reproduce the app's History page (the app also deducts tax on the taxable account's dividends, about 0.2% lower).`,
+    `Buy & hold is the app's S&P 500 total-return series in CAD (VFV where it exists, SPY × USD/CAD before). Risk-off money earns Canadian 3-month T-bills. SMA switches cost 0.1%.`,
+    `IBS dip-buy (#105, the Super-Stack and RenTech sleeve) is tested strictly causally, as in the RenTech audit: the signal at today's close fills at <b>tomorrow's open</b>, 5 bp a side. Same-close fills look much better and were rejected as biased.`,
+    `Treasuries = Vanguard Long-Term Treasury fund (VUSTX), converted to CAD.`,
+    `Stock-picking strategies (QCF-50 v2, E2, FVT-50) are not here: the fundamentals on hand only cover 2016–2026 and E2's full run starts in 2014, so none has a single ${P.years}-year window. Trend-following across stocks, bonds and gold (Stack engine 2) was tested and returned about 1% a year over 1993–2026, so it's left out. Moving to T-bills for the last 3 years lowered every outcome without narrowing the range.`,
+    `Not modelled: Questrade commissions on sells, tax on frequent trading in a taxable account (IBS belongs in the TFSA/RRSP/FHSA), and buying SPY in USD from CAD accounts.`,
+  ].map(x => `<li>${x}</li>`).join('');
+  document.getElementById('gen').textContent = 'Generated ' + D.generated_utc + ' by scripts/dca_windows.py.';
+}
+
+function rangeChart(S, P){
+  const W = Math.max(320, document.getElementById('rangechart').clientWidth || 700), labelW = W < 560 ? 0 : 190;
+  const rowH = W < 560 ? 46 : 34, top = 8, H = top + S.length * rowH + 26;
+  const lo = Math.min(P.put_in, ...S.map(s => s.summary.worst)) * 0.9, hi = Math.max(...S.map(s => s.summary.best)) * 1.03;
+  const x = v => labelW + 8 + (v - lo) / (hi - lo) * (W - labelW - 20);
+  const svg = el('svg', {viewBox:`0 0 ${W} ${H}`, width:'100%'});
+  for (let t = Math.ceil(lo/250e3)*250e3; t <= hi; t += 250e3){
+    svg.append(el('line', {x1:x(t), x2:x(t), y1:top, y2:H-20, stroke:'var(--line)'}));
+    const tx = el('text', {x:x(t), y:H-6, 'text-anchor':'middle'}); tx.textContent = fmtK(t); svg.append(tx);
+  }
+  [[P.put_in,'put in'],[P.steady_value,'5%']].forEach(([v,l]) => {
+    svg.append(el('line', {x1:x(v), x2:x(v), y1:top, y2:H-20, stroke:'var(--mut)', 'stroke-dasharray':'3 3'}));
+  });
+  S.forEach((s, i) => {
+    const m = s.summary, y = top + i * rowH + (W < 560 ? 30 : rowH/2), c = COLORS[s.key];
+    if (labelW){ const t = el('text', {x:0, y:y+4, style:'fill:var(--fg);font-size:12px'}); t.textContent = s.label; svg.append(t); }
+    else { const t = el('text', {x:x(lo)+2, y:y-12, style:'fill:var(--fg);font-size:12px'}); t.textContent = s.label; svg.append(t); }
+    svg.append(el('line', {x1:x(m.worst), x2:x(m.best), y1:y, y2:y, stroke:c, 'stroke-width':2}));
+    svg.append(el('rect', {x:x(m.p10), y:y-6, width:Math.max(2, x(m.p90)-x(m.p10)), height:12, rx:3, fill:c, opacity:.35}));
+    svg.append(el('line', {x1:x(m.mean), x2:x(m.mean), y1:y-8, y2:y+8, stroke:c, 'stroke-width':2}));
+    svg.append(el('circle', {cx:x(m.median), cy:y, r:5, fill:c, stroke:'var(--card)', 'stroke-width':1.5}));
+    const r = el('text', {x:x(m.best)+6, y:y+4}); r.textContent = m.best_over_worst.toFixed(2) + '×';
+    if (x(m.best) + 40 < W) svg.append(r);
+  });
+  const box = document.getElementById('rangechart'); box.innerHTML = ''; box.append(svg);
+}
+
+function table(S){
+  const h = ['Strategy','Worst','Low 10%','Median','Mean','High 10%','Best','Best ÷ worst','Median worst drop','Beats B&H','Median at 15 bp'];
+  const rows = S.map(s => { const m = s.summary, st = s.stress_15bp;
+    return `<tr><td><span class="sw" style="background:${COLORS[s.key]}"></span>${esc(s.label)}</td><td>${fmt(m.worst)}</td><td>${fmt(m.p10)}</td><td><b>${fmt(m.median)}</b></td><td>${fmt(m.mean)}</td><td>${fmt(m.p90)}</td><td>${fmt(m.best)}</td>` +
+      `<td><b>${m.best_over_worst.toFixed(2)}×</b></td><td class="neg">${pct(m.median_worst_drop)}</td><td>${s.key === 'bh' ? '—' : m.beats_buy_hold + ' of ' + D.starts.length}</td><td class="mut">${st ? fmt(st.median) : '—'}</td></tr>`; });
+  document.getElementById('tbl').innerHTML = `<thead><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody>`;
+  document.getElementById('desc').innerHTML = S.map(s => `<li><span class="sw" style="background:${COLORS[s.key]}"></span><b style="color:var(--fg)">${esc(s.label)}</b> <span>(${esc(s.source)})</span>: ${esc(s.description)}</li>`).join('');
+}
+
+function chips(S){
+  const box = document.getElementById('chips'); box.innerHTML = '';
+  S.forEach(s => { const b = document.createElement('button'); b.className = 'pillbtn' + (shown.has(s.key) ? ' on' : '');
+    b.innerHTML = `<i style="background:${COLORS[s.key]}"></i>${esc(s.label)}`; if (shown.has(s.key)) b.style.color = 'var(--fg)';
+    b.onclick = () => { shown.has(s.key) ? shown.delete(s.key) : shown.add(s.key); chips(S); lineChart(); }; box.append(b); });
+}
+
+function lineChart(){
+  const box = document.getElementById('linechart'), W = Math.max(320, box.clientWidth || 700), H = W < 560 ? 260 : 320;
+  const L = 52, R = 10, T = 10, B = 26, S = D.strategies.filter(s => shown.has(s.key)), n = D.starts.length;
+  const all = S.flatMap(s => s.windows.map(w => w[0])).concat([D.plan.put_in]);
+  const lo = Math.min(...all) * 0.92, hi = Math.max(...all) * 1.03;
+  const x = i => L + i / (n - 1) * (W - L - R), y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  const svg = el('svg', {viewBox:`0 0 ${W} ${H}`, width:'100%'});
+  for (let t = Math.ceil(lo/250e3)*250e3; t <= hi; t += 250e3){
+    svg.append(el('line', {x1:L, x2:W-R, y1:y(t), y2:y(t), stroke:'var(--line)'}));
+    const tx = el('text', {x:L-6, y:y(t)+4, 'text-anchor':'end'}); tx.textContent = fmtK(t); svg.append(tx);
+  }
+  D.starts.forEach((m, i) => { if (m.endsWith('-01') && (+m.slice(0,4)) % (W < 560 ? 4 : 2) === 0){
+    const tx = el('text', {x:x(i), y:H-6, 'text-anchor':'middle'}); tx.textContent = m.slice(0,4); svg.append(tx); } });
+  svg.append(el('line', {x1:L, x2:W-R, y1:y(D.plan.put_in), y2:y(D.plan.put_in), stroke:'var(--mut)', 'stroke-dasharray':'3 3'}));
+  S.forEach(s => svg.append(el('path', {d: s.windows.map((w, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(w[0]).toFixed(1)).join(' '),
+    fill:'none', stroke:COLORS[s.key], 'stroke-width':1.8})));
+  const cursor = el('line', {y1:T, y2:H-B, stroke:'var(--mut)', opacity:0}); svg.append(cursor);
+  const tip = document.getElementById('tip');
+  svg.addEventListener('pointermove', ev => {
+    const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width;
+    const i = Math.max(0, Math.min(n - 1, Math.round((px - L) / (W - L - R) * (n - 1))));
+    cursor.setAttribute('x1', x(i)); cursor.setAttribute('x2', x(i)); cursor.setAttribute('opacity', .6);
+    tip.innerHTML = `<b>Start ${D.starts[i]}</b> → end ${D.ends[i]}<br>` + S.slice().sort((a,b) => b.windows[i][0] - a.windows[i][0])
+      .map(s => `<span class="sw" style="background:${COLORS[s.key]}"></span>${esc(s.label)}: <b>${fmt(s.windows[i][0])}</b>`).join('<br>');
+    tip.style.display = 'block';
+    const left = (ev.clientX - r.left) + 14, wrapW = r.width;
+    tip.style.left = Math.min(left, wrapW - tip.offsetWidth - 4) + 'px'; tip.style.top = '8px';
+  });
+  svg.addEventListener('pointerleave', () => { tip.style.display = 'none'; cursor.setAttribute('opacity', 0); });
+  svg.addEventListener('click', ev => { const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width;
+    const i = Math.max(0, Math.min(n - 1, Math.round((px - L) / (W - L - R) * (n - 1)))); document.getElementById('startSel').value = i; windowTable(i); });
+  box.innerHTML = ''; box.append(svg);
+}
+
+function windowPicker(){
+  const sel = document.getElementById('startSel');
+  sel.innerHTML = D.starts.map((m, i) => `<option value="${i}">${m} → ${D.ends[i]}</option>`).join('');
+  const dflt = Math.max(0, D.starts.indexOf('1999-12')); sel.value = dflt; sel.onchange = () => windowTable(+sel.value); windowTable(dflt);
+}
+
+function windowTable(i){
+  const bh = D.strategies[0].windows[i][0], P = D.plan;
+  const rows = D.strategies.map(s => { const w = s.windows[i], diff = w[0] - bh;
+    return `<tr><td><span class="sw" style="background:${COLORS[s.key]}"></span>${esc(s.label)}</td><td><b>${fmt(w[0])}</b></td><td class="neg">${pct(w[1])}</td><td class="${w[2] < 0 ? 'neg' : ''}">${pct(w[2])}</td>` +
+      `<td class="${diff >= 0 ? 'pos' : 'neg'}">${s.key === 'bh' ? '—' : (diff >= 0 ? '+' : '−') + fmt(Math.abs(diff)).slice(0) + ' (' + (diff >= 0 ? '+' : '') + pct(diff / bh) + ')'}</td></tr>`; });
+  document.getElementById('wtbl').innerHTML = `<thead><tr><th>Strategy</th><th>Ending value</th><th>Worst drop</th><th>Worst 12 months</th><th>vs buy &amp; hold</th></tr></thead><tbody>${rows.join('')}` +
+    `<tr><td class="mut">Put in</td><td>${fmt(P.put_in)}</td><td colspan="3"></td></tr><tr><td class="mut">Same money at a steady ${pct(P.steady_rate)}</td><td>${fmt(P.steady_value)}</td><td colspan="3"></td></tr></tbody>`;
+}
+
+function el(tag, attrs){ const e = document.createElementNS(svgNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (D){ rangeChart(D.strategies, D.plan); lineChart(); } }, 150); });
+</script>
+</body></html>
