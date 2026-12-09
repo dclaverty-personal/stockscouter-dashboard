@@ -90,7 +90,7 @@ tr.grp td{border-top:2px solid var(--line)}
 <h2 id="table">The numbers</h2>
 <div class="wrap"><table id="tbl"></table></div>
 <div class="card"><ul class="notes" id="desc"></ul></div>
-<p class="mut" style="font-size:12px;margin-top:-4px">"Best ÷ worst" is how far apart the luckiest and unluckiest start months end up; lower means the outcome depends less on when you started. "At 15 bp" re-runs the IBS sleeves with three times the trading cost.</p>
+<p class="mut" style="font-size:12px;margin-top:-4px">"Best ÷ worst" is how far apart the luckiest and unluckiest start months end up; lower means the outcome depends less on when you started. "At 15 bp" re-runs the IBS sleeves with three times the assumed spread and slippage (Questrade itself charges no commission).</p>
 
 <h2 id="bystart">Ending value by start month</h2>
 <div class="card">
@@ -222,7 +222,7 @@ function render(){
     `IBS dip-buy (#105, the Super-Stack and RenTech sleeve) is tested strictly causally, as in the RenTech audit: the signal at today's close fills at <b>tomorrow's open</b>, 5 bp a side. Same-close fills look much better and were rejected as biased.`,
     `Treasuries = Vanguard Long-Term Treasury fund (VUSTX), converted to CAD.`,
     `Stock-picking strategies (QCF-50 v2, E2, FVT-50) are not here: the fundamentals on hand only cover 2016–2026 and E2's full run starts in 2014, so none has a single ${P.years}-year window. Trend-following across stocks, bonds and gold (Stack engine 2) was tested and returned about 1% a year over 1993–2026, so it's left out. Moving to T-bills for the last 3 years lowered every outcome without narrowing the range.`,
-    `Not modelled: Questrade commissions on sells, tax on frequent trading in a taxable account (IBS belongs in the TFSA/RRSP/FHSA), and buying SPY in USD from CAD accounts.`,
+    `Trading costs: Questrade charges $0 commission on Canadian and US stocks and ETFs, so the 5 bp a side is the bid-ask spread and the gap between the quoted open and your actual fill; 15 bp is a pessimistic stress test. Not modelled: Questrade's currency conversion fee for buying SPY with CAD (avoid it with Norbert's gambit, done once), and tax on frequent trading in a taxable account (IBS belongs in the TFSA/RRSP/FHSA).`,
   ].map(x => `<li>${x}</li>`).join('');
   document.getElementById('gen').textContent = 'Generated ' + D.generated_utc + ' by scripts/dca_windows.py.';
 }
