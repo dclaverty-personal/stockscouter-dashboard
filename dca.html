@@ -52,6 +52,10 @@ ul.notes{margin:6px 0 0;padding-left:18px;font-size:12.5px;color:var(--mut)}
 ul.notes li{margin:4px 0}
 footer{margin:28px 0 8px;color:var(--mut);font-size:12px;border-top:1px solid var(--line);padding-top:14px}
 a{color:var(--c1)}
+.yrs{position:sticky;top:0;z-index:3}
+.yrs label{display:block;font-size:14px;margin-bottom:6px}
+.yrs input[type=range]{width:100%;accent-color:var(--c1);height:28px}
+.yrs-scale{display:flex;justify-content:space-between;font-size:11px;margin:-2px 2px 4px}
 .lockbox{max-width:440px;margin:40px auto;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:12px}
 .lockbox h3{margin:0 0 6px;font-size:16px}
 .lockbox p{margin:0 0 14px;color:var(--mut);font-size:13px}
@@ -66,6 +70,12 @@ a{color:var(--c1)}
 
 <div id="lock"></div>
 <div id="app" style="display:none">
+<div class="card yrs">
+  <label for="yrs"><b>Years to invest: <span id="yrsVal"></span></b></label>
+  <input type="range" id="yrs" min="5" max="25" step="1">
+  <div class="yrs-scale mut"><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span></div>
+  <div class="mut" style="font-size:12px" id="yrsNote"></div>
+</div>
 <div class="tiles" id="tiles"></div>
 <div class="callout" id="takeaway"></div>
 
@@ -104,7 +114,7 @@ const fmtK = v => v >= 1e6 ? '$' + (v/1e6).toFixed(2) + 'M' : '$' + Math.round(v
 const pct = v => (v*100).toFixed(0) + '%';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const svgNS = 'http://www.w3.org/2000/svg';
-let D, shown;
+let ALL, D, shown;
 
 // Data is an encrypted bundle (same passphrase and format as the main dashboard; PBKDF2-SHA256 + AES-256-GCM).
 const LS_PASS = 'ss_dash_pass_v1', LS_PASS_QT = 'qt_action_pass_v1';
@@ -117,7 +127,23 @@ async function decryptEnvelope(env, pass){
 }
 function status(html){ document.getElementById('lock').innerHTML = `<div class="card">${html}</div>`; }
 function show(d){
-  D = d; document.getElementById('lock').innerHTML = ''; document.getElementById('app').style.display = '';
+  ALL = d.horizons ? d : {horizons: {[String(d.plan.years)]: d}, default: String(d.plan.years)};
+  document.getElementById('lock').innerHTML = ''; document.getElementById('app').style.display = '';
+  const yrs = Object.keys(ALL.horizons).map(Number).sort((a, b) => a - b), slider = document.getElementById('yrs');
+  slider.min = yrs[0]; slider.max = yrs[yrs.length - 1];
+  let start = Number(ALL.default); try { start = Number(localStorage.getItem('dca_years')) || start; } catch {}
+  if (!ALL.horizons[start]) start = Number(ALL.default);
+  slider.value = start;
+  let t; slider.oninput = () => { document.getElementById('yrsVal').textContent = slider.value;
+    clearTimeout(t); t = setTimeout(() => { try { localStorage.setItem('dca_years', slider.value); } catch {} draw(+slider.value); }, 60); };
+  draw(start);
+}
+function draw(years){
+  D = ALL.horizons[String(years)];
+  document.getElementById('yrsVal').textContent = years;
+  document.getElementById('yrsNote').textContent = `${D.starts.length} start months (${D.starts[0]} to ${D.starts[D.starts.length-1]}). ` +
+    (years > 14 ? `Past Rich's 14-year plan, the last year's contribution grows 2.5% a year (as in the app).` : `Uses the first ${years} years of Rich's plan.`) +
+    (years >= 20 ? ' Fewer, heavily overlapping windows at this length.' : '');
   try { render(); }
   catch (e) { status(`<b class="neg">The data loaded but the page couldn't draw it:</b> <code>${esc(e && e.message || e)}</code>. Please send a screenshot of this.`); }
 }
@@ -169,16 +195,17 @@ function render(){
     ['Windows', D.starts.length, `start ${D.starts[0]} → ${D.starts[D.starts.length-1]}, ${P.years} years each`],
   ];
   document.getElementById('tiles').innerHTML = tiles.map(t => `<div class="tile"><span class="lbl">${t[0]}</span><span class="val">${t[1]}</span><span class="det">${t[2]}</span></div>`).join('');
-  const m = by.mix_tsy.summary, mi = by.mix.summary, ib = by.ibs.summary;
+  const mi = by.mix.summary, ib = by.ibs.summary;
+  const floor = S.slice().sort((a, b) => b.summary.worst - a.summary.worst)[0];
   document.getElementById('takeaway').innerHTML =
-    `<b>What narrows the range:</b> mixing the 10-month SMA with our IBS dip-buy rule. Half in each squeezes buy-and-hold's ` +
-    `${bh.best_over_worst.toFixed(1)}× spread to about ${mi.best_over_worst.toFixed(1)}×: the worst start month ends at ${fmtK(mi.worst)} (buy & hold ${fmtK(bh.worst)}), ` +
-    `the best at ${fmtK(mi.best)}. Using Treasuries instead of T-bills on the SMA side lifts the worst case to ${fmtK(m.worst)}. ` +
+    `<b>Over ${P.years} years:</b> buy & hold ends anywhere from ${fmtK(bh.worst)} to ${fmtK(bh.best)} depending on the start month (${bh.best_over_worst.toFixed(1)}×). ` +
+    `Half 10-month SMA + half IBS dip-buy narrows that to ${fmtK(mi.worst)}–${fmtK(mi.best)} (${mi.best_over_worst.toFixed(1)}×), median ${fmtK(mi.median)} vs ${fmtK(bh.median)}. ` +
+    `Tightest at this length: <b>${esc(tight.label)}</b> (${tight.summary.best_over_worst.toFixed(2)}×); highest worst case: <b>${esc(floor.label)}</b> (${fmtK(floor.summary.worst)}). ` +
     `<b>The catch:</b> IBS trades about ${Math.round(D.ibs_round_trips_per_year)} round trips a year and its <i>level</i> depends heavily on trading costs ` +
     `(at 15 bp a side the IBS-only median falls from ${fmtK(ib.median)} to ${fmtK(by.ibs.stress_15bp.median)}). The narrowing holds at higher costs; the extra return may not.`;
   rangeChart(S, P);
   table(S);
-  shown = new Set(['bh','sma','mix','mix_tsy']);
+  shown = shown || new Set(['bh','sma','mix','mix_tsy']);
   chips(S); lineChart();
   windowPicker();
   document.getElementById('notelist').innerHTML = [
@@ -198,7 +225,8 @@ function rangeChart(S, P){
   const lo = Math.min(P.put_in, ...S.map(s => s.summary.worst)) * 0.9, hi = Math.max(...S.map(s => s.summary.best)) * 1.03;
   const x = v => labelW + 8 + (v - lo) / (hi - lo) * (W - labelW - 20);
   const svg = el('svg', {viewBox:`0 0 ${W} ${H}`, width:'100%'});
-  for (let t = Math.ceil(lo/250e3)*250e3; t <= hi; t += 250e3){
+  const step = niceStep(hi - lo);
+  for (let t = Math.ceil(lo/step)*step; t <= hi; t += step){
     svg.append(el('line', {x1:x(t), x2:x(t), y1:top, y2:H-20, stroke:'var(--line)'}));
     const tx = el('text', {x:x(t), y:H-6, 'text-anchor':'middle'}); tx.textContent = fmtK(t); svg.append(tx);
   }
@@ -242,7 +270,8 @@ function lineChart(){
   const lo = Math.min(...all) * 0.92, hi = Math.max(...all) * 1.03;
   const x = i => L + i / (n - 1) * (W - L - R), y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
   const svg = el('svg', {viewBox:`0 0 ${W} ${H}`, width:'100%'});
-  for (let t = Math.ceil(lo/250e3)*250e3; t <= hi; t += 250e3){
+  const step = niceStep(hi - lo);
+  for (let t = Math.ceil(lo/step)*step; t <= hi; t += step){
     svg.append(el('line', {x1:L, x2:W-R, y1:y(t), y2:y(t), stroke:'var(--line)'}));
     const tx = el('text', {x:L-6, y:y(t)+4, 'text-anchor':'end'}); tx.textContent = fmtK(t); svg.append(tx);
   }
@@ -265,25 +294,28 @@ function lineChart(){
   });
   svg.addEventListener('pointerleave', () => { tip.style.display = 'none'; cursor.setAttribute('opacity', 0); });
   svg.addEventListener('click', ev => { const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width;
-    const i = Math.max(0, Math.min(n - 1, Math.round((px - L) / (W - L - R) * (n - 1)))); document.getElementById('startSel').value = i; windowTable(i); });
+    const i = Math.max(0, Math.min(n - 1, Math.round((px - L) / (W - L - R) * (n - 1)))); document.getElementById('startSel').value = i; window.pickedStart = D.starts[i]; windowTable(i); });
   box.innerHTML = ''; box.append(svg);
 }
 
 function windowPicker(){
   const sel = document.getElementById('startSel');
   sel.innerHTML = D.starts.map((m, i) => `<option value="${i}">${m} → ${D.ends[i]}</option>`).join('');
-  const dflt = Math.max(0, D.starts.indexOf('1999-12')); sel.value = dflt; sel.onchange = () => windowTable(+sel.value); windowTable(dflt);
+  let dflt = D.starts.indexOf(window.pickedStart || '1999-12'); if (dflt < 0) dflt = Math.max(0, D.starts.indexOf('1999-12'));
+  sel.value = dflt; sel.onchange = () => { window.pickedStart = D.starts[+sel.value]; windowTable(+sel.value); }; windowTable(dflt);
 }
 
 function windowTable(i){
   const bh = D.strategies[0].windows[i][0], P = D.plan;
   const rows = D.strategies.map(s => { const w = s.windows[i], diff = w[0] - bh;
-    return `<tr><td><span class="sw" style="background:${COLORS[s.key]}"></span>${esc(s.label)}</td><td><b>${fmt(w[0])}</b></td><td class="neg">${pct(w[1])}</td><td class="${w[2] < 0 ? 'neg' : ''}">${pct(w[2])}</td>` +
+    return `<tr><td><span class="sw" style="background:${COLORS[s.key]}"></span>${esc(s.label)}</td><td><b>${fmt(w[0])}</b></td><td class="neg">${pct(w[1] / 1e4)}</td><td class="${w[2] < 0 ? 'neg' : ''}">${pct(w[2] / 1e4)}</td>` +
       `<td class="${diff >= 0 ? 'pos' : 'neg'}">${s.key === 'bh' ? '—' : (diff >= 0 ? '+' : '−') + fmt(Math.abs(diff)).slice(0) + ' (' + (diff >= 0 ? '+' : '') + pct(diff / bh) + ')'}</td></tr>`; });
   document.getElementById('wtbl').innerHTML = `<thead><tr><th>Strategy</th><th>Ending value</th><th>Worst drop</th><th>Worst 12 months</th><th>vs buy &amp; hold</th></tr></thead><tbody>${rows.join('')}` +
     `<tr><td class="mut">Put in</td><td>${fmt(P.put_in)}</td><td colspan="3"></td></tr><tr><td class="mut">Same money at a steady ${pct(P.steady_rate)}</td><td>${fmt(P.steady_value)}</td><td colspan="3"></td></tr></tbody>`;
 }
 
+function niceStep(span){ const raw = span / 6, p = Math.pow(10, Math.floor(Math.log10(raw)));
+  return [1, 2, 2.5, 5, 10].map(m => m * p).find(v => v >= raw); }
 function el(tag, attrs){ const e = document.createElementNS(svgNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
 let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (D){ rangeChart(D.strategies, D.plan); lineChart(); } }, 150); });
 </script>
