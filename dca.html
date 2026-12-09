@@ -115,7 +115,12 @@ async function decryptEnvelope(env, pass){
     km, {name:'AES-GCM', length:256}, false, ['decrypt']);
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(env.iv)}, key, b64(env.ct))));
 }
-function show(d){ D = d; document.getElementById('lock').innerHTML = ''; document.getElementById('app').style.display = ''; render(); }
+function status(html){ document.getElementById('lock').innerHTML = `<div class="card">${html}</div>`; }
+function show(d){
+  D = d; document.getElementById('lock').innerHTML = ''; document.getElementById('app').style.display = '';
+  try { render(); }
+  catch (e) { status(`<b class="neg">The data loaded but the page couldn't draw it:</b> <code>${esc(e && e.message || e)}</code>. Please send a screenshot of this.`); }
+}
 function lockForm(env){
   const box = document.getElementById('lock');
   box.innerHTML = `<form class="lockbox" id="uf"><h3>🔒 Unlock</h3><p>Same passphrase as the main dashboard.</p>
@@ -123,22 +128,31 @@ function lockForm(env){
     <label><input type="checkbox" id="rem" checked> Remember on this browser</label><button id="ub" type="submit">Unlock</button><div class="err" id="er"></div></form>`;
   document.getElementById('uf').onsubmit = async e => { e.preventDefault();
     const pass = document.getElementById('pw').value.trim(), ub = document.getElementById('ub'); ub.disabled = true; ub.textContent = 'Decrypting…';
-    try { const d = await decryptEnvelope(env, pass); try { if (document.getElementById('rem').checked) localStorage.setItem(LS_PASS, pass); } catch {} show(d); }
-    catch { document.getElementById('er').textContent = 'Wrong passphrase.'; ub.disabled = false; ub.textContent = 'Unlock'; } };
+    let d = null; try { d = await decryptEnvelope(env, pass); } catch {}
+    if (!d) { document.getElementById('er').textContent = 'Wrong passphrase.'; ub.disabled = false; ub.textContent = 'Unlock'; return; }
+    try { if (document.getElementById('rem').checked) localStorage.setItem(LS_PASS, pass); } catch {}
+    show(d); };
 }
 (async () => {
   document.getElementById('sub').textContent = 'Rich\'s 14-year plan replayed from every start month since 1993, against our multi-day rules.';
+  status('<span class="mut">Loading data…</span>');
   try {
     const resp = await fetch('./data/dca.enc.json?t=' + Date.now(), {cache:'no-store'});
     if (!resp.ok) throw new Error('HTTP ' + resp.status);
     const env = await resp.json();
     let saved = null; try { saved = localStorage.getItem(LS_PASS) || localStorage.getItem(LS_PASS_QT); } catch {}
-    if (saved) { try { return show(await decryptEnvelope(env, saved)); } catch {} }
+    if (saved) {
+      status('<span class="mut">Decrypting with your saved passphrase…</span>');
+      let d = null; try { d = await decryptEnvelope(env, saved); } catch {}
+      if (d) return show(d);
+      lockForm(env); document.getElementById('er').textContent = 'Your saved passphrase did not open this page; please enter it again.';
+      return;
+    }
     lockForm(env);
   } catch (e) {
     // Local preview only: plaintext copy written by DASHBOARD_PLAINTEXT=1
     try { const r = await fetch('./data/dca.json'); if (r.ok) return show(await r.json()); } catch {}
-    document.getElementById('lock').innerHTML = `<div class="card mut">Waiting for the first encrypted publish (${esc(e.message)}).</div>`;
+    status(`<b class="neg">Couldn't load the data file</b> (<code>${esc(e && e.message || e)}</code>). Try reloading; if it stays, send a screenshot.`);
   }
 })();
 
