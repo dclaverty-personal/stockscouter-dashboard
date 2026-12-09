@@ -56,6 +56,8 @@ a{color:var(--c1)}
 .yrs label{display:block;font-size:14px;margin-bottom:6px}
 .yrs input[type=range]{width:100%;accent-color:var(--c1);height:28px}
 .yrs-scale{display:flex;justify-content:space-between;font-size:11px;margin:-2px 2px 4px}
+tr.vfv td{background:var(--pill)}
+tr.grp td{border-top:2px solid var(--line)}
 .lockbox{max-width:440px;margin:40px auto;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:12px}
 .lockbox h3{margin:0 0 6px;font-size:16px}
 .lockbox p{margin:0 0 14px;color:var(--mut);font-size:13px}
@@ -66,7 +68,7 @@ a{color:var(--c1)}
 </style></head><body><main>
 <h1>What if Rich started on a different month?</h1>
 <p class="sub" id="sub">Loading…</p>
-<nav class="nav"><a href="./index.html">← Main dashboard</a><a href="#range">Worst → best</a><a href="#table">Numbers</a><a href="#bystart">By start month</a><a href="#window">One window</a><a href="#notes">How it's tested</a></nav>
+<nav class="nav"><a href="./index.html">← Main dashboard</a><a href="#range">Worst → best</a><a href="#table">Numbers</a><a href="#bystart">By start month</a><a href="#window">One window</a><a href="#cdn">Canadian version (VFV)</a><a href="#notes">How it's tested</a></nav>
 
 <div id="lock"></div>
 <div id="app" style="display:none">
@@ -101,6 +103,11 @@ a{color:var(--c1)}
   <label class="mut" style="font-size:12px">Start month <select id="startSel"></select></label>
   <div class="wrap" style="margin:10px 0 0"><table id="wtbl"></table></div>
 </div>
+
+<h2 id="cdn">Canadian-listed version: the same rules traded with VFV</h2>
+<div class="card" id="cdnIntro" style="font-size:12.5px"></div>
+<div class="wrap" id="cdnWrap"><table id="cdnTbl"></table></div>
+<p class="mut" id="cdnFoot" style="font-size:12px;margin-top:-4px"></p>
 
 <h2 id="notes">How it's tested</h2>
 <div class="card"><ul class="notes" id="notelist"></ul></div>
@@ -208,6 +215,7 @@ function render(){
   shown = shown || new Set(['bh','sma','mix','mix_tsy']);
   chips(S); lineChart();
   windowPicker();
+  cdnTable();
   document.getElementById('notelist').innerHTML = [
     `Contributions follow the savings-planner app exactly: the plan's yearly amounts spread over 12 months, each invested at the previous month-end level. Buy & hold and the 10m SMA reproduce the app's History page (the app also deducts tax on the taxable account's dividends, about 0.2% lower).`,
     `Buy & hold is the app's S&P 500 total-return series in CAD (VFV where it exists, SPY × USD/CAD before). Risk-off money earns Canadian 3-month T-bills. SMA switches cost 0.1%.`,
@@ -316,6 +324,34 @@ function windowTable(i){
 
 function niceStep(span){ const raw = span / 6, p = Math.pow(10, Math.floor(Math.log10(raw)));
   return [1, 2, 2.5, 5, 10].map(m => m * p).find(v => v >= raw); }
+function cdnTable(){
+  const C = D.cdn, intro = document.getElementById('cdnIntro'), wrap = document.getElementById('cdnWrap');
+  if (!C){
+    intro.innerHTML = `VFV (Vanguard S&amp;P 500 Index ETF, priced in CAD on the TSX) only started trading in November 2012, so it has no ` +
+      `${D.plan.years}-year windows yet. <b>Move the slider to 13 years or less</b> to compare it.`;
+    wrap.style.display = 'none'; document.getElementById('cdnFoot').innerHTML = ''; return;
+  }
+  wrap.style.display = '';
+  intro.innerHTML = `Each rule run two ways over the <b>same ${C.starts.length} start months</b> (${C.starts[0]} to ${C.starts[C.starts.length-1]}): ` +
+    `traded with <b>SPY</b> (US-listed, in USD, as in the tables above) and traded with <b>VFV</b> (TSX-listed, in CAD, using only VFV's own prices). ` +
+    `Buy &amp; hold is the same in both: the app's S&amp;P 500 series already uses VFV since 2012. ` +
+    `<span class="mut">These windows cover 2013–2026, mostly a strong rising market, so buy &amp; hold looks best here; the 1993+ tables above include the crashes.</span>`;
+  const rows = []; let lastKey = null;
+  C.rows.forEach(r => {
+    if (r.key === 'bh' && r.venue.startsWith('SPY')) return;
+    const m = r.summary, st = r.stress_15bp, v = r.venue.startsWith('VFV');
+    const grp = r.key !== lastKey; lastKey = r.key;
+    rows.push(`<tr class="${v ? 'vfv' : ''} ${grp ? 'grp' : ''}"><td>${grp ? `<span class="sw" style="background:${COLORS[r.key]}"></span>${esc(r.label)}` : ''}</td>` +
+      `<td style="text-align:left">${r.key === 'bh' ? 'VFV = SPY' : esc(r.venue)}</td><td>${fmt(m.worst)}</td><td><b>${fmt(m.median)}</b></td><td>${fmt(m.best)}</td>` +
+      `<td>${m.best_over_worst.toFixed(2)}×</td><td class="neg">${pct(m.median_worst_drop)}</td><td class="mut">${st ? fmt(st.median) : '—'}</td></tr>`);
+  });
+  document.getElementById('cdnTbl').innerHTML = `<thead><tr><th>Strategy</th><th style="text-align:left">Traded with</th><th>Worst</th><th>Median</th><th>Best</th>` +
+    `<th>Best ÷ worst</th><th>Median worst drop</th><th>Median at 15 bp</th></tr></thead><tbody>${rows.join('')}</tbody>`;
+  document.getElementById('cdnFoot').innerHTML = `The monthly SMA works about the same with VFV. ` +
+    `The IBS bounce trades earn noticeably less with VFV: its opening price on the TSX is less efficient than SPY's, and the bounce profits are small. ` +
+    `To use IBS, trade SPY (in an RRSP there is no US withholding tax on its dividends; Norbert's gambit converts CAD cheaply).`;
+}
+
 function el(tag, attrs){ const e = document.createElementNS(svgNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
 let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (D){ rangeChart(D.strategies, D.plan); lineChart(); } }, 150); });
 </script>
