@@ -39,7 +39,7 @@ th:first-child,td:first-child,.l{text-align:left}th{color:var(--mut);font-weight
 td a{color:var(--c1);text-decoration:none;font-weight:600}td a:hover{text-decoration:underline}
 tr:last-child td{border-bottom:0}
 .pos{color:var(--pos)}.neg{color:var(--neg)}.mut{color:var(--mut)}.empty{padding:14px;color:var(--mut);text-align:center}
-#chart,#ibkrchart,#sschart,#stackchart,#rrspchart,#fvtchart,#qcfchart,#qcfv2chart,#cfv2chart,#cfv5chart,#orbchart{position:relative}svg{display:block;width:100%;height:auto}
+#chart,#ibkrchart,#sschart,#stackchart,#rrspchart,#fvtchart,#qcfchart,#qcfv2chart,.curve,#orbchart{position:relative}svg{display:block;width:100%;height:auto}
 .leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);padding:2px 6px 6px}
 .leg i{display:inline-block;width:10px;height:3px;margin-right:5px;vertical-align:middle}
 .tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 9px;font-size:12px;display:none;box-shadow:0 2px 10px #0003;white-space:nowrap;z-index:5}
@@ -91,6 +91,9 @@ footer{margin:28px 0 8px;color:var(--mut);font-size:12px}
 .ops-banner.warn{border-color:var(--c3);border-left-color:var(--c3);background:#fef3c7;color:#78350f}
 @media(prefers-color-scheme:dark){.ops-banner{background:#3b1419;color:#fecaca}.ops-banner.warn{background:#3a2a0b;color:#fde68a}}
 .ops-banner ul{margin:5px 0 0;padding-left:18px}.ops-banner li{margin:2px 0}.ops-banner a{color:inherit;font-weight:700}
+.flow-link{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:14px 16px;margin:12px 0;background:var(--card);color:var(--c1);border:1px solid currentColor;border-radius:9px;font-size:16px;font-weight:700;text-decoration:none}
+.flow-link span{font-size:13px;font-weight:500;color:var(--fg)}
+.flow-link:hover,.flow-link:focus-visible{background:var(--pill)}
 </style></head><body><main id="top">
 <div class="titlebar">
   <h1>🔒 StockScouter Paper Portfolio</h1>
@@ -113,7 +116,7 @@ const sgn=x=>x>0?'pos':x<0?'neg':'';
 const pnlc=x=>`<span class="${sgn(x)}">${x==null?'–':(x>0?'+':x<0?'-':'')+'$'+num(Math.abs(x))}</span>`;
 async function j(n){return (BUNDLE&&BUNDLE.files&&BUNDLE.files[n])||{}}
 // ---- Encrypted bundle (PBKDF2-SHA256 + AES-256-GCM, same format as questrade.html) ----
-const LS_PASS='ss_dash_pass_v1',LS_PASS_QT='qt_action_pass_v1',UI_VER='cce7e770d118';
+const LS_PASS='ss_dash_pass_v1',LS_PASS_QT='qt_action_pass_v1',UI_VER='94636c61291f';
 let BUNDLE=null,PASS=null,KEYC={salt:null,key:null},LAST_IV=null;
 const b64=b=>{const s=atob(b);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
 async function deriveKey(pass,env){
@@ -146,7 +149,7 @@ async function refreshBundle(){
 // Re-inject markup only when encrypted HTML template actually changes (preserves scroll on data-only refreshes).
 function _htmlSig(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return s.length+':'+h}
 function injectHtml(data){
-  if(data.ui_ver&&UI_VER!=='cce7e770d118'&&data.ui_ver!==UI_VER){
+  if(data.ui_ver&&UI_VER!=='94636c61291f'&&data.ui_ver!==UI_VER){
     const k='ss_ui_reloaded';
     if(sessionStorage.getItem(k)!==data.ui_ver){sessionStorage.setItem(k,data.ui_ver);location.reload();return;}
   }
@@ -384,45 +387,7 @@ function renderIBKRPaper(data){
     ['Total bp',r=>`${(r.total_cost_bp||0)>=0?'+':''}${num(r.total_cost_bp,2)}`],
   ],data.fills||[],'No IBKR fills logged yet');
 }
-function renderCFv5(d){
-  const cs=((d&&d.summary)||[])[0]||{};
-  if(!cs.date){
-    // Always show the section: before the first trade, say when it starts instead of hiding it.
-    $('cfv5d').textContent='· waiting for first trades (live from Dec 9, 10:30 ET)';
-    $('cfv5tiles').innerHTML='<div class="tile"><span>Status</span><b>No trades yet</b></div>';
-    table($('cfv5hist'),[['Date',r=>esc(r.date)]],[],'No daily history yet');
-    table($('cfv5open'),[['Ticker',r=>esc(r.ticker)]],[],'No open positions');
-    table($('cfv5trades'),[['Ticker',r=>esc(r.ticker)]],[],'No trades yet');
-    return;
-  }
-  const posPct=r=>(r.qty&&r.entry&&r.pnl!=null)?100*r.pnl/(r.qty*r.entry):null;
-  const pp=v=>v==null?'–':`<span class="${sgn(v)}">${v>=0?'+':''}${num(v,2)}%</span>`;
-  $('cfv5d').textContent=cs.start?`· since ${cs.start} (as of ${cs.date})`:'';
-  $('cfv5tiles').innerHTML=[
-    ['Value (USD)',money(cs.value),''],
-    ['Return',pct(cs.return,2),sgn(cs.return)],
-    ['SPY (Same Window)',pct(cs.spy_return,2),sgn(cs.spy_return)],
-    ['vs SPY (Alpha)',pct(cs.excess_return,2),sgn(cs.excess_return)],
-    ['Drawdown',pct(cs.drawdown,2),sgn(cs.drawdown)],
-    ['Last Day',pct(cs.day_change,2),sgn(cs.day_change)],
-    ['Win %',cs.trades?`${num((cs.win_rate||0)*100,1)}% (${cs.winners}/${cs.trades}${cs.net_r!=null?' · '+(cs.net_r>=0?'+':'')+num(cs.net_r,2)+'R':''})`:'–',''],
-  ].map(t=>`<div class="tile"><span>${t[0]}</span><b class="${t[2]}">${t[1]}</b></div>`).join('');
-  lineChart($('cfv5chart'),d.equity||[],[['value','--c1','CF-v5 ($3k fixed)'],['spy_value','--c2','SPY (USD)']],'CF-v5 cumulative value vs SPY in USD');
-  table($('cfv5hist'),[
-    ['Date',r=>esc(r.date)+(r.note?` <small class="mut">(${esc(r.note)})</small>`:'')],
-    ['Trades',r=>num(r.trades,0)],
-    ['Win %',r=>r.trades?`${num(r.winners/r.trades*100,0)}%`:'–'],
-    ['Day P&L',r=>pnlc(r.pnl)],
-    ['Day %',r=>`<span class="${sgn(r.return_pct)}">${r.return_pct>=0?'+':''}${num(r.return_pct,2)}%</span>`],
-    ['Cum P&L',r=>pnlc(r.cum_pnl)],
-    ['Equity',r=>money(r.value)],
-    ['vs SPY',r=>r.excess_pct==null?'–':`<span class="${sgn(r.excess_pct)}">${r.excess_pct>=0?'+':''}${num(r.excess_pct,2)}%</span>`],
-  ],(d.daily||[]).slice().reverse(),'No daily history yet');
-  $('cfv5asof').textContent=d.as_of?`· as of ${d.as_of} ET · open P&L `+(d.open_pnl==null?'–':(d.open_pnl>=0?'+':'')+Math.round(d.open_pnl).toLocaleString()):'';
-  table($('cfv5open'),[['Ticker',r=>esc(r.ticker)],['Side',r=>r.dir===-1?'Short':'Long'],['Qty',r=>num(r.qty)],['Size',r=>money(r.qty*r.entry)],['In',r=>num(r.entry,2)],['Last',r=>num(r.last,2)],['Stop',r=>num(r.stop,2)],['P&L',r=>pnlc(r.pnl)],['% of Position',r=>pp(posPct(r))]],d.open||[],'No open positions');
-  table($('cfv5trades'),[['Ticker',r=>esc(r.ticker)],['Side',r=>r.dir===-1?'Short':'Long'],['Size',r=>money(r.qty*r.entry)],['In',r=>num(r.entry,2)],['Out',r=>num(r.exit,2)],['Exit',r=>esc(r.why)],['Spread',r=>r.spread_bp==null?'–':num(r.spread_bp,1)+'bp'],['Entry Slip',r=>r.entry_slip_bp==null?'–':num(r.entry_slip_bp,1)+'bp'],['% of Position',r=>pp(posPct(r))],['P&L',r=>pnlc(r.pnl)]],d.trades||[],'No trades yet');
-}
-function renderScorecard(e2,ibkr,ss,stack,rrsp,qcfv2,qcf,fvt,trendSleeves,orb,cfv2,cfv5){
+function renderScorecard(e2,ibkr,ss,stack,rrsp,qcfv2,qcf,fvt,trendSleeves,orb){
   const rows=[];
   const add=(name,href,style,s,spyKey,exVal,bt)=>{
     if(!s||!s.date)return;
@@ -445,10 +410,6 @@ function renderScorecard(e2,ibkr,ss,stack,rrsp,qcfv2,qcf,fvt,trendSleeves,orb,cf
   add('Adaptive Stack 150','#stacksec','Dual-Engine 1.5× (Margin/Futures)',(stack.summary||[])[0],'spy_return',(stack.summary||[])[0]?.excess_return,'+14.8% / -26% DD');
   add('QCF-50','#qcfsec','Long-Only Top-1,000 US (RRSP OK)',(qcf.summary||[])[0],'spy_return',(qcf.summary||[])[0]?.excess_return,'+12.4% / -46% DD');
   add('FVT-50','#fvtsec','Long-Only All-Cap EW',(fvt.summary||[])[0],'spy_return',(fvt.summary||[])[0]?.excess_return,'+10.1% / -41% DD');
-  const cfs=(cfv2&&cfv2.summary||[])[0];
-  add('CF-v2 (Capital Flow)','#cfv2sec','Moomoo L2 Order Flow Intraday (0.5% risk, 3R)',cfs,'spy_return',cfs?.excess_return,'Live Lab Standout (#64)');
-  const cf5=(cfv5&&cfv5.summary||[])[0];
-  add('CF-v5 (Capital Flow, $3k fixed)','#cfv5sec','Moomoo L2 Order Flow Intraday ($3k/trade, 1.5% stop, no target)',cf5,'spy_return',cf5?.excess_return,'New Dec 9 (#64)');
   const os=(orb&&orb.summary||[])[0];
   add('Breakout Bot (ORB)','#orbsec','30m ORB + VWAP Intraday (Moomoo Paper)',os,'spy_return',os?.excess_return,'1yr Replay -0.5%/wk OOS (#40)');
   const es=(e2.summary||[])[0];
@@ -465,6 +426,7 @@ function renderScorecard(e2,ibkr,ss,stack,rrsp,qcfv2,qcf,fvt,trendSleeves,orb,cf
     ['Notes / 25.8yr Backtest',r=>`<span class="mut">${esc(r.bt)}</span>`],
   ],rows,'No active strategies yet');
 }
+const isFlowTrack=name=>/^CF-v[0-9]+$/i.test(name);
 function labRows(l){
   let L=l.ledgers;if(!L)return[];
   const arr=Array.isArray(L)?L:Object.entries(L).map(([k,v])=>Object.assign({track:k},v));
@@ -1129,6 +1091,64 @@ function renderOpsBanner(ops){
   }).join('');
   el.innerHTML=`${hdr}<ul>${items}</ul>`;
 }
+function renderFlowLearning(aimem){
+    const cfl=aimem&&aimem.cf_v2_learning,cfpm=(aimem&&aimem.cf_v2_entries)||[];
+    const aiWrap=$('cfv2aiwrap');
+    if(aiWrap&&(cfl||cfpm.length)){
+      aiWrap.style.display='';
+      const rs=(cfl&&cfl.regime_stats)||{},nvp=(cfl&&cfl.next_version_proposal)||{};
+      if($('cfv2aimodel'))$('cfv2aimodel').textContent=cfl?`${cfl.model||'AI'} · ${cfl.sample_maturity||'PRELIMINARY'} (${cfl.ledger_trades||0}/${rs.decision_gate_n||60} trades${rs.raw_r_tstat!=null?` · t=${num(rs.raw_r_tstat,2)}`:''})`:'AI Memory';
+      if(cfl&&$('cfv2aibox')){
+        const ed=(cfl.edge_drivers||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+        const fm=(cfl.failure_modes||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+        const pr=(nvp.proposed_rules||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+        const skips=Object.entries(rs.top_skip_reasons||{}).map(([k,v])=>`<code>${esc(k)}</code> (${num(v)})`).join(' · ');
+        $('cfv2aibox').innerHTML=
+          `<p><b>AI Takeaway:</b> ${esc(cfl.headline||'')}</p>`+
+          (ed?`<p><b class="pos">Edge Drivers:</b></p><ul>${ed}</ul>`:'')+
+          (fm?`<p><b class="neg">Failure Modes &amp; Friction:</b></p><ul>${fm}</ul>`:'')+
+          (cfl.v3_verdict?`<p><b>Concurrent Version Audit (CF-v3 vs CF-v2):</b> ${esc(cfl.v3_verdict)}</p>`:'')+
+          (nvp.hypothesis?`<p><b>Next Parallel Proposal (<code>${esc(nvp.version||'CF-v4')}</code> · <code>${esc(nvp.status||'')}</code>):</b> ${esc(nvp.hypothesis)}</p>`:'')+
+          (pr?`<ul>${pr}</ul>`:'')+
+          (nvp.sample_gate?`<p class="mut"><small><b>Promotion / Retirement Gate:</b> ${esc(nvp.sample_gate)}${skips?` · Top skips: ${skips}`:''}</small></p>`:'');
+      }
+      const regRows=[];
+      const vc=rs.version_compare||{};
+      const addLed=(grp,x)=>{if(x&&x.n)regRows.push({grp,lbl:x.track,n:x.n,wr:x.win_rate_pct,t3:x.targets_3r,pnl:x.cum_pnl_usd,raw_r:x.avg_raw_r,net_r:x.avg_net_r,drag:x.avg_raw_r!=null&&x.avg_net_r!=null?x.avg_raw_r-x.avg_net_r:null,pf:null,hold:null})};
+      addLed('Version (Live Ledger)',vc.cf_v2_ledger);
+      addLed('Version (Live Ledger)',vc.cf_v3_ledger);
+      const addMap=(grp,m)=>{for(const [k,v] of Object.entries(m||{})){if(v&&v.n)regRows.push({grp,lbl:k,n:v.n,wr:v.win_rate_pct,t3:v.targets_3r,pnl:v.pnl_usd,raw_r:v.avg_raw_r,net_r:v.avg_net_r,drag:v.friction_drag_r,pf:v.profit_factor,hold:v.avg_hold_min})}};
+      addMap('Direction',rs.by_side);
+      addMap('SPY / VWAP Tape',rs.by_spy_align);
+      addMap('Stop Width (Friction)',rs.by_stop_width);
+      addMap('Position Sizing',rs.by_sizing);
+      addMap('Time Bucket (ET)',rs.by_bucket);
+      addMap('Exit Outcome',rs.by_exit);
+      table($('cfv2regime'),[
+        ['Dimension',r=>`<small class="mut">${esc(r.grp)}</small>`],
+        ['Slice',r=>`<b>${esc(r.lbl)}</b>`],
+        ['Trades',r=>num(r.n,0)],
+        ['Win %',r=>r.wr==null?'–':`${num(r.wr,1)}%`],
+        ['3R Hits',r=>num(r.t3,0)],
+        ['P&L',r=>pnlc(r.pnl)],
+        ['Raw R',r=>r.raw_r==null?'–':`<span class="${sgn(r.raw_r)}">${r.raw_r>=0?'+':''}${num(r.raw_r,2)}R</span>`],
+        ['Net R (Modeled)',r=>r.net_r==null?'–':`<span class="${sgn(r.net_r)}">${r.net_r>=0?'+':''}${num(r.net_r,2)}R</span>`],
+        ['Friction Drag',r=>r.drag==null?'–':`<small class="mut">${num(r.drag,2)}R</small>`],
+        ['PF / Hold',r=>`${r.pf!=null?num(r.pf,2):'–'}${r.hold!=null?` · ${num(r.hold,0)}m`:''}`],
+      ],regRows,'Awaiting CF-v2 trade history');
+      table($('cfv2aipm'),[
+        ['Date',r=>`<small class="mut">${esc(r.exit_date)}</small>`],
+        ['Ticker',r=>`<b>${esc(r.ticker)}</b> <small class="mut">${esc(r.direction)}</small>`],
+        ['Regime Setup',r=>`<code>${esc(r.setup)}</code>`],
+        ['P&L / R',r=>`<b class="${sgn(r.realized_pnl_usd)}">${r.realized_pnl_usd>=0?'+':''}${money(r.realized_pnl_usd)}</b> <small>(${r.realized_r!=null?`${r.realized_r>=0?'+':''}${num(r.realized_r,2)}R`:'–'})</small>`],
+        ['Process Tag',r=>`<code>${esc(r.verdict_tag)}</code>`],
+        ['What Went Right / Wrong',r=>`<div class="l wrap-text"><span class="pos">+</span> ${esc(r.what_went_right||'—')}<br><span class="neg">−</span> ${esc(r.what_went_wrong||'—')}</div>`],
+        ['Actionable Rule',r=>`<div class="l mut wrap-text">${esc(r.actionable_rule||'')}</div>`],
+      ],cfpm,'Awaiting first CF-v2 AI post-mortem run.');
+    }else if(aiWrap){
+      aiWrap.style.display='none';
+    }
+}
 function renderCapitalFlow(){
   const tracks=[
     [2,'Breakout · Long and short, 3R target'],
@@ -1143,6 +1163,7 @@ function renderCapitalFlow(){
     $('content').replaceChildren($('flowTemplate').content.cloneNode(true));
     document.title=document.querySelector('h1').textContent='Capital Flow · Paper trading';
   }
+  renderFlowLearning(BUNDLE.files.ai_trade_memory);
   $('upd').textContent='Published '+(BUNDLE.files.meta?.updated||'—');
   const dollars=x=>x==null?'—':'$'+num(x,2);
   const pl=x=>x==null?'—':'<b class="'+sgn(x)+'">'+(x<0?'−':'+')+dollars(Math.abs(x))+'</b>';
@@ -1212,7 +1233,7 @@ function renderCapitalFlow(){
 
 async function load(){
   if(new URLSearchParams(location.search).get('view')==='cf')return renderCapitalFlow();
-  const [e2,ibkr,aicat,disloc,moat,spcx,eodai,eodjournal,aimem,opsHealth,trendSleeves,ss,stack,rrsp,qcfv2,qcf,fvt,cfv2,cfv5,lab,orb,meta]=await Promise.all([j('e2'),j('ibkr_paper'),j('ai_catalyst'),j('dislocation_triage'),j('hollow_moat'),j('spcx_intraday'),j('eod_ai'),j('eod_journal'),j('ai_trade_memory'),j('ops_health'),j('trend_sleeves'),j('superstack'),j('stack'),j('rrsp'),j('qcf_v2'),j('qcf'),j('fvt'),j('cf_v2'),j('cf_v5'),j('lab'),j('orb'),j('meta')]);
+  const [e2,ibkr,aicat,disloc,moat,spcx,eodai,eodjournal,aimem,opsHealth,trendSleeves,ss,stack,rrsp,qcfv2,qcf,fvt,lab,orb,meta]=await Promise.all([j('e2'),j('ibkr_paper'),j('ai_catalyst'),j('dislocation_triage'),j('hollow_moat'),j('spcx_intraday'),j('eod_ai'),j('eod_journal'),j('ai_trade_memory'),j('ops_health'),j('trend_sleeves'),j('superstack'),j('stack'),j('rrsp'),j('qcf_v2'),j('qcf'),j('fvt'),j('lab'),j('orb'),j('meta')]);
   renderOpsBanner(opsHealth);
   const s=(e2.summary||[])[0]||{};
   const sss=(ss.summary||[])[0]||{},rs=(rrsp.summary||[])[0]||{},st=(stack.summary||[])[0]||{};
@@ -1225,8 +1246,7 @@ async function load(){
   renderEodAi(eodai);
   renderAITradeMemory(aimem);
   renderEodJournal(eodjournal,aimem);
-  renderScorecard(e2,ibkr,ss,stack,rrsp,qcfv2,qcf,fvt,trendSleeves,orb,cfv2,cfv5);
-  renderCFv5(cfv5);
+  renderScorecard(e2,ibkr,ss,stack,rrsp,qcfv2,qcf,fvt,trendSleeves,orb);
   renderIBKRPaper(ibkr);
   renderAICatalyst(aicat);
   renderDislocation(disloc);
@@ -1250,93 +1270,7 @@ async function load(){
   ].map(t=>`<div class="tile"><span>${t[0]}</span><b class="${t[2]}">${t[1]}</b></div>`).join(''):'';
   lineChart($('chart'),e2.equity||[],[['value','--c1','E2'],['spy_hedged','--c3','Hedged SPY'],['spy_cad','--c2','SPY CAD']],'E2 daily value vs hedged SPY and SPY in CAD');
   table($('hold'),[['Ticker',r=>esc(r.ticker||r.symbol)],['Qty',r=>num(r.qty??r.shares)],['Entry',r=>num(r.entry??r.cost,2)],['Last',r=>num(r.last??r.price,2)],['P&L %',r=>{const v=r.pnl_pct??r.return;return `<span class="${sgn(v)}">${v==null?'–':pct(v)}</span>`}]],e2.positions||[],'No open positions. Cash is in hedged SPY.');
-  const cs=(cfv2.summary||[])[0]||{};
-  if($('cfv2sec'))$('cfv2sec').style.display=cs.date?'':'none';
-  if(cs.date){
-    $('cfv2d').textContent=cs.start&&cs.date?`· since ${cs.start} (as of ${cs.date})`:'';
-    $('cfv2tiles').innerHTML=[
-      ['Value (USD)',money(cs.value),''],
-      ['Return',pct(cs.return,2),sgn(cs.return)],
-      ['SPY (Same Window)',pct(cs.spy_return,2),sgn(cs.spy_return)],
-      ['vs SPY (Alpha)',pct(cs.excess_return,2),sgn(cs.excess_return)],
-      ['Drawdown',pct(cs.drawdown,2),sgn(cs.drawdown)],
-      ['Last Day',pct(cs.day_change,2),sgn(cs.day_change)],
-      ['Win % / 3R Hits',cs.trades?`${num((cs.win_rate||0)*100,1)}% (${cs.winners}/${cs.trades} · ${cs.targets||0} 3R · ${cs.net_r!=null?(cs.net_r>=0?'+':'')+num(cs.net_r,2)+'R':'–'})`:'–',''],
-    ].map(t=>`<div class="tile"><span>${t[0]}</span><b class="${t[2]}">${t[1]}</b></div>`).join('');
-    lineChart($('cfv2chart'),cfv2.equity||[],[['value','--c1','CF-v2 (Capital Flow)'],['spy_value','--c2','SPY (USD)']],'CF-v2 cumulative value vs SPY in USD');
-    const ch=(cfv2.daily||[]).slice().reverse();
-    table($('cfv2hist'),[
-      ['Date',r=>esc(r.date)+(r.note?` <small class="mut">(${esc(r.note)})</small>`:'')],
-      ['Trades',r=>num(r.trades,0)],
-      ['Win %',r=>r.trades?`${num(r.winners/r.trades*100,0)}%`:'–'],
-      ['3R Hits',r=>num(r.targets,0)],
-      ['Day P&L',r=>pnlc(r.pnl)],
-      ['Day %',r=>`<span class="${sgn(r.return_pct)}">${r.return_pct>=0?'+':''}${num(r.return_pct,2)}%</span>`],
-      ['Cum P&L',r=>pnlc(r.cum_pnl)],
-      ['Equity',r=>money(r.value)],
-      ['vs SPY',r=>r.excess_pct==null?'–':`<span class="${sgn(r.excess_pct)}">${r.excess_pct>=0?'+':''}${num(r.excess_pct,2)}%</span>`],
-    ],ch,'No daily history yet');
-    $('cfv2asof').textContent=cfv2.as_of?`· as of ${cfv2.as_of} ET · open P&L `+(cfv2.open_pnl==null?'–':(cfv2.open_pnl>=0?'+':'')+Math.round(cfv2.open_pnl).toLocaleString()):'';
-    table($('cfv2open'),[['Ticker',r=>esc(r.ticker)],['Side',r=>r.dir===-1?'Short':'Long'],['Qty',r=>num(r.qty)],['In',r=>num(r.entry,2)],['Last',r=>num(r.last,2)],['Stop',r=>num(r.stop,2)],['Target',r=>num(r.target,2)],['P&L',r=>pnlc(r.pnl)]],cfv2.open||[],'No open positions');
-    table($('cfv2trades'),[['Ticker',r=>esc(r.ticker)],['Side',r=>r.dir===-1?'Short':'Long'],['In',r=>num(r.entry,2)],['Out',r=>num(r.exit,2)],['Exit',r=>esc(r.why)],['R',r=>`<span class="${sgn(r.r)}">${num(r.r,2)}</span>`],['P&L',r=>pnlc(r.pnl)]],cfv2.trades||[],'No trades yet');
-    const cfl=aimem&&aimem.cf_v2_learning,cfpm=(aimem&&aimem.cf_v2_entries)||[];
-    const aiWrap=$('cfv2aiwrap');
-    if(aiWrap&&(cfl||cfpm.length)){
-      aiWrap.style.display='';
-      const rs=(cfl&&cfl.regime_stats)||{},nvp=(cfl&&cfl.next_version_proposal)||{};
-      if($('cfv2aimodel'))$('cfv2aimodel').textContent=cfl?`${cfl.model||'AI'} · ${cfl.sample_maturity||'PRELIMINARY'} (${cfl.ledger_trades||0}/${rs.decision_gate_n||60} trades${rs.raw_r_tstat!=null?` · t=${num(rs.raw_r_tstat,2)}`:''})`:'AI Memory';
-      if(cfl&&$('cfv2aibox')){
-        const ed=(cfl.edge_drivers||[]).map(x=>`<li>${esc(x)}</li>`).join('');
-        const fm=(cfl.failure_modes||[]).map(x=>`<li>${esc(x)}</li>`).join('');
-        const pr=(nvp.proposed_rules||[]).map(x=>`<li>${esc(x)}</li>`).join('');
-        const skips=Object.entries(rs.top_skip_reasons||{}).map(([k,v])=>`<code>${esc(k)}</code> (${num(v)})`).join(' · ');
-        $('cfv2aibox').innerHTML=
-          `<p><b>AI Takeaway:</b> ${esc(cfl.headline||'')}</p>`+
-          (ed?`<p><b class="pos">Edge Drivers:</b></p><ul>${ed}</ul>`:'')+
-          (fm?`<p><b class="neg">Failure Modes &amp; Friction:</b></p><ul>${fm}</ul>`:'')+
-          (cfl.v3_verdict?`<p><b>Concurrent Version Audit (CF-v3 vs CF-v2):</b> ${esc(cfl.v3_verdict)}</p>`:'')+
-          (nvp.hypothesis?`<p><b>Next Parallel Proposal (<code>${esc(nvp.version||'CF-v4')}</code> · <code>${esc(nvp.status||'')}</code>):</b> ${esc(nvp.hypothesis)}</p>`:'')+
-          (pr?`<ul>${pr}</ul>`:'')+
-          (nvp.sample_gate?`<p class="mut"><small><b>Promotion / Retirement Gate:</b> ${esc(nvp.sample_gate)}${skips?` · Top skips: ${skips}`:''}</small></p>`:'');
-      }
-      const regRows=[];
-      const vc=rs.version_compare||{};
-      const addLed=(grp,x)=>{if(x&&x.n)regRows.push({grp,lbl:x.track,n:x.n,wr:x.win_rate_pct,t3:x.targets_3r,pnl:x.cum_pnl_usd,raw_r:x.avg_raw_r,net_r:x.avg_net_r,drag:x.avg_raw_r!=null&&x.avg_net_r!=null?x.avg_raw_r-x.avg_net_r:null,pf:null,hold:null})};
-      addLed('Version (Live Ledger)',vc.cf_v2_ledger);
-      addLed('Version (Live Ledger)',vc.cf_v3_ledger);
-      const addMap=(grp,m)=>{for(const [k,v] of Object.entries(m||{})){if(v&&v.n)regRows.push({grp,lbl:k,n:v.n,wr:v.win_rate_pct,t3:v.targets_3r,pnl:v.pnl_usd,raw_r:v.avg_raw_r,net_r:v.avg_net_r,drag:v.friction_drag_r,pf:v.profit_factor,hold:v.avg_hold_min})}};
-      addMap('Direction',rs.by_side);
-      addMap('SPY / VWAP Tape',rs.by_spy_align);
-      addMap('Stop Width (Friction)',rs.by_stop_width);
-      addMap('Position Sizing',rs.by_sizing);
-      addMap('Time Bucket (ET)',rs.by_bucket);
-      addMap('Exit Outcome',rs.by_exit);
-      table($('cfv2regime'),[
-        ['Dimension',r=>`<small class="mut">${esc(r.grp)}</small>`],
-        ['Slice',r=>`<b>${esc(r.lbl)}</b>`],
-        ['Trades',r=>num(r.n,0)],
-        ['Win %',r=>r.wr==null?'–':`${num(r.wr,1)}%`],
-        ['3R Hits',r=>num(r.t3,0)],
-        ['P&L',r=>pnlc(r.pnl)],
-        ['Raw R',r=>r.raw_r==null?'–':`<span class="${sgn(r.raw_r)}">${r.raw_r>=0?'+':''}${num(r.raw_r,2)}R</span>`],
-        ['Net R (Modeled)',r=>r.net_r==null?'–':`<span class="${sgn(r.net_r)}">${r.net_r>=0?'+':''}${num(r.net_r,2)}R</span>`],
-        ['Friction Drag',r=>r.drag==null?'–':`<small class="mut">${num(r.drag,2)}R</small>`],
-        ['PF / Hold',r=>`${r.pf!=null?num(r.pf,2):'–'}${r.hold!=null?` · ${num(r.hold,0)}m`:''}`],
-      ],regRows,'Awaiting CF-v2 trade history');
-      table($('cfv2aipm'),[
-        ['Date',r=>`<small class="mut">${esc(r.exit_date)}</small>`],
-        ['Ticker',r=>`<b>${esc(r.ticker)}</b> <small class="mut">${esc(r.direction)}</small>`],
-        ['Regime Setup',r=>`<code>${esc(r.setup)}</code>`],
-        ['P&L / R',r=>`<b class="${sgn(r.realized_pnl_usd)}">${r.realized_pnl_usd>=0?'+':''}${money(r.realized_pnl_usd)}</b> <small>(${r.realized_r!=null?`${r.realized_r>=0?'+':''}${num(r.realized_r,2)}R`:'–'})</small>`],
-        ['Process Tag',r=>`<code>${esc(r.verdict_tag)}</code>`],
-        ['What Went Right / Wrong',r=>`<div class="l wrap-text"><span class="pos">+</span> ${esc(r.what_went_right||'—')}<br><span class="neg">−</span> ${esc(r.what_went_wrong||'—')}</div>`],
-        ['Actionable Rule',r=>`<div class="l mut wrap-text">${esc(r.actionable_rule||'')}</div>`],
-      ],cfpm,'Awaiting first CF-v2 AI post-mortem run.');
-    }else if(aiWrap){
-      aiWrap.style.display='none';
-    }
-  }
-  const rows=labRows(lab);
+  const rows=labRows(lab).filter(r=>!isFlowTrack(r._t));
   table($('lab'),[['Track',r=>esc(r._t)],['Trades',r=>num(r.n)],['Hit 3R %',r=>r.n?num(r.targets/r.n*100,0)+'%':'–'],['Net R/trade',r=>r.n?num(r.sum_r/r.n,2):'–'],['Total P&L',r=>pnlc(r.cum_pnl)],['Today P&L',r=>pnlc(r.today_pnl??r.day_pnl??r.today)],['Open',r=>num(r._open)],['Halted',r=>r.halted?'Yes':'No']],rows,'Lab starts trading 23 Nov');
   const os=(orb.summary||[])[0]||{};
   $('orbd').textContent=os.start&&os.date?`· since ${os.start} (as of ${os.date})`:(orb.date?'· '+orb.date:'');
@@ -1364,7 +1298,7 @@ async function load(){
   const tr=orb.trades||[];
   $('orbasof').textContent=orb.as_of?`· as of ${orb.as_of} ET · open P&L `+(orb.open_pnl==null?'–':(orb.open_pnl>=0?'+':'')+Math.round(orb.open_pnl).toLocaleString()):'';
   table($('orbopen'),[['Ticker',r=>esc(r.ticker)],['Side',r=>r.dir===-1?'Short':'Long'],['Qty',r=>num(r.qty)],['In',r=>num(r.entry,2)],['Last',r=>num(r.last,2)],['Stop',r=>num(r.stop,2)],['Target',r=>num(r.target,2)],['P&L',r=>pnlc(r.pnl)]],orb.open||[],'No open positions');
-  const lo=[];for(const [t,m] of Object.entries(lab.open||{}))for(const [c,p] of Object.entries(m||{}))lo.push({...p,_t:t,_c:c});
+  const lo=[];for(const [t,m] of Object.entries(lab.open||{}))if(!isFlowTrack(t))for(const [c,p] of Object.entries(m||{}))lo.push({...p,_t:t,_c:c});
   table($('labopen'),[['Track',r=>esc(r._t)],['Ticker',r=>esc(r.ticker||String(r._c).replace('US.',''))],['Side',r=>r.dir===-1?'Short':'Long'],['Qty',r=>num(r.qty)],['In',r=>num(r.entry,2)],['Stop',r=>num(r.stop,2)],['Target',r=>num(r.target,2)]],lo,'No open lab positions');
   table($('orb'),[['Ticker',r=>esc(r.ticker)],['Side',r=>r.dir===-1?'Short':'Long'],['In',r=>num(r.entry,2)],['Out',r=>num(r.exit,2)],['Exit',r=>esc(r.why)],['R',r=>`<span class="${sgn(r.r)}">${num(r.r,2)}</span>`],['P&L',r=>pnlc(r.pnl)]],tr,'No trades yet');
   const a=(e2.activity||[]).slice().sort((p,q)=>q.date.localeCompare(p.date));
