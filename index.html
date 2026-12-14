@@ -113,7 +113,7 @@ const sgn=x=>x>0?'pos':x<0?'neg':'';
 const pnlc=x=>`<span class="${sgn(x)}">${x==null?'–':(x>0?'+':x<0?'-':'')+'$'+num(Math.abs(x))}</span>`;
 async function j(n){return (BUNDLE&&BUNDLE.files&&BUNDLE.files[n])||{}}
 // ---- Encrypted bundle (PBKDF2-SHA256 + AES-256-GCM, same format as questrade.html) ----
-const LS_PASS='ss_dash_pass_v1',LS_PASS_QT='qt_action_pass_v1',UI_VER='2265f3cf809c';
+const LS_PASS='ss_dash_pass_v1',LS_PASS_QT='qt_action_pass_v1',UI_VER='cce7e770d118';
 let BUNDLE=null,PASS=null,KEYC={salt:null,key:null},LAST_IV=null;
 const b64=b=>{const s=atob(b);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
 async function deriveKey(pass,env){
@@ -146,7 +146,7 @@ async function refreshBundle(){
 // Re-inject markup only when encrypted HTML template actually changes (preserves scroll on data-only refreshes).
 function _htmlSig(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return s.length+':'+h}
 function injectHtml(data){
-  if(data.ui_ver&&UI_VER!=='2265f3cf809c'&&data.ui_ver!==UI_VER){
+  if(data.ui_ver&&UI_VER!=='cce7e770d118'&&data.ui_ver!==UI_VER){
     const k='ss_ui_reloaded';
     if(sessionStorage.getItem(k)!==data.ui_ver){sessionStorage.setItem(k,data.ui_ver);location.reload();return;}
   }
@@ -1129,7 +1129,89 @@ function renderOpsBanner(ops){
   }).join('');
   el.innerHTML=`${hdr}<ul>${items}</ul>`;
 }
+function renderCapitalFlow(){
+  const tracks=[
+    [2,'Breakout · Long and short, 3R target'],
+    [3,'Long only · Capital flow breakouts'],
+    [4,'Filtered breakout · SPY, VWAP and volatility filters'],
+    [5,'Fixed size · $3,000 per trade, 1.5% stop, no target']
+  ].map(([v,label])=>{
+    const data=BUNDLE.files['cf_v'+v]||{};
+    return {v,label,data,s:data.summary?.[0]||{},day:data.daily?.at(-1)};
+  });
+  if(!$('flowList')){
+    $('content').replaceChildren($('flowTemplate').content.cloneNode(true));
+    document.title=document.querySelector('h1').textContent='Capital Flow · Paper trading';
+  }
+  $('upd').textContent='Published '+(BUNDLE.files.meta?.updated||'—');
+  const dollars=x=>x==null?'—':'$'+num(x,2);
+  const pl=x=>x==null?'—':'<b class="'+sgn(x)+'">'+(x<0?'−':'+')+dollars(Math.abs(x))+'</b>';
+  table($('flowList'),[
+    ['Strategy',r=>'<a href="#cf'+r.v+'">CF-v'+r.v+' ↓</a>'],
+    ['Session',r=>esc(r.s.date||'Pending')+(r.day?.note?' · Live':'')],
+    ['Day P&L',r=>pl(r.day?.pnl)],['Closed',r=>num(r.day?.trades)],
+    ['Open',r=>num(r.data.open?.length)],['Total P&L',r=>pl(r.s.cum_pnl)],
+    ['Win rate',r=>pct(r.s.win_rate).replace('+','')],['Net R / trade',r=>num(r.s.net_r,2)]
+  ],tracks);
+  const closedCols=[
+    ['Ticker',t=>esc(t.ticker)],['Side',t=>t.dir===-1?'Short':'Long'],['Qty',t=>num(t.qty)],
+    ['Entry ET',t=>esc(t.entry_time)],['Entry',t=>dollars(t.entry)],
+    ['Exit ET',t=>esc(t.exit_time)],['Exit',t=>dollars(t.exit)],['Reason',t=>esc(t.why)],
+    ['P&L',t=>pl(t.pnl)],['Gross R',t=>num(t.r,2)],['Net R',t=>num(t.r_net_model,2)]
+  ];
+  for(const {v,label,data:d,s,day} of tracks){
+    const id='cf'+v;
+    let panel=$(id);
+    if(!panel){
+      panel=document.createElement('section');
+      panel.id=id;
+      $('flowPanels').append(panel);
+    }
+    const previous=panel.querySelector('select');
+    const selected=previous?.selectedIndex>0?previous.value:null;
+    const showHistory=panel.querySelector('details')?.open;
+    const title='<h2>CF-v'+v+' <span class="badge">'+esc(label)+'</span> <a href="#top">↑ Overview</a></h2>';
+    if(!day){panel.innerHTML=title+'<p>Awaiting session data.</p>';continue}
+    panel.innerHTML=title+`
+      <div class="tiles">${[
+        ['Equity',dollars(s.value)],['Return',pct(s.return,2)],['SPY',pct(s.spy_return,2)],
+        ['Drawdown',pct(s.drawdown,2)],['Closed trades',num(s.trades)],['Winners',num(s.winners)],
+        ['Net R / trade',num(s.net_r,2)]
+      ].map(([k,x])=>'<div class="tile"><span>'+k+'</span><b>'+x+'</b></div>').join('')}</div>
+      <h3>End-of-day review <select aria-label="CF-v${v} review date"></select></h3>
+      <div class="desc review"></div><div class="wrap fills"></div>
+      <h3>Open positions · ${esc(s.date)} ${d.as_of?esc(d.as_of)+' ET':''} ${d.open?.length?pl(d.open_pnl):''}</h3>
+      <div class="wrap positions"></div>
+      <div class="intraday"><h3>Closed so far · EOD review pending</h3><div class="wrap"></div></div>
+      <h3>Equity since ${esc(s.start)} · USD</h3>
+      <div class="card"><div class="leg"><span><i style="background:var(--c1)"></i>CF-v${v}</span><span><i style="background:var(--c2)"></i>SPY</span></div><div class="curve"></div></div>
+      <details><summary>Daily history</summary><div class="wrap history"></div></details>`;
+    const find=q=>panel.querySelector(q);
+    find('details').open=!!showHistory;
+    const picker=find('select'), reviews=d.reviews||[];
+    for(const r of reviews)picker.add(new Option(r.date,r.date));
+    picker.hidden=!reviews.length;
+    if(reviews.some(r=>r.date===selected))picker.value=selected;
+    picker.onchange=()=>{
+      const r=reviews.find(row=>row.date===picker.value);
+      find('.review').innerHTML=r?pl(r.pnl)+' · '+esc(r.summary):'Waiting for the first finalized session.';
+      table(find('.fills'),closedCols,r?.trades||[],'No closed trades in this report');
+    };
+    picker.onchange();
+    table(find('.positions'),[...closedCols.slice(0,3),['Entry',t=>dollars(t.entry)],
+      ['Last',t=>dollars(t.last)],['Stop',t=>dollars(t.stop)],['Target',t=>dollars(t.target)],
+      ['Open P&L',t=>pl(t.pnl)]],d.open||[],'No open positions');
+    find('.intraday').hidden=!day.note;
+    if(day.note)table(find('.intraday .wrap'),closedCols,d.trades||[],'No exits yet');
+    lineChart(find('.curve'),d.equity||[],[['value','--c1','CF-v'+v],['spy_value','--c2','SPY']],'CF-v'+v+' vs SPY');
+    table(find('.history'),[['Session',r=>esc(r.date)+(r.note?' · Live':'')],['Trades',r=>num(r.trades)],
+      ['Wins',r=>num(r.winners)],['Targets',r=>num(r.targets)],['Day P&L',r=>pl(r.pnl)],
+      ['Total P&L',r=>pl(r.cum_pnl)],['Equity',r=>dollars(r.value)]],d.daily.slice().reverse());
+  }
+}
+
 async function load(){
+  if(new URLSearchParams(location.search).get('view')==='cf')return renderCapitalFlow();
   const [e2,ibkr,aicat,disloc,moat,spcx,eodai,eodjournal,aimem,opsHealth,trendSleeves,ss,stack,rrsp,qcfv2,qcf,fvt,cfv2,cfv5,lab,orb,meta]=await Promise.all([j('e2'),j('ibkr_paper'),j('ai_catalyst'),j('dislocation_triage'),j('hollow_moat'),j('spcx_intraday'),j('eod_ai'),j('eod_journal'),j('ai_trade_memory'),j('ops_health'),j('trend_sleeves'),j('superstack'),j('stack'),j('rrsp'),j('qcf_v2'),j('qcf'),j('fvt'),j('cf_v2'),j('cf_v5'),j('lab'),j('orb'),j('meta')]);
   renderOpsBanner(opsHealth);
   const s=(e2.summary||[])[0]||{};
