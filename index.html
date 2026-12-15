@@ -116,7 +116,7 @@ const sgn=x=>x>0?'pos':x<0?'neg':'';
 const pnlc=x=>`<span class="${sgn(x)}">${x==null?'–':(x>0?'+':x<0?'-':'')+'$'+num(Math.abs(x))}</span>`;
 async function j(n){return (BUNDLE&&BUNDLE.files&&BUNDLE.files[n])||{}}
 // ---- Encrypted bundle (PBKDF2-SHA256 + AES-256-GCM, same format as questrade.html) ----
-const LS_PASS='ss_dash_pass_v1',LS_PASS_QT='qt_action_pass_v1',UI_VER='94636c61291f';
+const LS_PASS='ss_dash_pass_v1',LS_PASS_QT='qt_action_pass_v1',UI_VER='1e84f611b6a2';
 let BUNDLE=null,PASS=null,KEYC={salt:null,key:null},LAST_IV=null;
 const b64=b=>{const s=atob(b);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
 async function deriveKey(pass,env){
@@ -149,13 +149,14 @@ async function refreshBundle(){
 // Re-inject markup only when encrypted HTML template actually changes (preserves scroll on data-only refreshes).
 function _htmlSig(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return s.length+':'+h}
 function injectHtml(data){
-  if(data.ui_ver&&UI_VER!=='94636c61291f'&&data.ui_ver!==UI_VER){
+  if(data.ui_ver&&UI_VER!=='1e84f611b6a2'&&data.ui_ver!==UI_VER){
     const k='ss_ui_reloaded';
     if(sessionStorage.getItem(k)!==data.ui_ver){sessionStorage.setItem(k,data.ui_ver);location.reload();return;}
   }
   const c=$('content');if(!data.html)return;const sig=_htmlSig(data.html);if(c.dataset.inj!==sig){c.innerHTML=data.html;c.dataset.inj=sig}
 }
 function lockDevice(){
+  flowSnapshot=null;flowIV=null;
   localStorage.removeItem(LS_PASS);PASS=null;BUNDLE=null;LAST_IV=null;KEYC={salt:null,key:null};
   $('content').style.display='none';$('lockBtn').style.display='none';
   if($('content').dataset.inj){$('content').innerHTML='';delete $('content').dataset.inj}
@@ -195,6 +196,7 @@ async function tryUnlock(p){
     $('lock').style.display='none';$('lock').innerHTML='';
     $('content').style.display='';$('lockBtn').style.display='inline-flex';
     await load();
+    if(flowView)refreshFlow();
     if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()}
     return true;
   }catch(e){KEYC={salt:null,key:null};return false}
@@ -1149,6 +1151,71 @@ function renderFlowLearning(aimem){
       aiWrap.style.display='none';
     }
 }
+// The minute stream contains only the current CF session. Keep the encrypted
+// portfolio bundle immutable so repeated marks never compound or erase history.
+const flowView=new URLSearchParams(location.search).get('view')==='cf';
+let flowSnapshot=null, flowIV=null, flowBusy=false;
+
+function flowTrack(base,live){
+  if(!live?.daily?.at(-1)?.note || live.date<base.date) return base;
+  const same=live.date===base.date;
+  if(same && (!base.daily?.at(-1)?.note || (base.as_of||'')>live.as_of)) return base;
+  if(!base.daily?.length) return live;
+
+  const prior=base.summary[0], s={...live.summary[0],start:prior.start};
+  const daily=base.daily.filter(r=>r.date<live.date);
+  const equity=base.equity.filter(r=>r.date<live.date);
+  const point={...live.equity.at(-1)};
+  const today={...live.daily.at(-1)};
+  if(same && prior.spy_value!=null){
+    s.spy_value=point.spy_value=today.spy_value=prior.spy_value;
+    s.spy_return=prior.spy_return;
+    s.excess_return=s.return-s.spy_return;
+    today.spy_return_pct=100*s.spy_return;
+    today.excess_pct=100*s.excess_return;
+  }
+  s.day_change=today.pnl/(equity.at(-1)?.value||base.sleeve);
+  equity.push(point);
+  daily.push(today);
+  s.days=daily.length;
+  s.drawdown=s.value/Math.max(...equity.map(r=>r.value))-1;
+  return {...live,summary:[s],daily,equity,reviews:base.reviews};
+}
+
+async function refreshFlow(){
+  if(!flowView || !PASS || !BUNDLE || flowBusy || document.visibilityState!=='visible')return;
+  flowBusy=true;
+  const pass=PASS;
+  try{
+    const url='https://raw.githubusercontent.com/dclaverty-personal/stockscouter-dashboard/cf-live/data/cf.enc.json';
+    const r=await fetch(url+'?t='+Math.floor(Date.now()/15000),{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(10000)});
+    if(!r.ok)return;
+    const env=await r.json();
+    if(env.iv===flowIV)return;
+    const next=await decryptEnv(env,pass);
+    if(!BUNDLE || PASS!==pass || !next.tracks || !Number.isFinite(Date.parse(next.at)))return;
+    if(flowSnapshot && Date.parse(next.at)<=Date.parse(flowSnapshot.at))return;
+    flowSnapshot=next;
+    flowIV=env.iv;
+    renderCapitalFlow();
+  }catch{
+    // Keep the last authenticated snapshot and its actual timestamp on outages.
+  }finally{
+    flowBusy=false;
+    updateFlowAge();
+  }
+}
+
+function updateFlowAge(){
+  const el=$('flowAge');
+  if(!el)return;
+  const age=flowSnapshot?Math.floor((Date.now()-Date.parse(flowSnapshot.at))/1000):Infinity;
+  const active=el.dataset.live==='yes';
+  el.textContent=!active?'Finalized sessions':el.dataset.stream!=='yes'?'Using portfolio snapshot':
+    age>150?'Minute feed delayed · check position times':'Minute feed · '+flowSnapshot.at.slice(11,19)+' ET';
+  el.className=active && (age>150 || el.dataset.stream!=='yes')?'neg':'mut';
+}
+
 function renderCapitalFlow(){
   const tracks=[
     [2,'Breakout · Long and short, 3R target'],
@@ -1156,13 +1223,18 @@ function renderCapitalFlow(){
     [4,'Filtered breakout · SPY, VWAP and volatility filters'],
     [5,'Fixed size · $3,000 per trade, 1.5% stop, no target']
   ].map(([v,label])=>{
-    const data=BUNDLE.files['cf_v'+v]||{};
-    return {v,label,data,s:data.summary?.[0]||{},day:data.daily?.at(-1)};
+    const base=BUNDLE.files['cf_v'+v]||{};
+    const data=flowTrack(base,flowSnapshot?.tracks['CF-v'+v]);
+    const missing=data.open?.some(p=>p.pnl==null);
+    return {v,label,data,missing,stream:data!==base,s:data.summary?.[0]||{},day:data.daily?.at(-1)};
   });
   if(!$('flowList')){
     $('content').replaceChildren($('flowTemplate').content.cloneNode(true));
     document.title=document.querySelector('h1').textContent='Capital Flow · Paper trading';
   }
+  $('flowAge').dataset.live=tracks.some(t=>t.day?.note)?'yes':'no';
+  $('flowAge').dataset.stream=tracks.some(t=>t.stream)?'yes':'no';
+  updateFlowAge();
   renderFlowLearning(BUNDLE.files.ai_trade_memory);
   $('upd').textContent='Published '+(BUNDLE.files.meta?.updated||'—');
   const dollars=x=>x==null?'—':'$'+num(x,2);
@@ -1170,8 +1242,8 @@ function renderCapitalFlow(){
   table($('flowList'),[
     ['Strategy',r=>'<a href="#cf'+r.v+'">CF-v'+r.v+' ↓</a>'],
     ['Session',r=>esc(r.s.date||'Pending')+(r.day?.note?' · Live':'')],
-    ['Day P&L',r=>pl(r.day?.pnl)],['Closed',r=>num(r.day?.trades)],
-    ['Open',r=>num(r.data.open?.length)],['Total P&L',r=>pl(r.s.cum_pnl)],
+    ['Open P&L',r=>r.missing?'Awaiting quotes':pl(r.data.open_pnl)],['Day P&L',r=>r.missing?'—':pl(r.day?.pnl)],['Closed',r=>num(r.day?.trades)],
+    ['Open',r=>num(r.data.open?.length)],['Total P&L',r=>r.missing?'—':pl(r.s.cum_pnl)],
     ['Win rate',r=>pct(r.s.win_rate).replace('+','')],['Net R / trade',r=>num(r.s.net_r,2)]
   ],tracks);
   const closedCols=[
@@ -1180,7 +1252,7 @@ function renderCapitalFlow(){
     ['Exit ET',t=>esc(t.exit_time)],['Exit',t=>dollars(t.exit)],['Reason',t=>esc(t.why)],
     ['P&L',t=>pl(t.pnl)],['Gross R',t=>num(t.r,2)],['Net R',t=>num(t.r_net_model,2)]
   ];
-  for(const {v,label,data:d,s,day} of tracks){
+  for(const {v,label,data:d,s,day,missing} of tracks){
     const id='cf'+v;
     let panel=$(id);
     if(!panel){
@@ -1201,7 +1273,7 @@ function renderCapitalFlow(){
       ].map(([k,x])=>'<div class="tile"><span>'+k+'</span><b>'+x+'</b></div>').join('')}</div>
       <h3>End-of-day review <select aria-label="CF-v${v} review date"></select></h3>
       <div class="desc review"></div><div class="wrap fills"></div>
-      <h3>Open positions · ${esc(s.date)} ${d.as_of?esc(d.as_of)+' ET':''} ${d.open?.length?pl(d.open_pnl):''}</h3>
+      <h3>Open positions · ${esc(s.date)} ${d.as_of?esc(d.as_of)+' ET':''} ${missing?'Awaiting quotes':d.open?.length?pl(d.open_pnl):''}</h3>
       <div class="wrap positions"></div>
       <div class="intraday"><h3>Closed so far · EOD review pending</h3><div class="wrap"></div></div>
       <h3>Equity since ${esc(s.start)} · USD</h3>
@@ -1232,7 +1304,7 @@ function renderCapitalFlow(){
 }
 
 async function load(){
-  if(new URLSearchParams(location.search).get('view')==='cf')return renderCapitalFlow();
+  if(flowView)return renderCapitalFlow();
   const [e2,ibkr,aicat,disloc,moat,spcx,eodai,eodjournal,aimem,opsHealth,trendSleeves,ss,stack,rrsp,qcfv2,qcf,fvt,lab,orb,meta]=await Promise.all([j('e2'),j('ibkr_paper'),j('ai_catalyst'),j('dislocation_triage'),j('hollow_moat'),j('spcx_intraday'),j('eod_ai'),j('eod_journal'),j('ai_trade_memory'),j('ops_health'),j('trend_sleeves'),j('superstack'),j('stack'),j('rrsp'),j('qcf_v2'),j('qcf'),j('fvt'),j('lab'),j('orb'),j('meta')]);
   renderOpsBanner(opsHealth);
   const s=(e2.summary||[])[0]||{};
@@ -1311,5 +1383,9 @@ boot();
 let rw=innerWidth;addEventListener('resize',()=>{if(BUNDLE&&innerWidth!==rw){rw=innerWidth;load()}});
 async function refresh(){if(document.visibilityState==='visible'&&PASS&&await refreshBundle())load()}
 setInterval(refresh,120000);
+if(flowView){
+  setInterval(refreshFlow,15000);
+  document.addEventListener('visibilitychange',refreshFlow);
+}
 document.addEventListener('visibilitychange',refresh);
 </script></body></html>
