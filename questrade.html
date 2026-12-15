@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Questrade RRSP — Super-Stack C Action Page</title>
+<title>Questrade RRSP</title>
 <style>
 :root{--bg:#f7f8fa;--card:#fff;--fg:#14181f;--mut:#667085;--line:#e4e7ec;--pos:#117a3d;--posbg:#ecfdf3;--neg:#c0262d;--negbg:#fef3f2;--warn:#b54708;--warnbg:#fffaeb;--c1:#2457c5;--c2:#8a94a6;--pill:#eef2ff;--pillfg:#1d4ed8}
 @media(prefers-color-scheme:dark){:root{--bg:#0e1116;--card:#161b22;--fg:#e6e9ee;--mut:#8b95a5;--line:#262d38;--pos:#3fb870;--posbg:#0f291c;--neg:#f0636a;--negbg:#2d1417;--warn:#f5b74f;--warnbg:#2b210e;--c1:#6c9bff;--c2:#8b95a5;--pill:#1c2538;--pillfg:#8ab4ff}}
@@ -54,10 +54,19 @@ tr.done{opacity:.48;text-decoration:line-through}
 code{font:12px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
 .pos{color:var(--pos)}.neg{color:var(--neg)}.mut{color:var(--mut)}
 footer{margin:24px 0 8px;color:var(--mut);font-size:12px}
+.calls{padding-top:12px;border-top:1px solid var(--line)}
+.calls h3{font-size:21px;margin:0}
+.calls p,.entry{font-size:13px}
+.calls .entry{padding:12px 14px;background:var(--pill);border-radius:8px}
+.calls .entry b{display:inline-block;margin-right:8px;color:var(--pillfg)}
+.calls .card p{margin-bottom:0}
+summary{cursor:pointer;padding:12px 0;font-weight:600}
+details{border-top:1px solid var(--line)}
+@media(max-width:480px){main{padding:12px}.calls .tiles{grid-template-columns:1fr 1fr}.calls .tile b{font-size:16px}}
 </style></head><body><main>
 <div class="top">
   <div>
-    <h1>🔒 Questrade RRSP — Super-Stack C Action</h1>
+    <h1>Questrade RRSP</h1>
     <div class="sub" id="meta">Encrypted client-side view · Loading…</div>
   </div>
   <div style="display:flex;gap:6px;flex-wrap:wrap">
@@ -70,7 +79,7 @@ footer{margin:24px 0 8px;color:var(--mut);font-size:12px}
 <div id="root"></div>
 
 <footer>
-  <b>Paper research &amp; personal tracking tool — not financial advice.</b> Encrypted end-to-end with <code>PBKDF2-SHA256</code> (600k) + <code>AES-256-GCM</code> in GitHub Actions; decrypted locally in your browser via Web Crypto API. Strictly read-only — never places trades automatically.
+  <b>Personal account tracking · Read only.</b> Encrypted end-to-end with <code>PBKDF2-SHA256</code> (600k) + <code>AES-256-GCM</code> in GitHub Actions; decrypted locally in your browser via Web Crypto API. Strictly read-only — never places trades automatically.
 </footer>
 </main>
 
@@ -165,6 +174,46 @@ function renderLock(errMsg=""){
   };
 }
 
+function coveredCalls(c){
+  const cad=n=>n==null?'—':(n<0?'−':'')+'C'+usd(Math.abs(n));
+  const count=n=>n==null?'Unverified':n.toLocaleString('en-CA');
+  const tile=(name,value,hint)=>`<div class="tile"><span>${name}</span><b>${value}</b><span>${hint}</span></div>`;
+  const pct=n=>n==null?'—':(n>0?'+':'')+n.toFixed(1)+'%';
+  const signed=n=>`<b class="${n>0?'pos':n<0?'neg':''}">${cad(n)}</b>`;
+  const available=c.free==null?'Check coverage':Math.floor(c.free/100)+' standard lots';
+  const rows=c.open.map(r=>`<tr>
+    <td>${esc(r.expiry)}<br><small class="mut">${r.days} days left</small></td>
+    <td>${cad(r.strike)}</td><td>${count(r.qty)}</td>
+    <td>${cad(r.credit)}</td><td>${cad(r.mark)}</td><td>${cad(r.ask)}</td>
+    <td>${r.half==null?'—':'C$'+r.half.toFixed(3)}</td>
+    <td><span class="badge ${r.pct>=50?'ok':r.pct<0?'sell':''}">${pct(r.pct)}</span></td>
+    <td>${signed(r.pnl)}</td></tr>`).join('');
+  const matches=c.matches.map(r=>`<tr><td>${esc(r.expiry)}</td><td>${r.days}</td>
+    <td><b>${cad(r.strike)}</b></td><td>${cad(r.otm)}</td><td>${cad(r.bid)}</td>
+    <td>${cad(r.ask)}</td><td>${cad(r.bid==null?null:r.bid*100)}</td></tr>`).join('');
+  return `<section class="calls">
+    <div class="top"><h3>${esc(c.symbol)} covered calls</h3><span class="badge">CAD · ${esc(c.date)} · Read only</span></div>
+    <div class="tiles">
+      ${tile('Share price',cad(c.price),esc(c.symbol))}
+      ${tile('Shares held',count(c.shares),'Selected RRSP')}
+      ${tile('Short calls',count(c.contracts),c.contracts==null?'Check broker':count(c.contracts*100)+' shares committed')}
+      ${tile('Uncommitted shares',count(c.free),available)}
+    </div>
+    ${c.warnings.map(w=>'<div class="banner warn">'+esc(w)+'</div>').join('')}
+    <h2>Open calls</h2>
+    ${rows?`<div class="wrap"><table><thead><tr><th>Expiry</th><th>Strike</th><th>Calls</th><th>Avg credit</th><th>Mark</th><th>Ask</th><th>50% level</th><th>Captured</th><th>Open P&amp;L</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="mut">Premium captured uses the broker mark. The 50% level is half the opening credit per share. Actual buyback cost depends on the fill and fees.</p>`:
+    `<div class="card">${c.contracts===0?'No open short calls in this snapshot.':'Open calls could not be verified.'}</div>`}
+    ${c.journal.map(e=>`<div class="entry"><b>${esc(e.date)} · Trade note</b> ${esc(e.text)}</div>`).join('')}
+    <h2>New calls · ${c.days.join('–')} days to expiry · C$${c.otm.join('–')} above spot</h2>
+    <div class="card"><div class="top"><b>${c.strikes?c.strikes.map(cad).join(' – '):'Strike range unavailable'}</b>
+    <span>${c.window.map(esc).join(' to ')}</span></div>
+    ${matches?`<div class="wrap"><table><thead><tr><th>Expiry</th><th>Days</th><th>Strike</th><th>Above spot</th><th>Bid</th><th>Ask</th><th>Bid × 100</th></tr></thead><tbody>${matches}</tbody></table></div>`:
+      `<span class="mut">${c.contracts==null||!c.price?'Screen incomplete. Check the option chain.':'No listed standard calls meet both filters.'}</span>`}
+    <p class="mut">Snapshot prices may be delayed. Coverage assumes 100 shares per standard call and excludes pending orders. Gross amounts exclude fees.</p></div>
+  </section>`;
+}
+
 function renderData(data){
   document.getElementById("lockBtn").style.display = "inline-flex";
   if(data.status === "scope_error"){
@@ -213,6 +262,8 @@ function renderData(data){
           <li>Once it flips to <code>DLR.U.TO</code> (~3–5 business days), this page will automatically alert you to sell for USD!</li>
         </ol>
       </div>`;
+  } else if(p.covered_calls && p.pool_usd < 200 && orders.length===0){
+    bannerHtml = '<div class="card">ETF allocation inactive. CAD cash remains outside the ETF plan.</div>';
   } else if(p.pool_usd < 200 && p.cad_cash >= 500){
     const dlrSh = Math.max(1, Math.floor((p.cad_cash - 15) / Math.max(dlrPx, 1)));
     bannerHtml = `
@@ -264,7 +315,7 @@ function renderData(data){
 
   const budgetNote = p.budget_usd > 0 ? `Capped at ${usd(p.budget_usd)} budget` : "Auto (ETFs + USD cash)";
   const guardHtml = p.unrelated_count > 0
-    ? `<div class="sub">🛡️ <b>Safety guard:</b> Ignored <b>${p.unrelated_count}</b> unrelated RRSP holding${p.unrelated_count===1?"":"s"} (never touched).</div>`
+    ? `<div class="sub">🛡️ <b>Safety guard:</b> Excluded <b>${p.unrelated_count}</b> RRSP holding${p.unrelated_count===1?"":"s"} from ETF calculations.</div>`
     : "";
 
   const allocRows = (p.rows || []).map(r => {
@@ -301,12 +352,14 @@ function renderData(data){
   }).join("");
 
   document.getElementById("root").innerHTML = `
+    ${p.covered_calls?coveredCalls(p.covered_calls):''}
+    <details ${!p.covered_calls||orders.length||dlrUsd||dlrCad?'open':''}><summary>Super-Stack C · ETF checklist ${orders.length?'('+orders.length+')':''}</summary>
     ${bannerHtml}
     <div class="tiles">
       <div class="tile"><span>Super-Stack C Pool</span><b>${usd(p.pool_usd)}</b><span style="margin-top:2px">${esc(budgetNote)}</span></div>
       <div class="tile"><span>Managed ETFs</span><b>${usd(p.managed_val)}</b><span>Super-Stack C only</span></div>
       <div class="tile"><span>USD Cash</span><b>${usd(p.usd_cash)}</b><span>Available USD</span></div>
-      <div class="tile"><span>CAD Cash</span><b>${usd(p.cad_cash)}</b><span>For Norbert's Gambit</span></div>
+      <div class="tile"><span>CAD Cash</span><b>${usd(p.cad_cash)}</b><span>CAD balance</span></div>
     </div>
     ${guardHtml}
     <h2>Current vs Target Allocation (SPYM ETF Flex)</h2>
@@ -317,7 +370,7 @@ function renderData(data){
       </table>
     </div>
     <h2>Live IBS-Classic Dip-Buyer Signals (12:55 PM PT / 3:55 PM ET)</h2>
-    <div class="ibs-grid">${legs}</div>`;
+    <div class="ibs-grid">${legs}</div></details>`;
 }
 
 async function boot(){
