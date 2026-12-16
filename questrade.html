@@ -88,7 +88,7 @@ const LS_PASS = "qt_action_pass_v1";
 const LS_DONE = "qt_action_done_v1";
 let ENVELOPE = null;
 
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function esc(s){const m={}; m["&"]=String.fromCharCode(38)+"amp;"; m["<"]=String.fromCharCode(38)+"lt;"; m[">"]=String.fromCharCode(38)+"gt;"; m['"']=String.fromCharCode(38)+"quot;"; m["'"]=String.fromCharCode(38)+"#39;"; return String(s??"").replace(/[&<>"']/g,c=>m[c]||c)}
 function usd(n){const v=Number(n||0);return "$"+v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}
 function sgnUsd(n){const v=Number(n||0);return (v>=0?"+":"-")+usd(Math.abs(v))}
 function b64ToBytes(b){const s=atob(b);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
@@ -174,6 +174,26 @@ function renderLock(errMsg=""){
   };
 }
 
+function wheelSection(w){
+  if(!w || (w.running_total == null && w.realized_premium == null)) return "";
+  const cad = n => n==null?"—":(n<0?"−":"")+"C$"+Math.abs(n).toLocaleString("en-CA",{minimumFractionDigits:2,maximumFractionDigits:2});
+  const signed = n => `<b class="${n>0?"pos":n<0?"neg":""}">${cad(n)}</b>`;
+  const assign = w.assignment_note || "not yet computed";
+  return `
+  <section class="calls" style="margin-top:18px">
+    <div class="top"><h3>BN.TO Options Wheel · Running Total</h3>
+      <span class="badge">CAD · ${esc(w.since||"—")} · ${w.trade_count||0} contracts</span></div>
+    <div class="tiles">
+      <div class="tile"><span>Premium banked (realized)</span><b>${cad(w.realized_premium)}</b></div>
+      <div class="tile"><span>Unrealized on open</span><b>${cad(w.unrealized)}</b></div>
+      <div class="tile"><span>Running total</span><b>${signed(w.running_total)}</b></div>
+      <div class="tile"><span>Assignment impact</span><b>${esc(assign)}</b></div>
+      <div class="tile"><span>CSP collateral</span><b>${cad(w.csp_collateral)}</b></div>
+    </div>
+    <p class="mut">${esc(w.note||"")} · Read-only · Closed-trade profit remains in realized even after the position leaves the account.</p>
+  </section>`;
+}
+
 function coveredCalls(c){
   const cad=n=>n==null?'—':(n<0?'−':'')+'C'+usd(Math.abs(n));
   const count=n=>n==null?'Unverified':n.toLocaleString('en-CA');
@@ -201,7 +221,7 @@ function coveredCalls(c){
     </div>
     ${c.warnings.map(w=>'<div class="banner warn">'+esc(w)+'</div>').join('')}
     <h2>Open calls</h2>
-    ${rows?`<div class="wrap"><table><thead><tr><th>Expiry</th><th>Strike</th><th>Calls</th><th>Avg credit</th><th>Mark</th><th>Ask</th><th>50% level</th><th>Captured</th><th>Open P&amp;L</th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${rows?`<div class="wrap"><table><thead><tr><th>Expiry</th><th>Strike</th><th>Calls</th><th>Avg credit</th><th>Mark</th><th>Ask</th><th>50% level</th><th>Captured</th><th>Open P&L</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="mut">Premium captured uses the broker mark. The 50% level is half the opening credit per share. Actual buyback cost depends on the fill and fees.</p>`:
     `<div class="card">${c.contracts===0?'No open short calls in this snapshot.':'Open calls could not be verified.'}</div>`}
     ${c.journal.map(e=>`<div class="entry"><b>${esc(e.date)} · Trade note</b> ${esc(e.text)}</div>`).join('')}
@@ -302,26 +322,17 @@ function renderData(data){
     }).join("");
     bannerHtml = `
       <div class="banner act">
-        <h3>⚡ ACTION REQUIRED TODAY — ${orders.length} Manual Order${orders.length===1?"":"s"}</h3>
-        <p>Place <b>SELL</b> orders first (if any) to free USD cash, then <b>BUY</b> orders before <b>1:00 PM PT (4:00 PM ET)</b> (<code>$0</code> commission on Questrade).</p>
-      </div>
-      <div class="wrap" style="margin-bottom:14px">
-        <table>
-          <thead><tr><th>Done</th><th>#</th><th class="l">Side</th><th class="l">Ticker</th><th>Shares</th><th>Est. Px</th><th>Est. USD</th><th class="l">Why</th></tr></thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
+        <h3>⚡ ACTION REQUIRED TODAY — ${orders.length} Manual Order${orders.length!==1?'s':''}</h3>
+        <p>Place <b>SELL</b> orders first (if any) to free USD cash, then place <b>BUY</b> orders before <code>1:00 PM PT</code> (<code>4:00 PM ET</code>).</p>
+        <div class="wrap"><table><thead><tr><th></th><th>#</th><th>Action</th><th>Ticker</th><th>Shares</th><th>Price</th><th>Est. USD</th><th>Why</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
       </div>`;
   }
 
-  const budgetNote = p.budget_usd > 0 ? `Capped at ${usd(p.budget_usd)} budget` : "Auto (ETFs + USD cash)";
-  const guardHtml = p.unrelated_count > 0
-    ? `<div class="sub">🛡️ <b>Safety guard:</b> Excluded <b>${p.unrelated_count}</b> RRSP holding${p.unrelated_count===1?"":"s"} from ETF calculations.</div>`
-    : "";
+  const budgetNote = p.budget_usd > 0 ? `capped at $${p.budget_usd.toLocaleString()} budget` : "holdings + USD cash";
+  const guardHtml = p.unrelated_count > 0 ? `<p class="mut">Safety guard: excluded ${p.unrelated_count} holding(s) from ETF calculations.</p>` : "";
 
-  const allocRows = (p.rows || []).map(r => {
-    const st = r.status === "TRADE" ? `<span class="badge warn">⚡ TRADE</span>`
-             : r.status === "HOLD"  ? `<span class="badge ok">✅ HOLD</span>`
-             : `<span class="mut">— FLAT</span>`;
+  const allocRows = (p.rows||[]).map(r=>{
+    const st = r.status==='TRADE'?'<span class="badge">⚡ TRADE</span>':r.status==='HOLD'?'<span class="badge ok">✅ HOLD</span>':'<span class="badge">— FLAT</span>';
     const curPct = (r.cur_pct*100).toFixed(1), tgtPct = (r.tgt_pct*100).toFixed(1);
     const barW = Math.min(100, Math.round(r.tgt_pct > 0 ? (r.cur_pct / r.tgt_pct) * 100 : 0));
     const dCls = r.diff_usd > 0 ? "pos" : (r.diff_usd < 0 ? "neg" : "mut");
@@ -353,6 +364,7 @@ function renderData(data){
 
   document.getElementById("root").innerHTML = `
     ${p.covered_calls?coveredCalls(p.covered_calls):''}
+    ${wheelSection(p.wheel)}
     <details ${!p.covered_calls||orders.length||dlrUsd||dlrCad?'open':''}><summary>Super-Stack C · ETF checklist ${orders.length?'('+orders.length+')':''}</summary>
     ${bannerHtml}
     <div class="tiles">
