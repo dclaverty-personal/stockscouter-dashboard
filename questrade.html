@@ -186,6 +186,8 @@ function wheelSection(w){
     <div class="tiles">
       <div class="tile"><span>Premium banked (realized)</span><b>${cad(w.realized_premium)}</b></div>
       <div class="tile"><span>Unrealized on open</span><b>${cad(w.unrealized)}</b></div>
+      <div class="tile"><span>Max profit on open</span><b>${cad(w.open_max_profit)}</b></div>
+      <div class="tile"><span>Captured so far</span><b>${w.captured_pct == null ? "—" : w.captured_pct.toFixed(1) + "%"}</b></div>
       <div class="tile"><span>Running total</span><b>${signed(w.running_total)}</b></div>
       <div class="tile"><span>Assignment impact</span><b>${esc(assign)}</b></div>
       <div class="tile"><span>CSP collateral</span><b>${cad(w.csp_collateral)}</b></div>
