@@ -174,6 +174,49 @@ function renderLock(errMsg=""){
   };
 }
 
+function wheelChart(w){
+  const h=(w.history||[]).filter(p=>p&&p.date);
+  if(h.length<2) return "";
+  const cad=n=>(n<0?"−":"")+"C$"+Math.abs(n).toLocaleString("en-CA",{maximumFractionDigits:0});
+  const W=640,H=220,L=64,R=14,T=14,B=30;
+  const times=h.map(p=>Date.parse(p.date));
+  const t0=Math.min(...times), t1=Math.max(...times, t0+86400000);
+  const vals=h.flatMap(p=>[p.cash,p.realized,p.running_total].filter(v=>v!=null)).concat([0]);
+  let lo=Math.min(...vals), hi=Math.max(...vals);
+  if(hi===lo){hi+=1;lo-=1}
+  const pad=(hi-lo)*0.08; hi+=pad; lo-=pad;
+  const x=t=>L+(W-L-R)*(t-t0)/(t1-t0);
+  const y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  const step=key=>{
+    let d="";
+    h.forEach((p,i)=>{
+      if(p[key]==null) return;
+      const px=x(times[i]).toFixed(1), py=y(p[key]).toFixed(1);
+      d+= d==="" ? `M${px},${py}` : `H${px}V${py}`;
+    });
+    return d+`H${x(t1).toFixed(1)}`;
+  };
+  const last=h[h.length-1];
+  const rt=last.running_total;
+  return `<div style="margin:4px 0 10px">
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Wheel running total history">
+      <line x1="${L}" y1="${y(0)}" x2="${W-R}" y2="${y(0)}" stroke="var(--line)" stroke-width="1"/>
+      <path d="${step("cash")}" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="5 4"/>
+      <path d="${step("realized")}" fill="none" stroke="var(--pos)" stroke-width="2.5"/>
+      ${rt!=null?`<circle cx="${x(t1)}" cy="${y(rt)}" r="4.5" fill="var(--pos)"/>
+      <text x="${W-R}" y="${Math.max(12,y(rt)-10)}" text-anchor="end" font-size="13" font-weight="600" fill="var(--pos)">Running total ${cad(rt)}</text>`:""}
+      <text x="${L-6}" y="${y(hi-pad)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${cad(hi-pad)}</text>
+      <text x="${L-6}" y="${y(lo+pad)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${cad(lo+pad)}</text>
+      <text x="${L}" y="${H-8}" font-size="11" fill="var(--mut)">${esc(h[0].date)}</text>
+      <text x="${W-R}" y="${H-8}" text-anchor="end" font-size="11" fill="var(--mut)">${esc(last.date)}</text>
+    </svg>
+    <p class="mut" style="margin:2px 0 0">Step chart, one step per trade — no marks between events.
+      <span style="color:var(--pos)">—</span> Realized (locked in by buybacks/expiry) ·
+      <span style="color:var(--mut)">- -</span> Net premium cash received (sell credits − buyback debits − fees) ·
+      ● Running total today (realized + unrealized on open)</p>
+  </div>`;
+}
+
 function wheelSection(w){
   if(!w || (w.running_total == null && w.realized_premium == null)) return "";
   const cad = n => n==null?"—":(n<0?"−":"")+"C$"+Math.abs(n).toLocaleString("en-CA",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -181,7 +224,7 @@ function wheelSection(w){
   const assign = w.assignment_note || "not yet computed";
   return `
   <section class="calls" style="margin-top:18px">
-    <div class="top"><h3>BN.TO Options Wheel · Running Total</h3>
+    <div class="top"><h3>${esc(w.symbol||"Options")} Wheel · Running Total</h3>
       <span class="badge">CAD · ${esc(w.since||"—")} · ${w.trade_count||0} contracts</span></div>
     <div class="tiles">
       <div class="tile"><span>Premium banked (realized)</span><b>${cad(w.realized_premium)}</b></div>
@@ -192,6 +235,7 @@ function wheelSection(w){
       <div class="tile"><span>Assignment impact</span><b>${esc(assign)}</b></div>
       <div class="tile"><span>CSP collateral</span><b>${cad(w.csp_collateral)}</b></div>
     </div>
+    ${wheelChart(w)}
     <p class="mut">${esc(w.note||"")} · Read-only · Closed-trade profit remains in realized even after the position leaves the account.</p>
   </section>`;
 }
