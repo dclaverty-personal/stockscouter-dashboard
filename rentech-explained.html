@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RenTech paper lab explained</title>
+<meta name="claude:search" content="A plain-English explainer of the StockScouter 'RenTech Quant + AI Paper Lab', a paper-trading experiment with four strategy sleeves, a hidden-Markov-model regime switch and an AI news veto. It walks a beginner through each part, the backtest results, known gaps between code and tests, the pass bar and a glossary. Styled as a long-form article with tables, bar charts and a day timeline.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Plan: ink-on-paper explainer. One column of prose (max 68ch), wide tables and charts scroll inside their own box.
+   Accent = deep teal for "what this is"; amber = caution; red/green only for results. */
+:root{
+  --paper:#f6f5f1; --card:#ffffff; --ink:#1b2430; --muted:#5b6672; --line:#d9d6cc;
+  --accent:#0f6b6b; --accent-soft:#dcefee; --warn:#8a5a00; --warn-soft:#fbefd2;
+  --bad:#a63a2b; --bad-soft:#f7dfda; --good:#2c7a46; --good-soft:#dcefe2;
+  --display:'Source Serif 4',Georgia,serif; --body:'IBM Plex Sans',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#12171d; --card:#1a212a; --ink:#e7e9eb; --muted:#9aa6b2; --line:#2e3844;
+  --accent:#5cc4c0; --accent-soft:#17383a; --warn:#e8b45a; --warn-soft:#3a2d12;
+  --bad:#e88a7c; --bad-soft:#40201b; --good:#7fcf98; --good-soft:#17321f; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --paper:#12171d; --card:#1a212a; --ink:#e7e9eb; --muted:#9aa6b2; --line:#2e3844;
+  --accent:#5cc4c0; --accent-soft:#17383a; --warn:#e8b45a; --warn-soft:#3a2d12;
+  --bad:#e88a7c; --bad-soft:#40201b; --good:#7fcf98; --good-soft:#17321f; color-scheme:dark;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--body)}
+.wrap{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:clamp(30px,5vw,44px);font-weight:700}
+h2{font-size:26px;margin:56px 0 12px;padding-top:20px;border-top:2px solid var(--ink)}
+h3{font-size:19px;margin:0 0 6px}
+p{margin:0 0 14px;max-width:68ch}
+.lede{font-size:18px;color:var(--muted);max-width:60ch}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.kicker{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.meta{font:400 13px var(--mono);color:var(--muted);margin-top:14px}
+.callout{border-left:5px solid var(--warn);background:var(--warn-soft);padding:14px 18px;margin:22px 0;border-radius:0 6px 6px 0}
+.callout.bad{border-color:var(--bad);background:var(--bad-soft)}
+.callout.good{border-color:var(--good);background:var(--good-soft)}
+.callout.info{border-color:var(--accent);background:var(--accent-soft)}
+.callout p:last-child{margin-bottom:0}
+.callout b.t{display:block;margin-bottom:4px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin:18px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.card h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.card .tag{font:500 11px var(--mono);color:var(--accent);white-space:nowrap}
+.card p{font-size:15px;margin-bottom:10px;max-width:none}
+.card .rule{font:13px/1.5 var(--mono);color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;margin:0}
+.analogy{font-style:italic;color:var(--muted)}
+.tbl{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:transparent}
+tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font:500 11px var(--mono);padding:2px 8px;border-radius:99px;white-space:nowrap}
+.pill.fail{background:var(--bad-soft);color:var(--bad)}
+.pill.mixed{background:var(--warn-soft);color:var(--warn)}
+.pill.ok{background:var(--good-soft);color:var(--good)}
+.pill.bench{background:var(--accent-soft);color:var(--accent)}
+/* bar chart */
+.bars{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin:16px 0}
+.bar{display:grid;grid-template-columns:minmax(120px,1.3fr) 3fr 56px;gap:10px;align-items:center;font-size:13px;padding:4px 0}
+.bar .track{position:relative;height:16px;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),var(--line) calc(25% - 1px) 25%)}
+.bar .fill{position:absolute;top:2px;bottom:2px;border-radius:2px}
+.bar .zero{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.6}
+.bar .v{font:500 12px var(--mono);text-align:right}
+.bar.spy .lbl{font-weight:600}
+.axis{display:grid;grid-template-columns:minmax(120px,1.3fr) 3fr 56px;gap:10px;font:11px var(--mono);color:var(--muted)}
+.axis div:nth-child(2){display:flex;justify-content:space-between}
+/* weights */
+.w{display:flex;height:22px;border-radius:4px;overflow:hidden;min-width:200px}
+.w span{display:block;font:500 11px/22px var(--mono);color:#fff;text-align:center;overflow:hidden}
+.c-sa{background:#a63a2b}.c-ibs{background:#0f6b6b}.c-qm{background:#4a5fa8}.c-df{background:#8a6d1f}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font:12px var(--mono);margin:6px 0 0}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:2px}
+/* timeline */
+.tl{list-style:none;margin:18px 0;padding:0;border-left:3px solid var(--accent)}
+.tl li{position:relative;padding:0 0 18px 20px}
+.tl li::before{content:"";position:absolute;left:-9px;top:6px;width:15px;height:15px;border-radius:50%;background:var(--paper);border:3px solid var(--accent)}
+.tl time{font:600 13px var(--mono);color:var(--accent)}
+.tl p{margin:2px 0 0;font-size:15px}
+.status{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:18px 0}
+.status .card{padding:14px 16px}
+.status .big{font:500 26px var(--mono);margin:2px 0}
+.status .sub{font:12px var(--mono);color:var(--muted)}
+dl{margin:0}
+dt{font:600 15px var(--body);margin-top:14px}
+dd{margin:2px 0 0;color:var(--muted);max-width:68ch}
+ul.tight{margin:0 0 14px;padding-left:20px;max-width:68ch}
+ul.tight li{margin-bottom:6px}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;margin:22px 0 0;font:13px var(--mono)}
+nav.toc a{color:var(--accent);text-decoration:none;border-bottom:1px solid transparent}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--accent);outline:none}
+a{color:var(--accent)}
+code{font:13px var(--mono);background:var(--accent-soft);padding:1px 5px;border-radius:3px}
+footer{margin-top:60px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+@media (max-width:520px){.bar{grid-template-columns:1fr 56px}.bar .track{grid-column:1 / -1;grid-row:2}.axis{display:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker"><a href="./rentech.html" style="text-decoration:none">← RenTech dashboard</a> · beginner explainer</div>
+  <h1>RenTech Quant + AI Paper Lab, explained from zero</h1>
+  <p class="lede">What the lab does, why each part exists, what the tests found, and where the code and the evidence don't line up. Written for someone who has never read a trading backtest.</p>
+  <p class="meta">Written Fri Dec 18, 2026 (ET) from the repo's code on <code>main</code> and issue #216. Live results are on the <a href="./rentech.html">dashboard</a> (passphrase required).</p>
+  <nav class="toc" aria-label="Sections">
+    <a href="#tldr">1 · Short version</a><a href="#rentech">2 · Why “RenTech”</a><a href="#sleeves">3 · Four sleeves</a><a href="#hmm">4 · Regime switch</a><a href="#ai">5 · AI veto</a><a href="#day">6 · A day</a><a href="#tests">7 · Test results</a><a href="#correct">8 · Is it correct?</a><a href="#bar">9 · Pass bar</a><a href="#gloss">10 · Glossary</a>
+  </nav>
+</header>
+
+<div class="callout">
+  <b class="t">Paper money only. Unvalidated.</b>
+  <p>Nothing here has been shown to make money. The lab trades pretend dollars on a computer ledger while a 12-month test runs. The project's own audit says the core trading idea failed when tested with realistic fills. Don't treat anything below as a recommendation to trade.</p>
+</div>
+
+<h2 id="tldr">1 · The short version</h2>
+<p>The lab is a robot that makes pretend trades every US market day with $100,000 of play money. It runs four different small strategies (“sleeves”) and a switch that decides how much money each sleeve gets, depending on what mood the market seems to be in. One sleeve also asks an AI to read recent news and company filings before it buys, to skip stocks that fell for a good reason.</p>
+<div class="grid">
+  <div class="card"><h3>The idea</h3><p>Combine several modest edges, change the mix by market mood, and filter out “falling for a real reason” trades with AI. That is a small-scale tribute to how quant funds work.</p></div>
+  <div class="card"><h3>The evidence so far</h3><p>On honest fill assumptions the backtest says the stat-arb sleeve loses money and the combined engine makes about 4–6% a year against the S&amp;P 500's roughly 21% in 2023–2026. It does hold up better in drops.</p></div>
+  <div class="card"><h3>The verdict</h3><p>The code is a careful, honest experiment. The money-making claim is unproven and leans negative. A 12-month paper test, with a pass bar fixed in advance, is how it gets settled.</p></div>
+</div>
+
+<h2 id="rentech">2 · Why it says “RenTech”</h2>
+<p>Renaissance Technologies is a hedge fund founded by mathematician Jim Simons. Its Medallion fund is famous for returns far above the market and has been closed to outside investors for years. It hired mathematicians, physicists and speech-recognition researchers instead of traditional finance people. Leonard Baum, co-author of the Baum–Welch algorithm for hidden Markov models, worked with Simons early on.</p>
+<p>That is nearly all that is publicly known. <b>Medallion's actual methods are secret.</b> Nobody outside the firm can say what it trades or how. So “RenTech” in this repo is a mood and a few borrowed ingredients: short-term statistical trading, hidden-Markov-model regime detection, many small bets, strict testing. It is a homage at retail scale with free data, not a reconstruction. Medallion trades at a speed, scale and cost level this lab cannot touch.</p>
+
+<h2 id="sleeves">3 · The four sleeves</h2>
+<p>A “sleeve” is one self-contained strategy with its own pot of money. Think of four employees, each with one job. The lab tracks each one's profit, then blends them.</p>
+<div class="grid">
+  <div class="card">
+    <h3>Stat-arb <span class="tag">SLEEVE 1</span></h3>
+    <p><b>Buy yesterday's losers, short yesterday's winners, inside the same sector.</b></p>
+    <p class="analogy">Like betting a rubber band snaps back after being stretched, but only comparing similar stocks to each other.</p>
+    <p>Each day it scores about 110 big US stocks on the last 3 and 5 days' move and where they closed in the day's range, all relative to the sector. The most oversold get bought, the most overbought get shorted, and each trade is held up to 5 days.</p>
+    <p class="rule">enter at |score| ≥ 1.25 · up to 12 per side · exit when score fades below 0.15 or after 5 days · 140% gross (70% long + 70% short of the sleeve) · only runs when the regime switch says “not calm”</p>
+  </div>
+  <div class="card">
+    <h3>Index IBS <span class="tag">SLEEVE 2</span></h3>
+    <p><b>Buy an index fund when it closes near the bottom of its daily range; sell when it recovers.</b></p>
+    <p class="analogy">Like buying when the shop has marked everything down at close of business, then selling at the next sale.</p>
+    <p>IBS (internal bar strength) = where the close sits between the day's low (0) and high (1). Applied to SPY, QQQ and IWM, one third each. Cash waits in SGOV, a short-term T-bill fund.</p>
+    <p class="rule">buy when IBS &lt; 0.20 · sell when IBS &gt; 0.80 or close &gt; yesterday's high · 5 bp slippage per side</p>
+  </div>
+  <div class="card">
+    <h3>Quality-momentum <span class="tag">SLEEVE 3</span></h3>
+    <p><b>Hold the 20 stocks that have been rising steadily and calmly.</b></p>
+    <p class="analogy">Like backing the runners who have led the race for months without sprinting and collapsing.</p>
+    <p>Score = 65% “return over the past year, skipping the latest month, divided by volatility” + 35% “low volatility.” Re-ranked weekly, keeps a name until it falls out of the top 40 so it doesn't churn.</p>
+    <p class="rule">12-1 month momentum: <code>close[-22] / close[-253] − 1</code> · top 20 · hold buffer 40</p>
+  </div>
+  <div class="card">
+    <h3>Defensive shield <span class="tag">SLEEVE 4</span></h3>
+    <p><b>Gold when gold is trending up, mostly T-bills when it isn't.</b></p>
+    <p class="analogy">Like the spare tire: no help on a normal day, useful when the road gets bad.</p>
+    <p>If gold (GLD) closes above its 200-day average, 60% GLD and 40% SGOV. Otherwise 15% GLD and 85% SGOV.</p>
+    <p class="rule">GLD ≥ 200-day SMA → 60/40 · else 15/85</p>
+  </div>
+</div>
+<div class="callout info">
+  <b class="t">Long and short, in one line each</b>
+  <p><b>Long</b> = buy, profit if the price rises. <b>Short</b> = borrow shares and sell, profit if the price falls, and pay a borrowing fee (the lab charges 0.5% a year). The stat-arb sleeve does both so market direction mostly cancels out.</p>
+</div>
+
+<h2 id="hmm">4 · The regime switch (the “HMM”)</h2>
+<p>A hidden Markov model (HMM) is a way to guess a hidden state from noisy clues. Speech software uses one to guess which word you said from sound waves. Here it guesses which of three market “moods” we're in from three clues: SPY's last-5-day return, SPY's 20-day volatility, and how spread out individual stocks' daily returns are.</p>
+<div class="grid">
+  <div class="card"><h3>CALM_BULL</h3><p>Low volatility, steady rise. Stat-arb is switched off here in the live version.</p></div>
+  <div class="card"><h3>HIGH_VOL_CHOP</h3><p>Bumpier, stocks moving more independently. Stat-arb turns on.</p></div>
+  <div class="card"><h3>CRISIS_STRESS</h3><p>High volatility, falling prices. More money to the defensive sleeve.</p></div>
+</div>
+<p>The model refits itself every 21 trading days on the last ~3 years and uses only past data to score today. It outputs probabilities, such as “60% chop, 35% stress, 5% calm,” and the sleeve weights are a probability-weighted blend. The mood names are <b>relative</b>: clues are compared with the past year, so “CRISIS_STRESS” means “unusually stressed compared with the last 12 months,” not necessarily a crash.</p>
+
+<h3 style="margin-top:28px">How much money each sleeve gets</h3>
+<p>Two weight tables exist. The first is what the live lab uses. The second is what the backtest's “original” version used, fixed before anyone looked at regime results. They are not the same.</p>
+<div class="tbl"><table>
+  <thead><tr><th>Mood</th><th>Live weights</th><th>Backtest “original” weights</th></tr></thead>
+  <tbody>
+  <tr><td>Calm bull</td>
+    <td><div class="w"><span class="c-ibs" style="width:35%">35</span><span class="c-qm" style="width:55%">55</span><span class="c-df" style="width:10%">10</span></div></td>
+    <td><div class="w"><span class="c-sa" style="width:25%">25</span><span class="c-ibs" style="width:20%">20</span><span class="c-qm" style="width:45%">45</span><span class="c-df" style="width:10%">10</span></div></td></tr>
+  <tr><td>High-vol chop</td>
+    <td><div class="w"><span class="c-sa" style="width:35%">35</span><span class="c-ibs" style="width:35%">35</span><span class="c-qm" style="width:20%">20</span><span class="c-df" style="width:10%">10</span></div></td>
+    <td><div class="w"><span class="c-sa" style="width:35%">35</span><span class="c-ibs" style="width:30%">30</span><span class="c-qm" style="width:20%">20</span><span class="c-df" style="width:15%">15</span></div></td></tr>
+  <tr><td>Crisis stress</td>
+    <td><div class="w"><span class="c-sa" style="width:35%">35</span><span class="c-ibs" style="width:20%">20</span><span class="c-df" style="width:45%">45</span></div></td>
+    <td><div class="w"><span class="c-sa" style="width:15%">15</span><span class="c-ibs" style="width:15%">15</span><span class="c-qm" style="width:5%"></span><span class="c-df" style="width:65%">65</span></div></td></tr>
+  </tbody></table></div>
+<div class="legend"><span><i class="c-sa"></i>Stat-arb</span><span><i class="c-ibs"></i>Index IBS</span><span><i class="c-qm"></i>Quality-momentum</span><span><i class="c-df"></i>Defensive</span></div>
+<div class="callout bad" style="margin-top:20px">
+  <b class="t">What this means</b>
+  <p>The project's audit warned that the live weights (0% stat-arb in calm, 35% otherwise) were chosen after looking at the full 2017–2026 regime table, which is a form of peeking. The reply froze the live engine unchanged, so the forward test is judging the <b>live</b> weights. In the backtest, the version using the original weights scored worse than the one with the live weights (about 4.0% vs 5.9% a year out of sample), and the project tagged the live-weights run <code>[Post-Hoc]</code>.</p>
+</div>
+<div class="callout">
+  <b class="t">The regime switch only changes the sleeve mix</b>
+  <p>The code also computes a risk dial (<code>equity_risk_mult</code>: 1.0 in calm, 0.85 in chop, 0.35 in stress) that would shrink total stock exposure. In the live engine, the value is saved but <b>nothing uses it</b>. The one backtest result that looked good, “S4-SPY-HMM” (SPY scaled up and down by regime, about 19% a year out of sample with a 10% worst drop), is therefore <b>not</b> what the live lab runs, and the forward test does not test it.</p>
+</div>
+
+<h2 id="ai">5 · The AI veto</h2>
+<p>Mean reversion has a classic trap. A stock that has dropped hard might be oversold, which is the bet, or it might have dropped because something is wrong: a surprise stock offering, a late earnings filing, a takeover. The veto tries to catch the second kind before the lab buys.</p>
+<ul class="tight">
+  <li>For every stat-arb candidate, the lab pulls recent SEC filings (8-K event reports, share-sale filings, late-filing notices) from the free EDGAR site, plus news headlines.</li>
+  <li>A Gemini model reads them and answers with one of three verdicts: <b>CLEAN_NOISE</b> (trade normally), <b>CAUTION</b> (half size), <b>VETO_SHOCK</b> (don't trade). If the AI is unreachable, a rules-only fallback takes over.</li>
+  <li><b>Shadow book:</b> a second stat-arb book trades the same signals with no veto. The gap between the two books is the live measure of whether the AI helps.</li>
+</ul>
+<h3>Two versions run side by side</h3>
+<div class="tbl"><table>
+  <thead><tr><th></th><th>v1 (from Dec 4)</th><th>v2 (from Dec 8)</th></tr></thead>
+  <tbody>
+  <tr><td>Judge model</td><td>gemini-3.5-flash-lite</td><td>gemini-4-hydrogen first, with fallbacks</td></tr>
+  <tr><td>Share-sale rule</td><td>Any shelf or prospectus filing blocks the trade, including shorts</td><td>Only filings that price a sale (424B1/B4/B5, S-1, F-1) block, and only longs</td></tr>
+  <tr><td>Late-filing notices</td><td>Not shown to the AI</td><td>NT 10-Q / NT 10-K in the last 30 days block a long unless the report came later</td></tr>
+  <tr><td>Memory</td><td>None</td><td>Sees its own verdicts on that stock from the last 10 trading days</td></tr>
+  <tr><td>Sleeves, regime weights, costs</td><td colspan="2">Identical</td></tr>
+  </tbody></table></div>
+<p>The quant engine is shared, so any difference between the v1 and v2 books comes from the AI layer only. That is a clean little experiment, though with this few AI decisions the difference will be small and noisy for months.</p>
+
+<h2 id="day">6 · What one trading day looks like</h2>
+<ol class="tl">
+  <li><time>3:45 pm ET</time><p>A scheduled job downloads about two years of daily prices for ~110 stocks plus SPY, QQQ, IWM, GLD and SGOV from Yahoo's free feed. (12:45 pm on early-close days.) The NYSE cutoff for closing-auction orders is 3:50 pm, so this is the last moment a real order could be placed.</p></li>
+  <li><time>3:45 pm</time><p>The HMM scores today's mood. Sleeve weights are set from it.</p></li>
+  <li><time>3:45 pm</time><p>Stat-arb ranks stocks; the AI screens the top candidates; v1 and v2 each decide.</p></li>
+  <li><time>3:45 pm</time><p>IBS, quality-momentum and defensive sleeves update. Each trade is charged 5 bp slippage (0.05% for imperfect fills). Short borrow is charged daily.</p></li>
+  <li><time>about 30 s later</time><p>Results go into the lab's records. A separate publishing job refreshes the encrypted dashboard page.</p></li>
+</ol>
+<p>The pretend fill price is the 3:45 pm snapshot. A real closing-auction order fills at the 4:00 pm close, and the backtest used next-day opens, so the three timing assumptions differ slightly. This is a small point, but it is one more reason to treat early paper results as rough.</p>
+
+<h2 id="tests">7 · What the backtest found</h2>
+<p>The experiment (#216) replayed the rules on 2017–2026 Sharadar data, with a point-in-time S&amp;P 500 list so dead companies stay in. “In-sample” 2017–2022 is where ideas were developed. “Out-of-sample” 2023–Oct 2026 is the fair exam. After an audit in this repo caught that the first run let signals trade at the same close that created them (a hidden cheat), everything was re-run so a signal on day t trades at the <b>next day's open</b>. Results below are that restated version.</p>
+
+<div class="bars" role="img" aria-label="Out-of-sample annual return by strategy arm, next-open fills">
+  <div class="axis"><div></div><div><span>−25%</span><span>−12.5%</span><span>0</span><span>+12.5%</span><span>+25%</span></div><div></div></div>
+  <div class="bar spy"><div class="lbl">SPY buy &amp; hold</div><div class="track"><div class="zero" style="left:50%"></div><div class="fill" style="left:50%;width:42.8%;background:var(--accent)"></div></div><div class="v">+21.4%</div></div>
+  <div class="bar"><div class="lbl">S4 · SPY scaled by HMM</div><div class="track"><div class="zero" style="left:50%"></div><div class="fill" style="left:50%;width:38.0%;background:var(--accent)"></div></div><div class="v">+19.0%</div></div>
+  <div class="bar"><div class="lbl">Defensive gold/T-bills</div><div class="track"><div class="zero" style="left:50%"></div><div class="fill" style="left:50%;width:31.8%;background:var(--accent)"></div></div><div class="v">+15.9%</div></div>
+  <div class="bar"><div class="lbl">Quality-momentum</div><div class="track"><div class="zero" style="left:50%"></div><div class="fill" style="left:50%;width:27.8%;background:var(--accent)"></div></div><div class="v">+13.9%</div></div>
+  <div class="bar"><div class="lbl">Index IBS</div><div class="track"><div class="zero" style="left:50%"></div><div class="fill" style="left:50%;width:14.0%;background:var(--accent)"></div></div><div class="v">+7.0%</div></div>
+  <div class="bar"><div class="lbl">Meta-engine, live weights</div><div class="track"><div class="zero" style="left:50%"></div><div class="fill" style="left:50%;width:11.8%;background:var(--warn)"></div></div><div class="v">+5.9%</div></div>
+  <div class="bar"><div class="lbl">Meta-engine, original weights</div><div class="track"><div class="zero" style="left:50%"></div><div class="fill" style="left:50%;width:8.0%;background:var(--warn)"></div></div><div class="v">+4.0%</div></div>
+  <div class="bar"><div class="lbl">Stat-arb long-only</div><div class="track"><div class="zero" style="left:50%"></div><div class="fill" style="left:50%;width:5.4%;background:var(--warn)"></div></div><div class="v">+2.7%</div></div>
+  <div class="bar"><div class="lbl">Stat-arb long/short + veto</div><div class="track"><div class="zero" style="left:50%"></div><div class="fill" style="right:50%;width:26.6%;background:var(--bad)"></div></div><div class="v">−13.3%</div></div>
+  <div class="bar"><div class="lbl">Stat-arb long/short raw</div><div class="track"><div class="zero" style="left:50%"></div><div class="fill" style="right:50%;width:28.0%;background:var(--bad)"></div></div><div class="v">−14.0%</div></div>
+</div>
+
+<div class="tbl"><table>
+  <thead><tr><th>What was tested</th><th>Verdict</th><th class="r">Worst drop (OOS)</th><th class="r">Sharpe (OOS)</th></tr></thead>
+  <tbody>
+  <tr><td>SPY buy &amp; hold</td><td><span class="pill bench">BENCHMARK</span></td><td class="r">−19.8%</td><td class="r">1.36</td></tr>
+  <tr><td>Stat-arb, long/short, raw</td><td><span class="pill fail">FAIL</span></td><td class="r">−48.5%</td><td class="r">−0.83</td></tr>
+  <tr><td>Stat-arb long-only + veto</td><td><span class="pill fail">FAIL</span></td><td class="r">−29.0%</td><td class="r">0.23</td></tr>
+  <tr><td>Index IBS</td><td><span class="pill mixed">MIXED</span></td><td class="r">−12.5%</td><td class="r">0.64</td></tr>
+  <tr><td>Quality-momentum</td><td><span class="pill mixed">MIXED</span></td><td class="r">−14.8%</td><td class="r">1.08</td></tr>
+  <tr><td>Defensive gold/T-bills</td><td><span class="pill mixed">DEFENSIVE</span></td><td class="r">−13.9%</td><td class="r">1.43</td></tr>
+  <tr><td>SPY scaled by HMM (S4)</td><td><span class="pill mixed">IN-SAMPLE PROMISING</span></td><td class="r">−10.0%</td><td class="r">1.64</td></tr>
+  <tr><td>Meta-engine, original weights</td><td><span class="pill fail">FAIL</span></td><td class="r">−10.7%</td><td class="r">0.51</td></tr>
+  <tr><td>Meta-engine, live weights (post-hoc)</td><td><span class="pill mixed">MIXED</span></td><td class="r">−12.4%</td><td class="r">0.66</td></tr>
+  </tbody></table></div>
+
+<h3>How to read that</h3>
+<ul class="tight">
+  <li><b>The stat-arb bet lost.</b> The same rules looked far better with same-close fills (long-only +15%, long/short with veto +3%). With next-open fills the long/short versions lose 13–14% a year. The apparent edge was mostly “bid-ask bounce”: the price jiggling between the buy and sell quote, which you can't actually capture.</li>
+  <li><b>The AI veto's backtest stand-in did not clearly help.</b> The test used 8-K filings as a rules-only proxy for the AI. Trades it would have allowed returned 6.5 bp more over 3 days (1 bp = 0.01%) than vetoed ones, out of sample. That is a coin-flip-level result (p = 0.28; p &lt; 0.05 is the usual bar). The live AI is a different tool and is still untested.</li>
+  <li><b>The combined engine lags the market by about 15 points a year but has a shallower drop</b> (worst drop around −11% to −12%, versus −19.8% for SPY). Gold's strong run in this window helps the defensive sleeve; its 2017–2022 return was only 1.9% a year.</li>
+  <li><b>2023–2026 was a strong bull market</b> (SPY +21% a year). Anything that holds back, hedges or sits in T-bills looks poor next to it. That says little about how it behaves in a long downturn.</li>
+</ul>
+
+<h2 id="correct">8 · Is the strategy “correct”?</h2>
+<p>That question has three layers. Here is where each stands, based on reading the code on <code>main</code>, the #216 audit thread, and general quant-finance knowledge. I ran the repo's rentech tests (they pass) but did not re-run the full backtest.</p>
+
+<h3>The ideas are real</h3>
+<ul class="tight">
+  <li><b>Short-term reversal</b> (last week's losers bounce) is a documented effect. It is strongest in small, thinly traded stocks, much of it is the bid-ask bounce, and it has faded in large caps once trading costs are counted. This lab's universe is all mega-caps, which is the hard setting for it. The backtest agrees.</li>
+  <li><b>Momentum</b> (the winners of the past year keep winning for a while) is documented across many markets. Skipping the latest month is the standard version, and the code does that correctly. It is known for sudden crashes when markets rebound from a sell-off.</li>
+  <li><b>Low volatility</b>, <b>gold trend-following</b> and <b>regime models</b> are all known tools. Regime models have a known weakness: states are fuzzy, refits can shift, and labels like “crisis” are statistical rather than economic.</li>
+  <li><b>IBS</b> is a popular retail signal with thin academic support. It reads as “buy when a day closed weak.”</li>
+</ul>
+
+<h3>The implementation is careful about look-ahead</h3>
+<ul class="tight">
+  <li>The HMM uses only past data, refits on a trailing window, and uses forward filtering rather than hindsight smoothing. That is the right way.</li>
+  <li>Costs are modeled (slippage, borrow). The record shows the team found and fixed the same-close cheat after review.</li>
+  <li>The pass bar was posted on Dec 5, after one day of forward data and before the rest, with a rule that “no pullback means inconclusive.”</li>
+</ul>
+
+<h3>Gaps found between the code and the evidence</h3>
+<div class="callout bad">
+  <b class="t">1 · Live weights are post-hoc</b>
+  <p>The forward test runs the weights the audit flagged as fitted with the full sample in view (section 4). The weights were not pre-committed, so even a good forward result carries that asterisk.</p>
+</div>
+<div class="callout bad">
+  <b class="t">2 · The regime risk dial is computed and ignored</b>
+  <p><code>equity_risk_mult</code> never touches a position or NAV in the live code. The only backtest arm that looked good depends on that dial, so the forward test doesn't check it.</p>
+</div>
+<div class="callout">
+  <b class="t">3 · Live universe differs from the backtest</b>
+  <p>Live trades a hand-picked list of about 110 current mega-caps (chosen today, so partly “winners picked in hindsight”). The backtest used a point-in-time top-500. Live stat-arb also runs at 140% gross, which is leverage; the backtest numbers are not directly comparable.</p>
+</div>
+<div class="callout">
+  <b class="t">4 · Fill timing and short-side realism</b>
+  <p>Paper fills use a 3:45 pm snapshot price, not the 4:00 pm close or next open, as noted in section 6. Short-borrow is a flat 0.5%. Real borrow can be higher, some shorts can be unavailable, and I did not see a charge for margin interest on the 140% gross book in the live ledger, which is worth confirming.</p>
+</div>
+<div class="callout good">
+  <b class="t">Nothing was changed</b>
+  <p>The live engine is frozen under a pre-registered test, and any rule change restarts the 12-month clock as “v3.” This page documents the gaps instead of editing the strategy.</p>
+</div>
+
+<h2 id="bar">9 · The pass bar</h2>
+<p>Fixed in advance in the #216 thread. Real money stays off the table until it passes <i>and</i> is independently reviewed.</p>
+<div class="grid">
+  <div class="card"><h3>Meta-engine (all must hold)</h3>
+    <ul class="tight" style="font-size:15px">
+      <li>Return ≥ SPY − 2% a year</li>
+      <li>Worst drop no worse than SPY's plus 5 points</li>
+      <li>Sharpe ratio ≥ the S4 “scaled SPY” benchmark</li>
+      <li>If SPY never has a ≥7% pullback in the window, the result is “inconclusive”</li>
+    </ul></div>
+  <div class="card"><h3>Stat-arb + AI (all must hold)</h3>
+    <ul class="tight" style="font-size:15px">
+      <li>Beats T-bills and the no-AI shadow book; hit rate &gt; 52%</li>
+      <li>Daily gap between AI book and shadow book has Newey–West t ≥ 2.0</li>
+      <li>At least 100 AI decisions, or “inconclusive”</li>
+    </ul></div>
+</div>
+<p><b>Windows:</b> v1 Dec 4, 2026 → Dec 4, 2027. v2 Dec 8, 2026 → Dec 8, 2027.</p>
+<p><b>A plain read of the odds:</b> the first condition asks the meta-engine to stay within 2 points of SPY. In 2023–2026 the backtest gap was about 15 points. If stocks go up again, it will likely miss. If stocks fall, it has a chance. The “inconclusive” rule exists for exactly this.</p>
+
+<h2 id="gloss">10 · Glossary</h2>
+<dl>
+  <dt>Backtest</dt><dd>Replaying a trading rule on past data to see what it would have earned.</dd>
+  <dt>Out-of-sample</dt><dd>Data the rule was never tuned on. The fair exam, as opposed to the practice problems.</dd>
+  <dt>Slippage</dt><dd>The gap between the price you expected and the price you got. The lab charges 5 bp per side. 1 bp = 0.01%.</dd>
+  <dt>Next-open fill</dt><dd>Trading at tomorrow's opening price after seeing today's close. It avoids using information you couldn't have acted on.</dd>
+  <dt>MOC (market-on-close)</dt><dd>An order that fills in the closing auction at the official close. Must be sent by 3:50 pm ET on NYSE.</dd>
+  <dt>z-score</dt><dd>How many “typical moves” a number sits above or below average. A score of +2 is unusually high; −2 unusually low.</dd>
+  <dt>IBS (internal bar strength)</dt><dd>(Close − Low) ÷ (High − Low) for a day. Near 0 = closed at the low; near 1 = closed at the high.</dd>
+  <dt>Sharpe ratio</dt><dd>Return per unit of ups and downs. Higher is a smoother ride per dollar earned. About 1 is decent; over 2 is rare.</dd>
+  <dt>Drawdown</dt><dd>The drop from a previous peak to a later low. “Max drawdown −20%” means you were once down 20% from your best point.</dd>
+  <dt>Sector-neutral</dt><dd>Comparing each stock only to others in its sector, so the bet isn't secretly “tech will fall.”</dd>
+  <dt>Hysteresis / hold buffer</dt><dd>Entering at a strict level but exiting at a looser one, so positions don't flip on tiny changes.</dd>
+  <dt>HMM (hidden Markov model)</dt><dd>A model that guesses a hidden state (here, market mood) from observable clues and a table of how often moods switch.</dd>
+  <dt>SGOV / GLD</dt><dd>A T-bill fund (near-cash) and a gold fund.</dd>
+  <dt>Paper trading</dt><dd>Simulated trades with pretend money. Useful for testing, but it can't fully show real-world fills, fees or availability of shorts.</dd>
+  <dt>Newey–West t-statistic</dt><dd>A significance test that allows for day-to-day correlation. t ≥ 2 roughly means “unlikely to be luck.”</dd>
+</dl>
+
+<footer>
+  <p>Sources: <code>scripts/rentech_paper.py</code>, <code>rentech_hmm.py</code>, <code>rentech_ai_veto.py</code>, <code>rentech_backtest.py</code>; issue #216 and its audit and v2 comments; <code>backtest_proof.json</code> and the <code>fvt-paper</code> branch. General finance background is from memory and not re-cited here. This is an explainer, not investment advice.</p>
+</footer>
+</div>
+</body>
+</html>
