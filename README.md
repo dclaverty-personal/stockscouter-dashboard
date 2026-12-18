@@ -15,6 +15,7 @@ Direct URL: https://dclaverty-personal.github.io/stockscouter-dashboard/
 - [Capital Flow · CF-v2 through CF-v5, daily reviews and trade history](https://dclaverty-personal.github.io/stockscouter-dashboard/?view=cf)
 - [Moomoo Strategy Lab & Breakout Bot (ORB)](https://dclaverty-personal.github.io/stockscouter-dashboard/#labsec)
 - [📈 TradingView Strategy Lab & Paper Tracker](https://dclaverty-personal.github.io/stockscouter-dashboard/tradingview.html)
+- [🛡️ Margin of Safety (Graham value watchlist)](https://dclaverty-personal.github.io/stockscouter-dashboard/value.html)
 
 ---
 

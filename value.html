@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Margin of Safety</title>
+<style>
+:root{
+  --bg:#f5f7fb;--card:#ffffff;--fg:#111827;--mut:#64748b;--line:#e2e8f0;
+  --pos:#0f7a3d;--posbg:#ecfdf3;--neg:#c0262d;--negbg:#fef2f2;--warn:#b45309;--warnbg:#fffbeb;
+  --c1:#2563eb;--c2:#7c3aed;--c3:#0d9488;--pill:#eef2ff;--pillfg:#3730a3;
+  --bt-screen:#257de0;--bt-r1000:#f47230;--bt-oos:rgba(100,116,139,.10);--bt-grid:rgba(100,116,139,.18);
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b0f17;--card:#121826;--fg:#e5e7eb;--mut:#8b95a5;--line:#1f2937;
+  --pos:#34d399;--posbg:#06291d;--neg:#f87171;--negbg:#2d1216;--warn:#fbbf24;--warnbg:#2c2008;
+  --c1:#60a5fa;--c2:#a78bfa;--c3:#2dd4bf;--pill:#1e293b;--pillfg:#93c5fd;
+  --bt-screen:#338ced;--bt-r1000:#e76624;--bt-oos:rgba(148,163,184,.12);--bt-grid:rgba(148,163,184,.16);
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 44px}
+h1{font-size:21px;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:26px 0 9px}
+.sub{color:var(--mut);font-size:12.5px;margin:0 0 14px}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.nav a{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;text-decoration:none;color:var(--fg);background:var(--card);border:1px solid var(--line)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.tile .lbl{display:block;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.tile .val{display:block;font-size:20px;font-weight:700;margin-top:3px}
+.tile .det{display:block;font-size:11.5px;color:var(--mut);margin-top:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);font-size:12.5px}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+th{color:var(--mut);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.03em;background:var(--bg)}
+th:first-child{background:var(--bg)}
+tr:last-child td{border-bottom:0}
+tr.eroding td{background:var(--warnbg)}
+tr.eroding td:first-child{background:var(--warnbg);box-shadow:inset 4px 0 0 var(--warn)}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.mut{color:var(--mut)}.warn{color:var(--warn)}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--pill);color:var(--pillfg);white-space:normal}
+.badge.onsale{background:var(--posbg);color:var(--pos)}
+.badge.watch{background:var(--pill);color:var(--pillfg)}
+.badge.eroding{background:var(--warnbg);color:var(--warn);border:1px solid var(--warn)}
+.badge.closed{background:var(--negbg);color:var(--neg)}
+.badge.example{background:var(--bg);color:var(--mut);border:1px dashed var(--mut)}
+.callout{border-left:4px solid var(--c3);background:var(--card);border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0 10px 10px 0;padding:12px 14px;margin-bottom:12px;font-size:13px}
+.callout.moat{border-left-color:var(--warn)}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.pillbtn{font-family:inherit;font-size:11.5px;line-height:1.2;font-weight:600;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mut);cursor:pointer}
+.pillbtn.on{color:var(--fg);border-color:currentColor}
+.detail{border-left:4px solid var(--line)}
+.detail.onsale{border-left-color:var(--pos)}
+.detail.eroding{border-left-color:var(--warn);background:var(--warnbg)}
+.detail h3{margin:0 0 6px;font-size:15px}
+.detail p{margin:6px 0;font-size:13px}
+ul.notes{margin:6px 0 0;padding-left:18px;font-size:12.5px;color:var(--mut)}
+ul.notes li{margin:4px 0}
+footer{margin:28px 0 8px;color:var(--mut);font-size:12px;border-top:1px solid var(--line);padding-top:14px}
+a{color:var(--c1)}
+.lockbox{max-width:440px;margin:40px auto;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.lockbox h3{margin:0 0 6px;font-size:16px}
+.lockbox p{margin:0 0 14px;color:var(--mut);font-size:13px}
+.lockbox input[type=password]{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font-family:inherit;font-size:16px;margin-bottom:10px}
+.lockbox label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);margin-bottom:14px}
+.lockbox button{width:100%;padding:10px;border-radius:8px;border:1px solid var(--c1);background:var(--c1);color:#fff;font-family:inherit;font-weight:600;font-size:13px;cursor:pointer}
+.banner{border:1px solid var(--warn);background:var(--warnbg);color:var(--warn);border-radius:10px;padding:12px 14px;margin-bottom:12px;font-size:13px}
+.bt-verdict{border-left:4px solid var(--neg);font-size:14px}
+.bt-verdict b.v{font-weight:800}
+.bt-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:0 0 8px}
+.bt-legend i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+.bt-chart{position:relative;width:100%;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.bt-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.bt-tip{position:absolute;top:6px;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:12px;line-height:1.5;box-shadow:0 2px 8px rgba(0,0,0,.18);white-space:nowrap;z-index:2}
+.bt-tip .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.bt-wide td:first-child{font-weight:600}
+#bt-years{white-space:normal}
+#bt-years th,#bt-years td{padding:8px 8px}
+#bt-years td:nth-child(2) .bt-mark{display:inline-block}
+.bt-mark{font-size:10px;margin-left:4px}
+#bt-body{display:none}
+.err{color:var(--neg);font-size:12px;margin-top:8px;min-height:16px}
+</style></head><body><main>
+<h1>🛡️ Margin of Safety</h1>
+<p class="sub" id="sub">Conservative intrinsic value vs price — Graham, <i>The Intelligent Investor</i> ch. 8 &amp; 20. Loading…</p>
+<nav class="nav"><a href="./index.html">← Main dashboard</a><a href="./rentech.html">⚡ RenTech</a><a href="./tradingview.html">📈 TradingView Lab</a><a href="./dca.html">📅 Start-Month Backtest</a><a href="./questrade.html">🔒 Questrade RRSP</a><a href="#list">Watchlist</a><a href="#details">Thesis &amp; moat</a><a href="#how">How it works</a><a href="#backtest">Backtest</a></nav>
+
+<div id="lock"></div>
+<div id="app" style="display:none">
+<div class="tiles" id="tiles"></div>
+<div class="banner" id="noprice" style="display:none"></div>
+<div class="callout" id="rule"></div>
+<div class="callout moat"><b>⚠ Moat check first (issue #262):</b> don't fall for SaaS where AI eats the moat. A name whose moat is eroding — high AI-disruption exposure on a seat-based UI, rather than a durable system-of-record / data / regulatory / network moat — is flagged <b>moat-eroding</b> and can never read “on sale” on discount alone: the discount may be deserved.</div>
+
+<h2 id="list">Watchlist — margin = (fair value − price) ÷ fair value</h2>
+<div class="filters" id="filters"></div>
+<div class="wrap"><table id="tbl"></table></div>
+<p class="mut" style="font-size:12px">“Entry ≤” is the price at the entry margin (25%, or 30% for mixed-moat names) to fair value. “Upside to fair” (fair ÷ price − 1) is shown separately — it is not the margin. “Margin vs low” repeats the margin against the low end of the fair-value range, as a sensitivity check.</p>
+
+<h2 id="details">Thesis, risks &amp; moat durability</h2>
+<div id="cards"></div>
+
+<h2 id="how">How it works</h2>
+<div class="card"><ul class="notes">
+<li><b>On sale</b> requires margin ≥ entry gate (25%, 30% mixed moat), a moat that is not eroding, <b>and</b> no status gate (declining earnings base, failed financial cross-check, regulatory binary). Gated names stay <b>Watch</b> however large the discount. <b>Watch</b> is a discount short of the gate or gated. <b>Closed</b> means price has reached fair value — the discount has closed, so it is an exit-review signal, not a buy.</li>
+<li>Fair values are <b>computed by the automated screener</b> (<code>scripts/value_screener.py</code>: SEC EDGAR filings, normalized EPS x capped multiple vs owner-FCF cap rate, quality gates, moat/AI-disruption heuristic) into <code>data/value_watchlist.json</code> with inputs shown per name. Prices refresh inside the existing dashboard publish. Formula values are a screen, not a reviewed valuation — verify filings before acting.</li>
+<li>Check the dates before acting. <b>Screened</b> is when the formula last ran (flagged stale after 60 days, because fair values do not refresh with prices); <b>data through</b> is the newest filing period used (latest quarter in trailing EPS, else the fiscal year-end); <b>FY end</b> is the last annual report. A fresh screen on December year-end names still rests on the latest filed quarters, not a year-old annual.</li>
+<li>Graham's point (ch. 20) is that the margin protects against being wrong about value; it does not make a wrong value right, and it does not rescue an eroding moat.</li>
+</ul></div>
+</div>
+
+<section id="backtest" style="display:none">
+<h2>Backtest: does this screen beat SPY?</h2>
+<div class="card mut" id="bt-msg" style="display:none"></div>
+<div id="bt-body">
+<div class="callout bt-verdict" id="bt-verdict"></div>
+<div class="tiles" id="bt-tiles"></div>
+<div class="card">
+<div class="bt-legend" id="bt-legend"></div>
+<div class="bt-chart" id="bt-chart"></div>
+</div>
+<div class="wrap"><table id="bt-years" class="bt-wide"></table></div>
+<div class="wrap"><table id="bt-table" class="bt-wide"></table></div>
+<p class="mut" id="bt-foot" style="font-size:12px"></p>
+</div>
+</section>
+<footer>Learning / paper-tracking tool, not investment advice and not a recommendation to buy or sell anything. Fair values are estimates that go stale; prices are delayed market quotes. <span id="gen"></span></footer>
+</main>
+<script>
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money = (v, ccy) => v == null ? '—' : (ccy === 'CAD' ? 'C$' : ccy === 'USD' ? '$' : esc(ccy) + ' ') + Number(v).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const pct = v => v == null ? '—' : (v * 100).toFixed(1) + '%';
+const STATUS = {
+  'on-sale': ['onsale', '🟢 ON SALE'],
+  'watch': ['watch', '👀 WATCH — not on sale'],
+  'moat-eroding': ['eroding', '⚠ MOAT-ERODING — discount may be deserved'],
+  'closed': ['closed', '🔴 CLOSED — discount gone, exit review'],
+  'no-price': ['watch', '⚪ NO PRICE'],
+};
+let DATA = null, FILTER = 'all';
+const LOCAL_PREVIEW = location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]', '::1'].includes(location.hostname);
+
+// Data is an encrypted bundle (same passphrase and format as the main dashboard; PBKDF2-SHA256 + AES-256-GCM).
+const LS_PASS = 'ss_dash_pass_v1', LS_PASS_QT = 'qt_action_pass_v1';
+const b64 = b => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+async function decryptEnvelope(env, pass){
+  const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:b64(env.salt), iterations:Number(env.iter || 600000), hash:'SHA-256'},
+    km, {name:'AES-GCM', length:256}, false, ['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(env.iv)}, key, b64(env.ct))));
+}
+function status(html){ document.getElementById('lock').innerHTML = `<div class="card">${html}</div>`; }
+function show(d, pass){
+  DATA = d;
+  document.getElementById('backtest').style.display = '';
+  loadBacktest(pass);
+  document.getElementById('lock').innerHTML = ''; document.getElementById('app').style.display = '';
+  try { render(); }
+  catch (e) { status(`<b class="neg">The data loaded but the page couldn't draw it:</b> <code>${esc(e && e.message || e)}</code>. Please send a screenshot of this.`); }
+}
+function lockForm(env){
+  const box = document.getElementById('lock');
+  box.innerHTML = `<form class="lockbox" id="uf"><h3>🔒 Unlock</h3><p>Same passphrase as the main dashboard.</p>
+    <input type="password" id="pw" placeholder="Dashboard passphrase" autocomplete="current-password" required>
+    <label><input type="checkbox" id="rem" checked> Remember on this browser</label><button id="ub" type="submit">Unlock</button><div class="err" id="er"></div></form>`;
+  document.getElementById('uf').onsubmit = async e => { e.preventDefault();
+    const pass = document.getElementById('pw').value.trim(), ub = document.getElementById('ub'); ub.disabled = true; ub.textContent = 'Decrypting…';
+    let d = null; try { d = await decryptEnvelope(env, pass); } catch {}
+    if (!d) { document.getElementById('er').textContent = 'Wrong passphrase.'; ub.disabled = false; ub.textContent = 'Unlock'; return; }
+    try { if (document.getElementById('rem').checked) localStorage.setItem(LS_PASS, pass); } catch {}
+    show(d, pass); };
+}
+(async () => {
+  status('<span class="mut">Loading data…</span>');
+  try {
+    const resp = await fetch('./data/value.enc.json?t=' + Date.now(), {cache:'no-store'});
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const env = await resp.json();
+    let saved = null; try { saved = localStorage.getItem(LS_PASS) || localStorage.getItem(LS_PASS_QT); } catch {}
+    if (saved) {
+      status('<span class="mut">Decrypting with your saved passphrase…</span>');
+      let d = null; try { d = await decryptEnvelope(env, saved); } catch {}
+      if (d) return show(d, saved);
+      lockForm(env); document.getElementById('er').textContent = 'Your saved passphrase did not open this page; please enter it again.';
+      return;
+    }
+    lockForm(env);
+  } catch (e) {
+    // Local preview only: plaintext copy written by DASHBOARD_PLAINTEXT=1.
+    // Never attempted on the published site (https origin): only localhost / file.
+    if (LOCAL_PREVIEW) { try { const r = await fetch('./data/value.json'); if (r.ok) return show(await r.json(), null); } catch {} }
+    status(`<b class="neg">Couldn't load the data file</b> (<code>${esc(e && e.message || e)}</code>). Try reloading; if it stays, send a screenshot.`);
+  }
+})();
+
+function badge(it){
+  const [cls, label] = STATUS[it.status] || STATUS['no-price'];
+  return `<span class="badge ${cls}">${label}</span>` + (it.example ? ' <span class="badge example">EXAMPLE</span>' : '');
+}
+function moatCell(it){
+  const bits = [];
+  if (it.ai_disruption_exposure) bits.push('AI: ' + esc(it.ai_disruption_exposure));
+  if (it.moat_type) bits.push(esc(it.moat_type));
+  if (!bits.length) return '<span class="mut">not assessed</span>';
+  return (it.moat_eroding ? '<span class="warn"><b>⚠ eroding</b></span><br>' : '') + bits.join(' · ');
+}
+const STALE_SCREEN_DAYS = 60, STALE_VALUED_DAYS = 180;
+const ageDays = d => Math.floor((Date.now() - Date.parse(d)) / 86400000);
+// Age the screen (when the formula last ran), not the fiscal year-end: a
+// fresh screen of December year-end names still rests on filed quarters.
+function isStale(it){
+  if (it.screened_on) return ageDays(it.screened_on) > STALE_SCREEN_DAYS;
+  return !!it.valued_on && ageDays(it.valued_on) > STALE_VALUED_DAYS;
+}
+// Informational flags never cap status (screener INFORMATIONAL_FLAGS, empty
+// today). preferred-assumed-zero caps financials: preferred was not verified.
+const INFO_FLAGS = ['roe-equity-basis-latest'];
+const PREFERRED_NOTE = 'capped at watch: preferred stock not verified (no preferred tag and no reported zero)';
+// preferred-assumed-zero is explained by its own Note line, so it is not repeated under Status gates.
+function gateFlags(it){ return (it.gate_flags || []).filter(f => !INFO_FLAGS.includes(f) && f !== 'preferred-assumed-zero'); }
+function infoFlags(it){ return (it.gate_flags || []).filter(f => INFO_FLAGS.includes(f)); }
+function staleNote(it){
+  const through = it.data_through || it.valued_on;
+  if (!through && !it.screened_on) return '<span class="warn">not valued — illustrative</span>';
+  const bits = [];
+  if (it.screened_on) bits.push('screened ' + esc(it.screened_on));
+  if (through) bits.push('data thru ' + esc(through));
+  if (it.latest_fiscal_end && it.latest_fiscal_end !== through) bits.push('FY end ' + esc(it.latest_fiscal_end));
+  const base = it.screened_on || through;
+  return bits.join('<br>') + (isStale(it) ? `<br><span class="warn">(${ageDays(base)}d old — re-run screen)</span>` : '');
+}
+function render(){
+  const items = DATA.items || [], counts = DATA.counts || {};
+  document.getElementById('sub').innerHTML =
+    `Conservative intrinsic value vs price — Graham ch. 8 &amp; 20. Entry gate: margin ≥ ${pct(DATA.entry_margin == null ? 0.25 : DATA.entry_margin)} and moat not eroding. Prices refreshed ${esc(DATA.updated || '')}.`;
+  document.getElementById('gen').textContent = DATA.updated ? 'Data updated ' + DATA.updated + '.' : '';
+  const gate = pct(DATA.entry_margin == null ? 0.25 : DATA.entry_margin);
+  const tiles = [
+    ['🟢 On sale', counts['on-sale'] || 0, `margin ≥ entry gate (${gate}; 30% mixed moat), moat intact, no status gate`],
+    ['👀 Watch', counts['watch'] || 0, 'discount, but under the entry gate or gated'],
+    ['⚠ Moat-eroding', counts['moat-eroding'] || 0, 'discount may be deserved'],
+    ['🔴 Closed', counts['closed'] || 0, 'price ≥ fair value — exit review'],
+  ];
+  const priced = items.filter(i => i.price != null).length;
+  const nb = document.getElementById('noprice');
+  nb.style.display = items.length && !priced ? '' : 'none';
+  nb.innerHTML = items.length && !priced ? '<b>⚠ Prices unavailable.</b> No row has a quote right now (price feed outage or an offline build), so no margin or status below can be trusted. This is not a “nothing is on sale” reading; check again after the next refresh.' : '';
+  document.getElementById('tiles').innerHTML = tiles.map(t =>
+    `<div class="tile"><span class="lbl">${t[0]}</span><span class="val">${t[1]}</span><span class="det">${t[2]}</span></div>`).join('');
+  const onSale = items.filter(i => i.status === 'on-sale');
+  document.getElementById('rule').style.display = items.length && !priced ? 'none' : '';
+  document.getElementById('rule').innerHTML = onSale.length
+    ? `<b>${onSale.length} name${onSale.length > 1 ? 's' : ''} on sale:</b> ` + onSale.map(i => `${esc(i.symbol)} at ${pct(i.margin)} margin`).join(', ') + '. Verify the fair value and moat are still current before acting.'
+    : '<b>Nothing is on sale right now.</b> That is the normal state of a Graham list — the margin gate is meant to say no most of the time.';
+  const filters = [['all', 'All'], ['on-sale', '🟢 On sale'], ['watch', '👀 Watch'], ['moat-eroding', '⚠ Moat-eroding'], ['closed', '🔴 Closed']];
+  document.getElementById('filters').innerHTML = filters.map(f =>
+    `<button class="pillbtn${FILTER === f[0] ? ' on' : ''}" data-f="${f[0]}">${f[1]}</button>`).join('');
+  document.querySelectorAll('#filters .pillbtn').forEach(b => b.onclick = () => { FILTER = b.dataset.f; render(); });
+  const shown = FILTER === 'all' ? items : items.filter(i => i.status === FILTER);
+  const head = '<tr><th>Name</th><th>Price</th><th>Fair value (range)</th><th>Margin</th><th>Margin vs low</th><th>Entry ≤</th><th>Upside to fair</th><th>Status</th><th>Moat durability</th><th>Screened / data</th></tr>';
+  document.getElementById('tbl').innerHTML = head + (shown.length ? shown.map(it => `
+    <tr class="${it.moat_eroding ? 'eroding' : ''}">
+      <td><b>${esc(it.symbol)}</b><br><span class="mut">${esc(it.name)}</span></td>
+      <td>${money(it.price, it.currency)}${it.price_as_of ? `<br><span class="mut">${esc(it.price_as_of.slice(0, 10))}</span>` : ''}</td>
+      <td><b>${money(it.fair_value, it.currency)}</b>${it.fair_value_low != null || it.fair_value_high != null ? `<br><span class="mut">${money(it.fair_value_low, it.currency)} – ${money(it.fair_value_high, it.currency)}</span>` : ''}</td>
+      <td class="${it.margin == null ? '' : it.status === 'on-sale' ? 'pos' : it.margin <= 0 ? 'neg' : ''}"><b>${pct(it.margin)}</b></td>
+      <td>${pct(it.margin_low)}</td>
+      <td>${money(it.entry_price, it.currency)}</td>
+      <td>${pct(it.upside)}</td>
+      <td style="text-align:left">${badge(it)}</td>
+      <td style="text-align:left">${moatCell(it)}</td>
+      <td>${staleNote(it)}</td>
+    </tr>`).join('') : '<tr><td colspan="10" class="mut">No names in this bucket.</td></tr>');
+  document.getElementById('cards').innerHTML = shown.map(it => `
+    <div class="card detail ${it.moat_eroding ? 'eroding' : it.status === 'on-sale' ? 'onsale' : ''}">
+      <h3>${esc(it.symbol)} — ${esc(it.name)} ${badge(it)}</h3>
+      <p><b>Price ${money(it.price, it.currency)}</b> vs fair ${money(it.fair_value, it.currency)} · margin <b>${pct(it.margin)}</b> · entry ≤ ${money(it.entry_price, it.currency)} · ${staleNote(it).replace(/<br>/g, ' · ')}${it.source ? ' · ' + esc(it.source) : ''}</p>
+      ${gateFlags(it).length ? `<p><b>Status gates:</b> ${esc(gateFlags(it).join(', '))} — capped at watch, not on sale.</p>` : ''}
+      ${(it.gate_flags || []).includes('preferred-assumed-zero') ? `<p><b>Note:</b> ${PREFERRED_NOTE}.</p>` : ''}
+      ${infoFlags(it).length ? `<p><b>Notes:</b> ${esc(infoFlags(it).join(', '))} (informational, no status cap).</p>` : ''}
+      ${it.thesis ? `<p><b>Thesis:</b> ${esc(it.thesis)}</p>` : ''}
+      ${it.risks ? `<p><b>Risks:</b> ${esc(it.risks)}</p>` : ''}
+      <p><b>Moat durability:</b> ${moatCell(it)}${it.moat_notes ? ' — ' + esc(it.moat_notes) : ''}</p>
+    </div>`).join('') || '<div class="card mut">No names in this bucket.</div>';
+}
+
+// ---- Backtest panel (#264): encrypted bundle, same passphrase as the watchlist; loaded after unlock ----
+const BT = {d: null, geo: null};
+const btPct = (v, dp) => v == null ? '—' : (v < 0 ? '\u2212' : '') + Math.abs(v * 100).toFixed(dp == null ? 1 : dp) + '%';
+const btUsd = v => '$' + Number(v).toFixed(2);
+async function loadBacktest(pass){
+  const msg = document.getElementById('bt-msg');
+  try {
+    let d = null;
+    try {
+      const r = await fetch('./data/value_backtest.enc.json?t=' + Date.now(), {cache: 'no-store'});
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      d = await decryptEnvelope(await r.json(), pass);
+    } catch (e) {
+      // Local preview only (DASHBOARD_PLAINTEXT=1 copy); never attempted on the published https site.
+      if (!LOCAL_PREVIEW) throw e;
+      const r = await fetch('./data/value_backtest.json'); if (!r.ok) throw e; d = await r.json();
+    }
+    BT.d = d;
+    renderBacktest();
+    document.getElementById('bt-body').style.display = 'block';
+    drawChart();
+  } catch (e) {
+    document.getElementById('bt-body').style.display = 'none';
+    msg.style.display = ''; msg.textContent = 'Backtest data not published yet.';
+  }
+}
+function renderBacktest(){
+  const d = BT.d, T = d.table, P = T.PRIMARY, S = T.SPY, L = d.labels;
+  const y0 = d.period.full_start.slice(0, 4), y1 = d.period.full_end.slice(0, 4);
+  const fail = d.verdict !== 'PASS';
+  document.getElementById('bt-verdict').style.borderLeftColor = fail ? 'var(--neg)' : 'var(--pos)';
+  document.getElementById('bt-verdict').innerHTML =
+    `Historical test (point-in-time S&amp;P 500, ${esc(y0)}\u2013${esc(y1)}, after costs): <b class="v ${fail ? 'neg' : 'pos'}">${esc(d.verdict)}</b>. ` +
+    `The screen returned ${btPct(P.full_cagr)}/yr vs SPY ${btPct(S.full_cagr)}, with a ${btPct(P.full_maxdd, 0)} worst drop. ` +
+    `Treat this list as research leads, not buy signals.`;
+  const tile = (lbl, a, b, extra) => {
+    const worse = a < b;
+    return `<div class="tile"><span class="lbl">${lbl}</span><span class="val ${worse ? 'neg' : 'pos'}">${worse ? '\u25BC ' : '\u25B2 '}${btPct(a)}</span>` +
+      `<span class="det">vs SPY ${btPct(b)} \u00B7 ${worse ? 'behind' : 'ahead'} by ${(Math.abs(a - b) * 100).toFixed(1)} pts${extra}</span></div>`;
+  };
+  document.getElementById('bt-tiles').innerHTML =
+    tile('Screen CAGR, full period', P.full_cagr, S.full_cagr, '') +
+    tile(`Screen CAGR, out of sample (${esc(d.period.oos_start.slice(0, 4))}+)`, P.oos_cagr, S.oos_cagr, ' \u00B7 short window, one regime');
+  document.getElementById('bt-legend').innerHTML =
+    `<span><i style="border-color:var(--bt-screen)"></i>${esc(L.PRIMARY)}</span>` +
+    `<span><i style="border-color:var(--bt-r1000)"></i>${esc(L.S5)}</span>` +
+    `<span><i style="border-top-style:dashed;border-color:var(--mut)"></i>${esc(L.SPY)}</span>`;
+  const rows = d.years || [];
+  const yh = '<tr><th>Year</th><th>Screen</th><th>Russell 1000</th><th>SPY</th></tr>';
+  document.getElementById('bt-years').innerHTML = yh + rows.map(y => {
+    const beat = y.PRIMARY != null && y.SPY != null && y.PRIMARY > y.SPY;
+    return `<tr><td>${y.year}</td><td class="${beat ? 'pos' : 'neg'}"><b>${btPct(y.PRIMARY)}</b>` +
+      `<span class="bt-mark" title="${beat ? 'beat SPY' : 'trailed SPY'}">${beat ? '\u25B2 beat' : '\u25BC trailed'}</span></td>` +
+      `<td>${btPct(y.S5)}</td><td>${btPct(y.SPY)}</td></tr>`;
+  }).join('');
+  const names = v => v == null ? '—' : v.toFixed(1);
+  const order = ['PRIMARY', 'S5', 'SPY', 'EW_SP500'].filter(k => T[k]);
+  document.getElementById('bt-table').innerHTML =
+    '<tr><th>Variant</th><th>CAGR (full)</th><th>Sharpe (full)</th><th>Max drop (full)</th><th>CAGR (OOS)</th><th>Sharpe (OOS)</th><th>Max drop (OOS)</th><th>Avg names held</th></tr>' +
+    order.map(k => { const t = T[k]; return `<tr><td>${esc(L[k] || k)}</td><td>${btPct(t.full_cagr)}</td><td>${t.full_sharpe.toFixed(2)}</td><td>${btPct(t.full_maxdd)}</td>` +
+      `<td>${btPct(t.oos_cagr)}</td><td>${t.oos_sharpe.toFixed(2)}</td><td>${btPct(t.oos_maxdd)}</td><td>${t.avg_names_full == null ? '—' : names(t.avg_names_full) + ' / ' + names(t.avg_names_oos)}</td></tr>`; }).join('');
+  document.getElementById('bt-foot').innerHTML =
+    `Variants tested: the screen as specified (S&amp;P 500), four sensitivity variants (S1\u2013S4) and a Russell 1000 version (S5), all pre-registered in <a href="${esc(d.issue_url)}">issue #264</a>. ` +
+    `Out of sample starts ${esc(d.oos_start_month)}. Past performance; formula values, not reviewed valuations. Average names held is full period / out of sample. Generated ${esc(d.generated)}.`;
+}
+function drawChart(){
+  const d = BT.d; if (!d || !d.growth || d.growth.length < 2) return;
+  const box = document.getElementById('bt-chart');
+  const W = Math.max(280, Math.floor(box.clientWidth || 600)), narrow = W < 520;
+  const H = narrow ? 250 : 340, m = {l: 38, r: narrow ? 46 : 132, t: 12, b: 24};
+  const g = d.growth, n = g.length, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const KEYS = ['PRIMARY', 'S5', 'SPY'];
+  const STY = {PRIMARY: 'stroke:var(--bt-screen)', S5: 'stroke:var(--bt-r1000)', SPY: 'stroke:var(--mut);stroke-dasharray:5 4'};
+  const FILL = {PRIMARY: 'var(--bt-screen)', S5: 'var(--bt-r1000)', SPY: 'var(--mut)'};
+  const SHORT = {PRIMARY: 'Screen', S5: 'Russell 1000', SPY: 'SPY'};
+  let lo = Infinity, hi = -Infinity;
+  g.forEach(p => KEYS.forEach(k => { lo = Math.min(lo, p[k]); hi = Math.max(hi, p[k]); }));
+  const l0 = Math.floor(Math.log10(lo * 0.95) * 10) / 10, l1 = Math.ceil(Math.log10(hi * 1.05) * 10) / 10;
+  const X = i => m.l + iw * i / (n - 1), Y = v => m.t + ih * (1 - (Math.log10(v) - l0) / (l1 - l0));
+  const ticks = [0.25, 0.5, 1, 2, 3, 5, 10, 20].filter(t => Math.log10(t) >= l0 && Math.log10(t) <= l1);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Growth of $1, log scale: ${KEYS.map(k => SHORT[k] + ' ' + btUsd(g[n - 1][k])).join(', ')}">`;
+  const oi = g.findIndex(p => p.d >= d.oos_start_month);
+  if (oi > 0) {
+    svg += `<rect x="${X(oi).toFixed(1)}" y="${m.t}" width="${(m.l + iw - X(oi)).toFixed(1)}" height="${ih}" style="fill:var(--bt-oos)"/>` +
+      `<text x="${(X(oi) + 5).toFixed(1)}" y="${m.t + ih - 6}" font-size="10" style="fill:var(--mut)">out of sample</text>`;
+  }
+  ticks.forEach(t => { const y = Y(t).toFixed(1);
+    svg += `<line x1="${m.l}" x2="${m.l + iw}" y1="${y}" y2="${y}" style="stroke:var(--bt-grid)" stroke-width="1"/>` +
+      `<text x="${m.l - 6}" y="${(+y + 3.5).toFixed(1)}" font-size="10" text-anchor="end" style="fill:var(--mut)">$${t}</text>`; });
+  let lastY = -1;
+  g.forEach((p, i) => { const yr = p.d.slice(0, 4);
+    if (p.d.endsWith('-01') && yr !== lastY && +yr % (narrow ? 5 : 3) === 0) {
+      lastY = yr; svg += `<text x="${X(i).toFixed(1)}" y="${H - 7}" font-size="10" text-anchor="middle" style="fill:var(--mut)">${yr}</text>`; } });
+  KEYS.slice().reverse().forEach(k => {
+    svg += `<polyline fill="none" stroke-width="2" stroke-linejoin="round" style="${STY[k]}" points="${g.map((p, i) => X(i).toFixed(1) + ',' + Y(p[k]).toFixed(1)).join(' ')}"/>`; });
+  // direct labels at line ends, nudged apart
+  const gap = 14, lab = KEYS.map(k => ({k, y: Y(g[n - 1][k])})).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < lab.length; i++) if (lab[i].y - lab[i - 1].y < gap) lab[i].y = lab[i - 1].y + gap;
+  const over = lab[lab.length - 1].y - (m.t + ih); if (over > 0) lab.forEach(l => l.y -= over);
+  lab.forEach(l => { const ey = Y(g[n - 1][l.k]);
+    svg += `<circle cx="${(m.l + iw).toFixed(1)}" cy="${ey.toFixed(1)}" r="3" style="fill:${FILL[l.k]}"/>` +
+      `<text x="${m.l + iw + 8}" y="${(l.y + 3.5).toFixed(1)}" font-size="11" style="fill:var(--fg)"><tspan font-weight="700">${narrow ? btUsd(g[n - 1][l.k]) : SHORT[l.k]}</tspan>${narrow ? '' : ' ' + btUsd(g[n - 1][l.k])}</text>`; });
+  svg += `<g id="bt-cross" style="display:none"><line id="bt-xl" y1="${m.t}" y2="${m.t + ih}" style="stroke:var(--mut)" stroke-width="1"/>` +
+    KEYS.map(k => `<circle id="bt-dot-${k}" r="3.5" style="fill:${FILL[k]};stroke:var(--card)" stroke-width="1.5"/>`).join('') + '</g>' +
+    `<rect id="bt-hit" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/></svg><div class="bt-tip" id="bt-tip" style="display:none"></div>`;
+  box.innerHTML = svg;
+  BT.geo = {X, Y, n, m, iw, W};
+  const hit = document.getElementById('bt-hit'), cross = document.getElementById('bt-cross'), tip = document.getElementById('bt-tip');
+  const move = ev => {
+    const r = box.getBoundingClientRect(), px = (ev.clientX - r.left) * (W / r.width);
+    const i = Math.max(0, Math.min(n - 1, Math.round((px - m.l) / iw * (n - 1)))), p = g[i], x = X(i);
+    cross.style.display = ''; document.getElementById('bt-xl').setAttribute('x1', x); document.getElementById('bt-xl').setAttribute('x2', x);
+    KEYS.forEach(k => { const c = document.getElementById('bt-dot-' + k); c.setAttribute('cx', x); c.setAttribute('cy', Y(p[k])); });
+    tip.innerHTML = `<b>${esc(p.d)}</b>` + KEYS.map(k => `<br><span class="dot" style="background:${FILL[k]}"></span>${SHORT[k]} ${btUsd(p[k])}`).join('');
+    tip.style.display = '';
+    const sx = x * (r.width / W), tw = tip.offsetWidth;
+    tip.style.left = Math.max(0, Math.min(r.width - tw, sx + 12 + tw > r.width ? sx - 12 - tw : sx + 12)) + 'px';
+  };
+  const leave = () => { cross.style.display = 'none'; tip.style.display = 'none'; };
+  hit.addEventListener('pointermove', move); hit.addEventListener('pointerdown', move);
+  hit.addEventListener('pointerleave', leave); hit.addEventListener('pointercancel', leave);
+}
+let btResizeW = 0;
+window.addEventListener('resize', () => { const w = (document.getElementById('bt-chart') || {}).clientWidth; if (BT.d && w && w !== btResizeW) { btResizeW = w; drawChart(); } });
+</script>
+</main></body></html>
