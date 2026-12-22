@@ -59,7 +59,8 @@ p{margin:0 0 14px;max-width:68ch}
 .card p:last-child{margin-bottom:0}
 .card .rule{font:13px/1.5 var(--mono);color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;margin:8px 0 0}
 .analogy{font-style:italic;color:var(--muted)}
-.diagram{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:18px 0;overflow-x:auto}
+.diagram{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:18px 0}
+.svg-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .diagram figcaption{font:13px/1.5 var(--body);color:var(--muted);margin-top:10px}
 .tbl{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:8px;background:var(--card)}
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -122,6 +123,7 @@ footer{margin-top:60px;padding-top:16px;border-top:1px solid var(--line);font-si
   <div class="toprow">
     <div class="kicker"><a href="./tradingview.html" id="backToLabLink" style="text-decoration:none">← TradingView Strategy Lab</a> · beginner explainer</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="tbtn" href="./tradingview-233.html" id="frvp233Link">#233 FRVP Lab</a>
       <a class="tbtn" href="./index.html" id="mainDashLink">Main Dashboard</a>
       <a class="tbtn" href="./rentech-explained.html" id="rentechGuideLink">RenTech Guide</a>
       <button class="tbtn" type="button" id="themeToggleBtn" aria-label="Toggle light or dark theme">◐ Theme</button>
@@ -227,6 +229,7 @@ footer{margin-top:60px;padding-top:16px;border-top:1px solid var(--line);font-si
 <p>Pictures beat formulas. Here is what a textbook <b>Upper-Third → Long Breakout</b> day looks like from midnight to 3:30 PM ET:</p>
 
 <figure class="diagram">
+  <div class="svg-scroll">
   <svg viewBox="0 0 820 360" style="width:100%;height:auto;display:block;min-width:560px" role="img" aria-label="Annotated chart of one MNQ trading day showing overnight thirds, 9:30 AM open in top third, 15-minute opening range box, breakout entry, opposite-box stop loss, and 3:30 PM ET time exit">
     <!-- Background Overnight thirds -->
     <rect x="48" y="46" width="252" height="78" fill="var(--good-soft)" opacity="0.88"/>
@@ -293,6 +296,7 @@ footer{margin-top:60px;padding-top:16px;border-top:1px solid var(--line);font-si
     <text x="415" y="334" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--muted)">9:45 AM</text>
     <text x="758" y="334" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--accent)">3:30 PM ET</text>
   </svg>
+  </div>
   <figcaption><b>Why holding until 3:30 PM ET matters:</b> Notice that your downside is fenced in by the 15-minute morning box, while your upside has the entire 5.5-hour US session to run. When Experiment #227 tried closing early at 1:00 PM ET (Run 1), it cut off big afternoon trend days and narrowly failed the exam (OOS Profit Factor 1.27 vs. 1.45 for 3:30 PM).</figcaption>
 </figure>
 
@@ -320,9 +324,10 @@ footer{margin-top:60px;padding-top:16px;border-top:1px solid var(--line);font-si
 </div>
 
 <h2 id="shadows">6 · What are the “Parallel Shadows” (#233 Volume Profile, Tiered 2×/1×, Flip)?</h2>
-<p>When you unlock <a href="./tradingview.html"><code>tradingview.html</code></a>, you will see our main strategy (<b>#230 Frozen Primary</b>) tracked alongside four “shadows.” A <b>shadow</b> is a read-only “what-if” scoreboard calculated on the exact same 1-minute prices without changing a single rule of #230.</p>
+<p>When you unlock <a href="./tradingview.html"><code>tradingview.html</code></a>, you will see our main strategy (<b>#230 Frozen Primary</b>) tracked alongside four “shadows.” A <b>shadow</b> is a read-only “what-if” scoreboard calculated on the exact same 1-minute prices without changing a single rule of #230. You can also inspect every #233 trade since tracking began on the dedicated <a href="./tradingview-233.html"><b>#233 FRVP Strategy Lab page →</b></a>.</p>
 
 <figure class="diagram">
+  <div class="svg-scroll">
   <svg viewBox="0 0 840 215" style="width:100%;height:auto;display:block;min-width:560px" role="img" aria-label="Side-by-side comparison of #230 geometric ruler thirds versus #233 24-bin overnight volume profile 70% value area">
     <!-- Left panel: #230 Geometric Thirds -->
     <rect x="16" y="18" width="390" height="178" rx="6" fill="var(--paper)" stroke="var(--line)"/>
@@ -360,6 +365,7 @@ footer{margin-top:60px;padding-top:16px;border-top:1px solid var(--line);font-si
     <text x="600" y="142" font-family="IBM Plex Sans, sans-serif" font-size="12.5" fill="var(--muted)">• Ignores thin 3 AM spikes;</text>
     <text x="610" y="158" font-family="IBM Plex Sans, sans-serif" font-size="12.5" fill="var(--muted)">had deeper 2020–21 dip</text>
   </svg>
+  </div>
   <figcaption><b>Ruler vs. Crowd Volume:</b> Suppose 99% of overnight trading happened between 21,000 and 21,060, and one lonely trade at 2:30 AM spiked to 21,150. A plain ruler (#230) gets stretched by that spike. A <b>Volume Profile (#233 V1)</b> slices the night into 24 shelves and draws its “skip zone” around the busy shelves where <b>70% of actual contracts changed hands</b> (between <code>ON_VAL</code> and <code>ON_VAH</code>).</figcaption>
 </figure>
 

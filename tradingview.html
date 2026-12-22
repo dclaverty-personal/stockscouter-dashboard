@@ -137,6 +137,7 @@ a{color:var(--c1)}
   </div>
   <div class="actions">
     <a class="btn" id="topGuideBtn" href="./tradingview-explained.html">📖 Beginner Guide</a>
+    <a class="btn" href="./tradingview-233.html">📊 #233 FRVP Page</a>
     <a class="btn" href="./index.html">← Main Dashboard</a>
     <a class="btn" href="./rentech.html">⚡ RenTech Lab</a>
     <a class="btn" href="./questrade.html">🔒 Questrade Action</a>
@@ -159,6 +160,7 @@ a{color:var(--c1)}
     <a href="#sec-overview">Live Summary</a>
     <a href="#sec-growth">$10,000 Growth Chart</a>
     <a href="#sec-frvp">#233 FRVP Shadows</a>
+    <a href="./tradingview-233.html">📊 #233 FRVP Page</a>
     <a href="#sec-rules">Pass Gate &amp; Rules</a>
     <a href="#sec-ledger">Live Daily Ledger</a>
     <a href="#sec-placebo">7.5-Yr Backtest &amp; Coin-Flip Check</a>
@@ -541,7 +543,7 @@ function renderFrvpShadows(live,bt){
   const v1OOS=(fp.v1_on_va||{}).OOS||{},v1Full=(fp.v1_on_va||{}).FULL||{};
   const tdOOS=(fp.tiered_2x1x||{}).OOS||{},tdFull=(fp.tiered_2x1x||{}).FULL||{};
 
-  $('frvpCallout').innerHTML=`<b>Why these two shadows run read-only beside #230:</b> In <a href="https://github.com/dclaverty-personal/stockscouter/issues/233" target="_blank" rel="noopener"><b>#233</b></a>, replacing geometric overnight thirds with the <b>24-bin Overnight 70% Value Area</b> (<code>V1</code>: open &gt; <code>ON_VAH</code> long / &lt; <code>ON_VAL</code> short) lifted OOS PF from <b>1.45 → 1.76</b> (+31.5 vs +20.2 pts/trade) while trading half as often. <b>Tiered 2×/1×</b> trades 2 contracts when both agree and 1 when only #230 fires (a post-hoc hypothesis — judged strictly out-of-sample forward here).`;
+  $('frvpCallout').innerHTML=`<b>Why these two shadows run read-only beside #230:</b> In <a href="https://github.com/dclaverty-personal/stockscouter/issues/233" target="_blank" rel="noopener"><b>#233</b></a>, replacing geometric overnight thirds with the <b>24-bin Overnight 70% Value Area</b> (<code>V1</code>: open &gt; <code>ON_VAH</code> long / &lt; <code>ON_VAL</code> short) lifted OOS PF from <b>1.45 → 1.76</b> (+31.5 vs +20.2 pts/trade) while trading half as often. <b>Tiered 2×/1×</b> trades 2 contracts when both agree and 1 when only #230 fires (a post-hoc hypothesis — judged strictly out-of-sample forward here). <a href="./tradingview-233.html"><b>Open dedicated #233 FRVP trade tracker →</b></a>`;
 
   $('frvpShadowTable').innerHTML=`<table>
     <thead><tr>

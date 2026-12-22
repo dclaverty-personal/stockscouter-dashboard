@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>📊 #233 FRVP Strategy Lab (Overnight 70% Value Area)</title>
+<style>
+:root{
+  --bg:#f5f7fb;--card:#ffffff;--fg:#111827;--mut:#526074;--line:#e2e8f0;
+  --pos:#0f7a3d;--posbg:#ecfdf3;--neg:#c0262d;--negbg:#fef2f2;
+  --warn:#9a4606;--warnbg:#fffbeb;--c1:#2563eb;--on-c1:#ffffff;--c2:#7c3aed;--c3:#0d9488;--c4:#d97706;--c5:#64748b;--c6:#db2777;--c7:#059669;
+  --pill:#eef2ff;--pillfg:#3730a3;--shortbg:#fdf2f8;--shortfg:#be185d;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#0b0f17;--card:#121826;--fg:#e5e7eb;--mut:#94a3b8;--line:#1f2937;
+  --pos:#34d399;--posbg:#06291d;--neg:#f87171;--negbg:#2d1216;
+  --warn:#fbbf24;--warnbg:#2c2008;--c1:#60a5fa;--on-c1:#0b0f17;--c2:#a78bfa;--c3:#2dd4bf;--c4:#fbbf24;--c5:#94a3b8;--c6:#f472b6;--c7:#34d399;
+  --pill:#1e293b;--pillfg:#93c5fd;--shortbg:#3b0f26;--shortfg:#f472b6;color-scheme:dark;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1240px;margin:0 auto;padding:18px 16px 44px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:21px;margin:0;letter-spacing:-.01em}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:24px 0 9px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h3{font-size:13px;margin:12px 0 8px;color:var(--fg)}
+.sub{color:var(--mut);font-size:12.5px;margin:0 0 14px}
+.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:1.2;font-family:inherit;font-weight:600;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);text-decoration:none;cursor:pointer}
+.btn:hover{border-color:var(--c1);color:var(--c1)}
+.btn.primary{background:var(--c1);color:var(--on-c1);border-color:var(--c1)}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.nav a{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;text-decoration:none;color:var(--fg);background:var(--card);border:1px solid var(--line)}
+.nav a:hover{border-color:var(--c1);color:var(--c1)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--pill);color:var(--pillfg)}
+.badge.big{font-size:12px;padding:4px 10px}
+.badge.pass{background:var(--posbg);color:var(--pos)}
+.badge.pending{background:var(--warnbg);color:var(--warn)}
+.badge.fail{background:var(--negbg);color:var(--neg)}
+.badge.short{background:var(--shortbg);color:var(--shortfg)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:10px;margin-bottom:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.tile .lbl{display:block;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.tile .val{display:block;font-size:21px;font-weight:700;margin-top:3px}
+.tile .det{display:block;font-size:11.5px;color:var(--mut);margin-top:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:15px;margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:12px;margin-bottom:12px}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);font-size:12.5px}
+th:first-child,td:first-child,.l{text-align:left}
+th{color:var(--mut);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.03em;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+tr.hl td{background:var(--pill);font-weight:600}
+tr.dim td{opacity:.78}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.mut{color:var(--mut)}.warn{color:var(--warn)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-bottom:8px;color:var(--mut)}
+.leg span{display:inline-flex;align-items:center;gap:5px}
+.leg i{display:inline-block;width:12px;height:3px;border-radius:2px}
+.chart-wrap{position:relative;width:100%;min-height:245px}
+.chart-tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:11.5px;box-shadow:0 6px 18px rgba(0,0,0,.16);display:none;z-index:10;min-width:215px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.pillbtn{font-size:11.5px;line-height:1.2;font-family:inherit;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.pillbtn.active{background:var(--c1);color:var(--on-c1);border-color:var(--c1)}
+.warn-banner{border:1px solid var(--warn);border-left:4px solid var(--warn);background:var(--warnbg);color:var(--fg);border-radius:10px;padding:12px 15px;margin-bottom:14px;font-size:12.5px;line-height:1.5}
+.warn-banner b{color:var(--warn)}
+.callout{border-left:4px solid var(--c3);background:var(--card);border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0 10px 10px 0;padding:12px 14px;margin-bottom:12px;font-size:12.5px}
+.today-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 16px;margin-bottom:14px}
+.today-card.st-live-long{border-color:var(--pos)}
+.today-card.st-live-short{border-color:var(--shortfg)}
+.today-card.st-watch{border-color:var(--c1)}
+.today-card.st-skip{border-color:var(--warn)}
+.today-card.st-stop{border-color:var(--neg)}
+.today-hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.today-title-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.today-headline{font-size:17px;font-weight:700;letter-spacing:-.01em;margin:0}
+.today-meta{font-size:11.5px;color:var(--mut);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.today-detail{font-size:13px;color:var(--mut);margin:0 0 12px;line-height:1.5}
+.today-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-bottom:12px}
+.tm{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.tm .k{display:block;font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.tm .v{display:block;font-size:15.5px;font-weight:700;margin-top:2px}
+.tm .s{display:block;font-size:11px;color:var(--mut);margin-top:1px}
+.va-ruler-wrap{margin:4px 0 10px}
+.va-ruler-lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-bottom:4px;gap:8px;flex-wrap:wrap}
+.va-ruler{position:relative;height:22px;border-radius:999px;background:var(--bg);border:1px solid var(--line);overflow:visible}
+.va-seg{position:absolute;top:0;bottom:0;pointer-events:none}
+.va-seg.lo{background:var(--shortbg);border-radius:999px 0 0 999px}
+.va-seg.va{background:var(--warnbg);border-left:1.5px dashed var(--warn);border-right:1.5px dashed var(--warn)}
+.va-seg.hi{background:var(--posbg);border-radius:0 999px 999px 0}
+.va-box{position:absolute;top:3px;bottom:3px;background:rgba(37,99,235,.22);border:1.5px solid var(--c1);border-radius:4px;pointer-events:none}
+.va-poc{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--warn);transform:translateX(-1px)}
+.va-open{position:absolute;top:-4px;bottom:-4px;width:2.5px;background:var(--fg);transform:translateX(-1.25px)}
+.va-px{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:var(--c3);border:2px solid var(--card);transform:translate(-50%,-50%);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.va-ruler-leg{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mut);margin-top:5px;gap:8px;flex-wrap:wrap}
+.today-shadow{font-size:12px;color:var(--mut);padding-top:9px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.today-shadow b{color:var(--fg)}
+.lockbox{max-width:440px;margin:48px auto;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.lockbox h2{margin:0 0 6px;font-size:16px;text-transform:none;letter-spacing:0;color:var(--fg)}
+.lockbox p{margin:0 0 14px;color:var(--mut);font-size:13px}
+.lockbox input[type=password]{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font-size:15px;font-family:inherit;margin-bottom:10px}
+.lockbox label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);margin-bottom:14px;cursor:pointer}
+.err{color:var(--neg);font-size:12px;margin-top:8px;min-height:16px}
+code{font:11.5px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+footer{margin:28px 0 8px;color:var(--mut);font-size:12px;border-top:1px solid var(--line);padding-top:14px}
+a{color:var(--c1)}
+</style></head><body><main>
+<div class="topbar">
+  <div class="brand">
+    <h1>📊 #233 FRVP Strategy Lab (Overnight 70% Value Area)</h1>
+    <span class="badge pending">PAPER SHADOW · $0 LIVE COST</span>
+    <span class="badge" id="topVerdictBadge">Loading…</span>
+  </div>
+  <div class="actions">
+    <a class="btn" href="./tradingview.html">← #230 TradingView Lab</a>
+    <a class="btn" href="./tradingview-explained.html">📖 Beginner Guide</a>
+    <a class="btn" href="./index.html">← Main Dashboard</a>
+    <a class="btn" href="./value.html">🛡️ Margin of Safety</a>
+    <button class="btn" id="refreshBtn" style="display:none" onclick="loadAndRender()">↻ Refresh</button>
+    <button class="btn" id="lockBtn" style="display:none" onclick="lockDevice()">Lock</button>
+  </div>
+</div>
+<div class="sub" id="metaLine">Loading encrypted TradingView #233 FRVP bundle…</div>
+<div id="lock"></div>
+
+<div id="app" style="display:none">
+  <div class="warn-banner">
+    <b>Read-Only Shadow Tracker (Zero Real Money Risked):</b>
+    Dedicated view for <b>#233 V1 (Overnight 24-bin FRVP 70% Value Area)</b> and <b>#233 Tiered 2×/1× (B0+V1 Agreement)</b> using the exact same collected <code>MNQ=F</code> 1-minute data since tracking started (<b>Dec 7, 2026</b>, <code>$2.70</code>/contract fee+slippage). Primary baseline <b>#230</b> stays 100% frozen on <a href="./tradingview.html"><code>tradingview.html</code></a>.
+  </div>
+
+  <nav class="nav">
+    <a href="#sec-today">Today Live (#233)</a>
+    <a href="#sec-overview">Live KPIs</a>
+    <a href="#sec-growth">$10,000 Growth</a>
+    <a href="#sec-trades">Would-Have-Occurred Trades</a>
+    <a href="#sec-compare">#233 vs #230 Breakdown</a>
+    <a href="#sec-proof">Rules &amp; 7.5-Yr Proof</a>
+  </nav>
+
+  <section id="sec-today">
+    <h2>Today's #233 Live Status <span class="badge" id="todayHeaderBadge">Read-Only · ~20m Refresh</span></h2>
+    <div id="todayPanel"></div>
+  </section>
+
+  <section id="sec-overview">
+    <h2>#233 Forward Paper KPIs (Since Start Date)</h2>
+    <div class="tiles" id="heroTiles"></div>
+  </section>
+
+  <section id="sec-growth">
+    <h2>$10,000 Growth Curve — #233 V1 &amp; Tiered vs. #230 &amp; Nasdaq</h2>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+        <div class="filters" style="margin:0" id="chartModeBtns"></div>
+        <div class="leg" style="margin:0">
+          <span><i style="background:var(--c7)"></i>#233 V1 ON-VA (1 MNQ)</span>
+          <span><i style="background:var(--c6)"></i>#233 Tiered 2×/1× (B0+V1)</span>
+          <span><i style="background:var(--c1)"></i>#230 Baseline (1 MNQ)</span>
+          <span><i style="background:var(--c5)"></i>Buy &amp; Hold MNQ (Dashed)</span>
+        </div>
+      </div>
+      <div class="chart-wrap" id="growthChart"></div>
+    </div>
+    <div class="wrap" id="growthTable"></div>
+  </section>
+
+  <section id="sec-trades">
+    <h2>Trades That Would Have Occurred Since Tracking Started <span class="badge" id="tradesBadge">0 trades</span></h2>
+    <div class="callout" id="tradesCallout"></div>
+    <div class="filters" id="tradeFilters"></div>
+    <div class="wrap" id="tradesTable"></div>
+  </section>
+
+  <section id="sec-compare">
+    <h2>#233 vs. #230 Side-by-Side Breakdown</h2>
+    <div class="wrap" id="compareTable"></div>
+  </section>
+
+  <section id="sec-proof">
+    <h2>Plain-English #233 Rules &amp; 7.5-Year Friction Sensitivity</h2>
+    <div class="grid2">
+      <div class="card" id="rulesCard"></div>
+      <div class="wrap" id="frictionTable" style="margin-bottom:0"></div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <p><b>100% Paper Research Shadow — not financial advice.</b> All data is decrypted locally from the same encrypted <code>data/tradingview.enc.json</code> bundle generated by <code>tv-mnq-paper.yml</code> (EOD) and <code>dashboard-publish.yml</code> (~20m live refresh).</p>
+  <p>Encrypted with <code>PBKDF2-SHA256</code> (600k) + <code>AES-256-GCM</code> in GitHub Actions; decrypted locally in your browser via Web Crypto.</p>
+</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=(x,d=0)=>x==null||x===''||typeof x==='boolean'||isNaN(x)?'–':Number(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(x,d=1)=>x==null||x===''||typeof x==='boolean'||isNaN(x)?'–':(Number(x)>0?'+':'')+(Number(x)*100).toFixed(d)+'%';
+const pctRaw=(x,d=1)=>x==null||x===''||typeof x==='boolean'||isNaN(x)?'–':(Number(x)>0?'+':'')+Number(x).toFixed(d)+'%';
+const money=(x,d=0)=>x==null||x===''||typeof x==='boolean'||isNaN(x)?'–':(Number(x)<0?'-':'')+'$'+num(Math.abs(x),d);
+const spnl=(x,d=0)=>x==null||x===''||typeof x==='boolean'||isNaN(x)?'–':`<span class="${Number(x)>0?'pos':Number(x)<0?'neg':''}">${Number(x)>0?'+':Number(x)<0?'-':''}$${num(Math.abs(x),d)}</span>`;
+const spct=(x,d=1)=>x==null||x===''||typeof x==='boolean'||isNaN(x)?'–':`<span class="${Number(x)>0?'pos':Number(x)<0?'neg':''}">${pct(x,d)}</span>`;
+const fmtPts=v=>v!=null&&v!==''&&typeof v!=='boolean'&&isFinite(v)?`${Number(v)>0?'+':''}${num(v,2)} pts`:'–';
+const fmtT=v=>v!=null&&v!==''&&typeof v!=='boolean'&&isFinite(v)?(Number(v)>0?'+':'')+num(v,2):'–';
+const fmtIsoTime=ts=>{const m=String(ts||'').match(/T(\d{2}:\d{2})/);return m?m[1]+' ET':'–'};
+
+const LS_PASS='ss_dash_pass_v1',LS_PASS_QT='qt_action_pass_v1';
+let ENVELOPE=null,DATA=null,CHART_MODE='LIVE',TRADE_FILTER='V1_TRADED';
+
+function lsGet(k){try{return localStorage.getItem(k)}catch{return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch{}}
+function lsDel(k){try{localStorage.removeItem(k)}catch{}}
+
+const b64=b=>{const s=atob(b);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+async function decryptEnvelope(env,pass){
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(env.salt),iterations:Number(env.iter||600000),hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(env.iv)},key,b64(env.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+function lockDevice(){
+  lsDel(LS_PASS);
+  DATA=null;
+  $('app').style.display='none';
+  $('lockBtn').style.display='none';
+  $('refreshBtn').style.display='none';
+  renderLock();
+}
+
+function renderLock(msg=''){
+  $('lock').innerHTML=`<div class="lockbox">
+    <h2>🔒 Unlock #233 FRVP Strategy Lab</h2>
+    <p>Enter your StockScouter dashboard passphrase (same passphrase used on <code>tradingview.html</code> and the main dashboard).</p>
+    <form id="unlockForm">
+      <input type="password" id="passIn" placeholder="Dashboard passphrase" autocomplete="current-password" required>
+      <label><input type="checkbox" id="remIn" checked> Remember on this browser</label>
+      <button class="btn primary" id="subBtn" style="width:100%;justify-content:center;padding:10px" type="submit">Unlock #233 Lab</button>
+      <div class="err" id="errBox">${esc(msg)}</div>
+    </form>
+    <p style="margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:12px">New to this strategy? Read the <a href="./tradingview-explained.html"><b>plain-English Beginner Guide →</b></a> (no passphrase required).</p>
+  </div>`;
+  const form=$('unlockForm');
+  if(form)form.onsubmit=async e=>{
+    e.preventDefault();
+    const pass=$('passIn').value.trim();
+    const rem=$('remIn').checked;
+    if(!pass)return;
+    $('subBtn').disabled=true;$('subBtn').textContent='Decrypting…';$('errBox').textContent='';
+    try{
+      DATA=await decryptEnvelope(ENVELOPE,pass);
+      if(rem)lsSet(LS_PASS,pass);
+      $('lock').innerHTML='';
+      renderAll(DATA);
+    }catch{
+      $('errBox').textContent='Wrong passphrase (AES-GCM decryption failed).';
+      $('subBtn').disabled=false;$('subBtn').textContent='Unlock #233 Lab';
+    }
+  };
+}
+
+function frvpBiasBadge(b){
+  const u=String(b||'').toUpperCase();
+  if(u==='ABOVE_ON_VAH')return '<span class="badge pass">▲ &gt;VAH → LONG</span>';
+  if(u==='BELOW_ON_VAL')return '<span class="badge short">▼ &lt;VAL → SHORT</span>';
+  if(u==='IN_ON_VA')return '<span class="badge pending">— IN 70% VA</span>';
+  if(u==='NO_ON_FRVP')return '<span class="badge">NO FRVP</span>';
+  return '<span class="mut">–</span>';
+}
+
+function v1OutcomeBadge(h){
+  const v1=(h&&h.shadow_frvp_v1)||{};
+  if(v1.traded){
+    const p=Number(v1.pnl_usd_1mnq||0);
+    if(p>0)return '<span class="badge pass">✅ WIN</span>';
+    if(p<0)return '<span class="badge fail">🛑 LOSS</span>';
+    return '<span class="badge">● FLAT</span>';
+  }
+  const fb=String((h&&h.frvp_bias_bin)||'').toUpperCase();
+  const st=String(v1.status||'').toUpperCase();
+  if(fb==='IN_ON_VA'||st==='IN_ON_VA')return '<span class="badge pending">— IN VA</span>';
+  if(st==='NO_BREAKOUT')return '<span class="badge">— NO BRK</span>';
+  if(fb==='NO_ON_FRVP'||st==='NO_ON_FRVP')return '<span class="badge">— NO FRVP</span>';
+  return '<span class="mut">— SKIP</span>';
+}
+
+function setChartMode(m){
+  CHART_MODE=m;
+  if(DATA)renderGrowthSection(DATA);
+}
+
+function setTradeFilter(f){
+  TRADE_FILTER=f;
+  if(DATA)renderTradesTable(DATA.live||{});
+}
+
+function renderToday233(d){
+  const panel=$('todayPanel'),hdr=$('todayHeaderBadge');
+  if(!panel)return;
+  const x=d.intraday;
+  if(!x||typeof x!=='object'||!x.state){
+    if(hdr)hdr.textContent='Read-Only · Waiting for first intraday refresh';
+    panel.innerHTML='<div class="today-card"><div class="today-headline">Waiting for next intraday refresh</div><p class="today-detail" style="margin:6px 0 0">Live #233 status appears after the next ~20-minute <code>dashboard-publish</code> run during market hours. All collected sessions since tracking started appear below.</p></div>';
+    return;
+  }
+
+  const baseSt=String(x.state||'UNKNOWN').toUpperCase();
+  const leg=(x.v1_leg&&typeof x.v1_leg==='object')?x.v1_leg:null;
+  const v1St=String((leg&&leg.state)||x.v1_state||baseSt).toUpperCase();
+  const fb=String(x.frvp_bias_bin||'').toUpperCase();
+  const v1Dir=String((leg&&leg.direction)||x.v1_direction||'').toUpperCase();
+  const activeStates=new Set(['PRE_MARKET','BUILDING_OR','WATCHING_BREAKOUT','IN_TRADE']);
+  const isTodayBar=Boolean(x.last_bar_et&&(!x.date||String(x.last_bar_et).startsWith(x.date)));
+  const isDelayed=activeStates.has(baseSt)&&!(baseSt==='PRE_MARKET'&&!isTodayBar)&&x.feed_age_min!=null&&isFinite(x.feed_age_min)&&Number(x.feed_age_min)>45;
+
+  let cardCls='',pillCls='badge big',pillTxt=esc(v1St),headline=String(x.headline||''),detail=String(x.detail||'');
+  if(baseSt==='MARKET_CLOSED'||baseSt==='UNAVAILABLE'||baseSt==='PRE_MARKET'){
+    pillTxt=baseSt==='MARKET_CLOSED'?'📅 MARKET CLOSED':baseSt==='UNAVAILABLE'?'⚠️ FEED UNAVAILABLE':'🌙 PRE-MARKET';
+    pillCls=baseSt==='MARKET_CLOSED'?'badge big':'badge big pending';
+  }else if(v1St==='DATA_INCOMPLETE'||v1St==='ZERO_OR_RANGE'||baseSt==='DATA_INCOMPLETE'){
+    pillCls='badge big pending';
+    pillTxt='⏳ WAITING FOR VALID BARS';
+  }else if(fb==='NO_ON_FRVP'){
+    cardCls='st-skip';
+    pillCls='badge big pending';
+    pillTxt='⏸️ #233 SKIPPED · NO OVERNIGHT FRVP';
+    headline='No #233 V1 trade today — zero overnight volume for FRVP';
+    detail='Overnight 00:00–09:29 ET had no usable volume to compute a 70% Value Area. #233 V1 sits in 100% cash today ($0.00).';
+  }else if(fb==='IN_ON_VA'||v1St==='SKIP'){
+    cardCls='st-skip';
+    pillCls='badge big pending';
+    pillTxt='⏸️ #233 SKIPPED · INSIDE 70% VA';
+    headline='No #233 V1 trade today — 9:30 AM opened inside the overnight 70% Value Area';
+    detail=`Open ${num(x.open_0930,2)} landed between ON_VAL (${num(x.on_frvp_val,2)}) and ON_VAH (${num(x.on_frvp_vah,2)}). #233 V1 sits in 100% cash today ($0.00).`;
+  }else if(v1St==='IN_TRADE'){
+    cardCls=v1Dir==='SHORT'?'st-live-short':'st-live-long';
+    pillCls=v1Dir==='SHORT'?'badge big short':'badge big pass';
+    pillTxt=v1Dir==='SHORT'?'🔴 #233 V1 TRADE ON · SHORT 1 MNQ':'🟢 #233 V1 TRADE ON · LONG 1 MNQ';
+    const ep=leg&&leg.est_pnl_usd_1mnq!=null?leg.est_pnl_usd_1mnq:x.v1_pnl_usd_1mnq;
+    headline=`#233 V1 TRADE ON — ${v1Dir||'OPEN'} 1 MNQ`+(ep!=null?` (est. ${Number(ep)>0?'+':Number(ep)<0?'-':''}$${num(Math.abs(ep),2)} net)`:'');
+    detail=leg&&leg.entry_px!=null?`Entered ${num(leg.entry_px,2)} (${leg.entry_time_et||'–'}). Stop ${num(leg.stop_px,2)} (${leg.dist_to_stop_pts!=null?num(leg.dist_to_stop_pts,2)+' pts away':'opposite box edge'}); auto-exits ${x.flat_time_et||'3:30 PM ET'}.`:'Live #233 V1 trade active (waiting for next bundle refresh for entry/stop details).';
+  }else if(v1St==='WATCHING_BREAKOUT'){
+    cardCls='st-watch';
+    pillCls='badge big';
+    pillTxt='👀 WATCHING #233 BREAKOUT';
+    const opW=v1Dir==='SHORT'?'below':'above';
+    headline=`#233 V1 watching for ${v1Dir||'–'} breakout`+(leg&&leg.trigger_px!=null?` (${opW} ${num(leg.trigger_px,2)})`:'');
+    detail=leg&&leg.stop_px!=null?`9:30 open cleared the 70% Value Area (${fb}). Enters 1 MNQ on first 1m close ${opW} ${num(leg.trigger_px,2)}; stop at ${num(leg.stop_px,2)}.`:'9:30 open cleared the overnight 70% Value Area; watching for 15m box breakout.';
+  }else if(v1St==='BUILDING_OR'){
+    cardCls='st-watch';
+    pillCls='badge big';
+    pillTxt='⏳ BUILDING 15m BOX';
+    headline=`#233 V1 ${v1Dir||''} bias locked — building 15m box`.trim();
+    detail=`9:30 open ${num(x.open_0930,2)} cleared the overnight 70% Value Area (${num(x.on_frvp_val,2)}–${num(x.on_frvp_vah,2)}). Breakout watch starts at 9:45 AM ET.`;
+  }else if(v1St==='CLOSED_TIME_EXIT'){
+    const p=leg&&leg.pnl_usd_1mnq!=null?leg.pnl_usd_1mnq:x.v1_pnl_usd_1mnq;
+    cardCls=Number(p||0)>=0?'st-live-long':'st-stop';
+    pillCls=Number(p||0)>=0?'badge big pass':'badge big fail';
+    pillTxt='✅ #233 CLOSED · '+esc(x.flat_time_et||'3:30 PM ET')+' EXIT';
+    headline=`#233 V1 closed at ${x.flat_time_et||'3:30 PM ET'}`+(p!=null?` (${Number(p)>0?'+':Number(p)<0?'-':''}$${num(Math.abs(p),2)} net)`:'');
+    detail=leg&&leg.entry_px!=null?`Entered ${num(leg.entry_px,2)} (${leg.entry_time_et||'–'}), exited ${num(leg.exit_px,2)} (${leg.exit_time_et||'–'}). Back in cash overnight.`:'Session closed cleanly.';
+  }else if(v1St==='CLOSED_STOP'){
+    const p=leg&&leg.pnl_usd_1mnq!=null?leg.pnl_usd_1mnq:x.v1_pnl_usd_1mnq;
+    cardCls='st-stop';
+    pillCls='badge big fail';
+    pillTxt='🛑 #233 STOPPED OUT TODAY';
+    headline=`#233 V1 stopped out today`+(p!=null?` (${Number(p)>0?'+':Number(p)<0?'-':''}$${num(Math.abs(p),2)} net)`:'');
+    detail=leg&&leg.entry_px!=null?`Entered ${num(leg.entry_px,2)} (${leg.entry_time_et||'–'}), hit stop at ${num(leg.exit_px,2)} (${leg.exit_time_et||'–'}). Max 1 trade/day.`:'Stopped out at opposite edge of the 15m box.';
+  }else if(v1St==='NO_BREAKOUT'){
+    pillCls='badge big pending';
+    pillTxt=(leg&&leg.reason==='INVALID_RISK')?'— SKIPPED (INVALID RISK)':'— #233 NO BREAKOUT TODAY';
+    headline=(leg&&leg.reason==='INVALID_RISK')?'No #233 V1 trade — invalid stop distance':'No #233 V1 trade — breakout never triggered';
+    detail=`9:30 open cleared the 70% Value Area (${fb||'–'}), but no valid trade fired before ${x.flat_time_et||'3:30 PM ET'}. $0.00 today.`;
+  }else if(v1St==='SKIP_MIDDLE'&&(fb==='ABOVE_ON_VAH'||fb==='BELOW_ON_VAL')){
+    cardCls='st-watch';
+    pillCls='badge big pending';
+    pillTxt='⏳ #233 V1 PENDING REFRESH';
+    headline=`#233 V1 bias ${fb==='ABOVE_ON_VAH'?'LONG':'SHORT'} — awaiting updated live bundle`;
+    detail=`#230 skipped the Middle 1/3, while 9:30 open cleared the overnight 70% Value Area (${fb}). Detailed #233 V1 leg status appears after the next bundle refresh.`;
+  }
+
+  if(hdr){
+    hdr.textContent=x.eod_official_logged?'✅ Official EOD Logged · '+(x.date||''):'Read-Only · ~20m Refresh'+(x.date?' · '+x.date:'');
+  }
+
+  const mbox=(k,v,s='')=>`<div class="tm"><span class="k">${k}</span><span class="v">${v}</span>${s?`<span class="s">${s}</span>`:''}</div>`;
+  const metrics=[];
+  if(x.on_frvp_val!=null&&x.on_frvp_vah!=null){
+    metrics.push(mbox('70% Value Area',`${num(x.on_frvp_val,2)}–${num(x.on_frvp_vah,2)}`,`POC ${num(x.on_frvp_poc,2)}`));
+  }
+  if(x.frvp_bias_bin){
+    metrics.push(mbox('ON-VA Zone',frvpBiasBadge(x.frvp_bias_bin),x.open_0930!=null?`9:30 Open ${num(x.open_0930,2)}`:''));
+  }
+  if(v1St==='IN_TRADE'&&leg){
+    metrics.push(
+      mbox('Entry → Current',`${num(leg.entry_px,2)} → ${num(x.last_px,2)}`,`Entered ${esc(leg.entry_time_et||'–')}`),
+      mbox('Safety Stop',num(leg.stop_px,2),leg.dist_to_stop_pts!=null?`${num(leg.dist_to_stop_pts,2)} pts away`:'Opposite box edge'),
+      mbox('Unrealized Net $',spnl(leg.est_pnl_usd_1mnq,2),`After $2.70 RT · ${fmtPts(leg.est_net_pts)}`),
+    );
+  }else if(v1St==='WATCHING_BREAKOUT'&&leg){
+    const opW=v1Dir==='SHORT'?'&lt;':'&gt;';
+    const distS=leg.dist_to_trigger_pts==null||!isFinite(leg.dist_to_trigger_pts)?'Awaiting price':Number(leg.dist_to_trigger_pts)>0?`${num(leg.dist_to_trigger_pts,2)} pts away`:'At/beyond — awaiting 1m close';
+    metrics.push(
+      mbox('Breakout Trigger',`1m close ${opW} ${num(leg.trigger_px,2)}`,distS),
+      mbox('Stop If Triggered',num(leg.stop_px,2),x.or_width!=null?`Box width ${num(x.or_width,2)} pts`:''),
+    );
+  }else if((v1St==='CLOSED_STOP'||v1St==='CLOSED_TIME_EXIT')&&leg){
+    metrics.push(
+      mbox('Entry → Exit',`${num(leg.entry_px,2)} → ${num(leg.exit_px,2)}`,`${esc(leg.entry_time_et||'–')} → ${esc(leg.exit_time_et||'–')}`),
+      mbox("#233 V1 Net $",spnl(leg.pnl_usd_1mnq,2),`${fmtPts(leg.net_pts)} after $2.70 RT`),
+    );
+  }else if(baseSt==='PRE_MARKET'){
+    metrics.push(
+      mbox('Overnight Range',x.on_low!=null?`${num(x.on_low,2)}–${num(x.on_high,2)}`:'–',x.last_px!=null?`Last ${num(x.last_px,2)}`:''),
+      mbox('Next Step','9:30 AM ET','FRVP Value Area locks at bell'),
+    );
+  }else if(fb==='IN_ON_VA'){
+    metrics.push(mbox('#233 V1 Today','<span class="mut">$0.00</span>','100% cash inside 70% VA'));
+  }else if(fb==='NO_ON_FRVP'){
+    metrics.push(mbox('#233 V1 Today','<span class="mut">$0.00</span>','No overnight volume for FRVP'));
+  }
+  let tdVal='Pending';
+  if(x.tiered_tier==='HIGH_2X')tdVal='<b>2 MNQ</b> (B0 &amp; V1)';
+  else if(x.tiered_tier==='STD_1X')tdVal='<b>1 MNQ</b> (B0 only)';
+  else if(v1St==='SKIP'&&(baseSt==='CLOSED_STOP'||baseSt==='CLOSED_TIME_EXIT'))tdVal='<b>1 MNQ</b> (B0 only)';
+  else if(baseSt==='SKIP_MIDDLE'||baseSt==='NO_BREAKOUT')tdVal='Skip (0 MNQ)';
+  else if(baseSt==='BUILDING_OR'||baseSt==='DATA_INCOMPLETE')tdVal='Pending 15m box';
+  else if(baseSt==='WATCHING_BREAKOUT')tdVal='Pending breakout';
+  else if(baseSt==='MARKET_CLOSED'||baseSt==='PRE_MARKET'||baseSt==='UNAVAILABLE')tdVal='–';
+  if(baseSt!=='MARKET_CLOSED'&&baseSt!=='UNAVAILABLE'){
+    metrics.push(mbox('Tiered 2×/1×',tdVal,x.tiered_pnl_usd!=null&&x.tiered_contracts>0?spnl(x.tiered_pnl_usd,2):'B0+V1 sizing shadow'));
+  }
+
+  // Visual Overnight 70% Value Area Ruler
+  let rulerHtml='';
+  if(x.on_low!=null&&x.on_high!=null&&Number(x.on_high)>Number(x.on_low)){
+    const lo=Number(x.on_low),hi=Number(x.on_high),span=hi-lo;
+    const clampP=v=>Math.max(0,Math.min(100,((Number(v)-lo)/span)*100));
+    const hasVA=x.on_frvp_val!=null&&x.on_frvp_vah!=null&&Number(x.on_frvp_vah)>=Number(x.on_frvp_val);
+    let segs='';
+    if(hasVA){
+      const valP=clampP(x.on_frvp_val),vahP=clampP(x.on_frvp_vah);
+      const vaW=Math.max(0.8,vahP-valP),vaL=Math.min(100-vaW,valP);
+      segs=`<div class="va-seg lo" style="left:0;width:${valP.toFixed(1)}%"></div>`
+        +`<div class="va-seg va" style="left:${vaL.toFixed(1)}%;width:${vaW.toFixed(1)}%"></div>`
+        +`<div class="va-seg hi" style="left:${vahP.toFixed(1)}%;width:${Math.max(0,100-vahP).toFixed(1)}%"></div>`
+        +(x.on_frvp_poc!=null?`<div class="va-poc" style="left:${clampP(x.on_frvp_poc).toFixed(1)}%" title="POC: ${num(x.on_frvp_poc,2)}"></div>`:'');
+    }else{
+      segs=`<div class="va-seg lo" style="left:0;width:33.3%"></div><div class="va-seg va" style="left:33.3%;width:33.4%"></div><div class="va-seg hi" style="left:66.7%;width:33.3%"></div>`;
+    }
+    let boxHtml='';
+    if(x.or_low!=null&&x.or_high!=null){
+      const blRaw=clampP(x.or_low),bhRaw=clampP(x.or_high);
+      const bw=Math.max(1.2,bhRaw-blRaw),bl=Math.max(0,Math.min(100-bw,blRaw));
+      boxHtml=`<div class="va-box" style="left:${bl.toFixed(1)}%;width:${bw.toFixed(1)}%" title="15m Box: ${num(x.or_low,2)}–${num(x.or_high,2)}"></div>`;
+    }
+    const openHtml=x.open_0930!=null?`<div class="va-open" style="left:${clampP(x.open_0930).toFixed(1)}%" title="9:30 Open: ${num(x.open_0930,2)}"></div>`:'';
+    const pxHtml=x.last_px!=null?`<div class="va-px" style="left:${clampP(x.last_px).toFixed(1)}%" title="Last: ${num(x.last_px,2)}"></div>`:'';
+    const aria=`Overnight ${num(lo,2)} to ${num(hi,2)}`+(hasVA?`, 70% Value Area ${num(x.on_frvp_val,2)} to ${num(x.on_frvp_vah,2)}`:'')+(x.open_0930!=null?`, open ${num(x.open_0930,2)}`:'');
+    rulerHtml=`<div class="va-ruler-wrap">
+      <div class="va-ruler-lbl">
+        <span>ON Low <b>${num(lo,2)}</b></span>
+        <span>${hasVA?`&lt;VAL (Short) · <b>70% Value Area ${num(x.on_frvp_val,2)}–${num(x.on_frvp_vah,2)} (Skip)</b> · &gt;VAH (Long)`:'Overnight thirds (FRVP pending)'}</span>
+        <span>ON High <b>${num(hi,2)}</b></span>
+      </div>
+      <div class="va-ruler" role="img" aria-label="${esc(aria)}">${segs}${boxHtml}${openHtml}${pxHtml}</div>
+      <div class="va-ruler-leg">
+        <span>${x.open_0930!=null?'▌ 9:30 Open: '+num(x.open_0930,2):'Overnight still forming'}</span>
+        <span>${x.on_frvp_poc!=null?'│ POC: '+num(x.on_frvp_poc,2):''}</span>
+        <span>${x.or_low!=null?'▢ 15m Box: '+num(x.or_low,2)+'–'+num(x.or_high,2):''}</span>
+        <span>${x.last_px!=null?'● Last: '+num(x.last_px,2):''}</span>
+      </div>
+    </div>`;
+  }
+
+  const metaParts=[];
+  if(x.last_bar_et)metaParts.push(`<span>Bar <code>${esc(x.last_bar_et)}</code></span>`);
+  if(x.source_symbol)metaParts.push(`<span>Feed <code>${esc(x.source_symbol)}</code></span>`);
+  if(isDelayed)metaParts.push(`<span class="badge pending">⚠ Delayed ${num(x.feed_age_min,0)}m</span>`);
+  if(x.eod_official_logged)metaParts.push(`<span class="badge pass">Official EOD Locked</span>`);
+
+  const shadowLine=x.bias_bin?`<div class="today-shadow"><span><b>#230 Baseline (Geometric Thirds):</b> <code>${esc(x.bias_bin)}</code> · <code>${esc(baseSt)}</code>${x.pnl_usd_1mnq!=null?` (${spnl(x.pnl_usd_1mnq,2)})`:x.est_pnl_usd_1mnq!=null?` (est. ${spnl(x.est_pnl_usd_1mnq,2)})`:''}</span><a href="./tradingview.html">View #230 Dashboard →</a></div>`:'';
+
+  panel.innerHTML=`<div class="today-card ${cardCls}">
+    <div class="today-hdr">
+      <div class="today-title-row">
+        <span class="${pillCls}">${pillTxt}</span>
+        <span class="today-headline">${esc(headline)}</span>
+      </div>
+      <div class="today-meta">${metaParts.join('')}</div>
+    </div>
+    <p class="today-detail">${esc(detail)}</p>
+    ${metrics.length?`<div class="today-metrics">${metrics.join('')}</div>`:''}
+    ${rulerHtml}
+    ${shadowLine}
+  </div>`;
+}
+
+function buildLiveCurve(live){
+  const hist=live.history||[];
+  const startDt=live.start_date||'2026-12-07';
+  const pts=[{date:startDt+' (Start)',v1_1mnq:10000,tiered_usd:10000,r2_1mnq:10000,bh_mnq:10000}];
+  hist.forEach(h=>{
+    pts.push({
+      date:h.date,
+      v1_1mnq:h.frvp_v1_equity_1mnq??10000,
+      tiered_usd:h.tiered_equity_usd??10000,
+      r2_1mnq:h.equity_1mnq??10000,
+      bh_mnq:h.equity_bh??10000,
+    });
+  });
+  return pts;
+}
+
+function drawGrowthChart(containerId,series){
+  const el=$(containerId);
+  if(!el)return;
+  if(!series||series.length<2){
+    el.innerHTML='<div style="padding:36px 16px;text-align:center" class="mut">No completed live sessions logged yet. Switch to <b>4-Yr Out-of-Sample</b> or <b>7.5-Yr Backtest</b> above to inspect verified historical curves.</div>';
+    return;
+  }
+  const W=1060,H=250,P={t:16,r:36,b:28,l:66};
+  const keys=[
+    {k:'v1_1mnq',c:'var(--c7)',lbl:'#233 V1 ON-VA (1 MNQ)',sw:'2.8',dash:''},
+    {k:'tiered_usd',c:'var(--c6)',lbl:'#233 Tiered 2×/1×',sw:'2.2',dash:''},
+    {k:'r2_1mnq',c:'var(--c1)',lbl:'#230 Baseline (1 MNQ)',sw:'1.9',dash:' stroke-dasharray="3,2"'},
+    {k:'bh_mnq',c:'var(--c5)',lbl:'Buy & Hold MNQ',sw:'1.7',dash:' stroke-dasharray="5,4"'},
+  ];
+  const vals=[];
+  series.forEach(r=>keys.forEach(s=>{if(r[s.k]!=null&&isFinite(r[s.k]))vals.push(Number(r[s.k]))}));
+  let ymin=Math.min(...vals,9500),ymax=Math.max(...vals,10500);
+  const pad=(ymax-ymin)*0.08||400;ymin-=pad;ymax+=pad;
+  const n=series.length;
+  const x=i=>P.l+(n===1?(W-P.l-P.r)/2:(i/(n-1))*(W-P.l-P.r));
+  const y=v=>P.t+((ymax-v)/(ymax-ymin))*(H-P.t-P.b);
+  let grid='';
+  for(let g=0;g<=4;g++){
+    const v=ymin+(g/4)*(ymax-ymin),yy=y(v);
+    grid+=`<line x1="${P.l}" y1="${yy.toFixed(1)}" x2="${W-P.r}" y2="${yy.toFixed(1)}" stroke="var(--line)" stroke-dasharray="3,3"/>`;
+    grid+=`<text x="${P.l-8}" y="${(yy+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--mut)">${money(v)}</text>`;
+  }
+  const xTicks=n<=1?[0]:[...new Set([0,Math.floor((n-1)*0.25),Math.floor((n-1)*0.5),Math.floor((n-1)*0.75),n-1])];
+  let xlbl='';
+  xTicks.forEach(i=>{xlbl+=`<text x="${x(i).toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--mut)">${esc(series[i].date)}</text>`});
+  let paths='';
+  keys.forEach(s=>{
+    const pts=series.map((r,i)=>r[s.k]!=null&&isFinite(r[s.k])?`${x(i).toFixed(1)},${y(r[s.k]).toFixed(1)}`:null).filter(Boolean);
+    if(pts.length>1)paths+=`<polyline fill="none" stroke="${s.c}" stroke-width="${s.sw}"${s.dash} points="${pts.join(' ')}"/>`;
+  });
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" id="grSvg">
+    ${grid}${xlbl}${paths}
+    <line id="grCross" x1="0" y1="${P.t}" x2="0" y2="${H-P.b}" stroke="var(--mut)" stroke-dasharray="2,2" style="display:none"/>
+    <rect x="${P.l}" y="${P.t}" width="${W-P.l-P.r}" height="${H-P.t-P.b}" fill="transparent" id="grHit"/>
+  </svg><div class="chart-tip" id="grTip"></div>`;
+  const svg=$('grSvg'),hit=$('grHit'),cross=$('grCross'),tip=$('grTip');
+  if(!svg||!hit)return;
+  hit.onmousemove=e=>{
+    const rc=svg.getBoundingClientRect();
+    const mx=(e.clientX-rc.left)*(W/rc.width);
+    const idx=Math.max(0,Math.min(n-1,Math.round(((mx-P.l)/(W-P.l-P.r))*(n-1))));
+    const r=series[idx];
+    cross.setAttribute('x1',x(idx).toFixed(1));cross.setAttribute('x2',x(idx).toFixed(1));cross.style.display='block';
+    tip.style.display='block';
+    tip.style.left=Math.min(70,Math.max(2,((x(idx)/W)*100)+2))+'%';tip.style.top='14px';
+    tip.innerHTML=`<b>${esc(r.date)}</b><br>`
+      +`#233 V1 ON-VA (1 MNQ): <b>${money(r.v1_1mnq,2)}</b><br>`
+      +`#233 Tiered 2×/1×: <b>${money(r.tiered_usd,2)}</b><br>`
+      +`#230 Baseline (1 MNQ): ${money(r.r2_1mnq,2)}<br>`
+      +`Buy &amp; Hold MNQ: ${money(r.bh_mnq,2)}`;
+  };
+  hit.onmouseleave=()=>{cross.style.display='none';tip.style.display='none'};
+}
+
+function renderGrowthSection(d){
+  const live=d.live||{},bt=d.backtest||{},fp=bt.frvp_shadow_proof||{};
+  const opts=[
+    {k:'LIVE',lbl:`Live Paper (${live.n_sessions||0}d since ${esc(live.start_date||'2026-12-07')})`},
+    {k:'OOS',lbl:'4-Yr Out-of-Sample (2023–2026)'},
+    {k:'FULL',lbl:'7.5-Yr Backtest (2019–2026)'},
+  ];
+  $('chartModeBtns').innerHTML=opts.map(o=>`<button class="pillbtn ${CHART_MODE===o.k?'active':''}" onclick="setChartMode('${o.k}')">${o.lbl}</button>`).join('');
+  if(CHART_MODE==='LIVE')drawGrowthChart('growthChart',buildLiveCurve(live));
+  else if(CHART_MODE==='OOS')drawGrowthChart('growthChart',bt.curves_oos||[]);
+  else drawGrowthChart('growthChart',bt.curves_full||[]);
+
+  const v1L=live.shadow_frvp_v1||{},tdL=live.shadow_tiered_2x1x||{};
+  if(CHART_MODE==='LIVE'){
+    const rows=[
+      {nm:'#233 V1 ON-FRVP VA (1 MNQ)',end:v1L.equity_1mnq??10000,pnl:v1L.pnl_1mnq??0,ret:v1L.ret_1mnq??0,dd:v1L.max_dd_pct_1mnq??0,hl:true},
+      {nm:'#233 V1 ON-FRVP VA (1% Risk)',end:v1L.equity_1pct??10000,pnl:(v1L.equity_1pct??10000)-10000,ret:v1L.ret_1pct??0,dd:v1L.max_dd_pct_1pct??0,hl:false},
+      {nm:'#233 Tiered 2×/1× (B0+V1)',end:tdL.equity_usd??10000,pnl:tdL.pnl_usd??0,ret:tdL.ret_pct??0,dd:tdL.max_dd_pct??0,hl:false},
+      {nm:'#230 Baseline (1 MNQ)',end:live.equity_1mnq??10000,pnl:live.pnl_1mnq??0,ret:live.ret_1mnq??0,dd:live.max_dd_pct_1mnq??0,hl:false},
+      {nm:'Buy &amp; Hold Nasdaq (MNQ)',end:live.equity_bh??10000,pnl:(live.equity_bh??10000)-10000,ret:live.ret_bh??0,dd:live.max_dd_pct_bh??0,hl:false},
+    ];
+    $('growthTable').innerHTML=`<table>
+      <thead><tr><th class="l">Live Forward Sizing ($10,000 Start · Since ${esc(live.start_date||'2026-12-07')})</th><th>Value</th><th>Net P&amp;L</th><th>Return</th><th>Worst Drop</th></tr></thead>
+      <tbody>${rows.map(r=>`<tr class="${r.hl?'hl':''}"><td class="l">${r.nm}</td><td><b>${money(r.end,2)}</b></td><td>${spnl(r.pnl,2)}</td><td>${spct(r.ret,2)}</td><td class="neg">${pct(r.dd,2)}</td></tr>`).join('')}</tbody></table>`;
+  }else{
+    const sp=CHART_MODE==='OOS'?'OOS':'FULL';
+    const b0G=(bt.run2_growth_10k||{})[sp]||{};
+    const v1S=(fp.v1_on_va||{})[sp]||{};
+    const tdG=(fp.tiered_2x1x||{})[sp];
+    const rows=[
+      ['#233 V1 ON-FRVP VA (1 MNQ)',v1S.growth_1mnq,true],
+      ['#233 V1 ON-FRVP VA (1% Risk)',v1S.growth_1pct,false],
+      ['#233 Tiered 2×/1× (B0+V1)',tdG,false],
+      ['#230 Baseline (1 MNQ)',b0G.one_mnq_contract,false],
+      ['Buy &amp; Hold Nasdaq (MNQ)',b0G.buy_hold_mnq,false],
+    ].filter(r=>r[1]);
+    const hdr=sp==='OOS'?'4-Yr Out-of-Sample (Jan 2023 – Dec 2026)':'7.5-Yr Full Sample (Jun 2019 – Dec 2026)';
+    $('growthTable').innerHTML=`<table>
+      <thead><tr><th class="l">${hdr} ($10,000 Start)</th><th>End Balance</th><th>Gain/Yr</th><th>Worst Drop</th></tr></thead>
+      <tbody>${rows.map(([nm,c,hl])=>`<tr class="${hl?'hl':''}"><td class="l">${nm}</td><td><b>${money(c.end_usd,2)}</b></td><td>${pctRaw(c.cagr_pct,1)}</td><td class="neg">${pctRaw(c.max_dd_pct,1)}</td></tr>`).join('')}</tbody></table>`;
+  }
+}
+
+function renderTradesTable(live){
+  const hist=(live.history||[]).slice().reverse();
+  const isV1Tr=h=>Boolean(h&&h.shadow_frvp_v1&&h.shadow_frvp_v1.traded);
+  const isTdTr=h=>Boolean(h&&h.shadow_tiered_2x1x&&h.shadow_tiered_2x1x.traded);
+  const isV1Missed=h=>Boolean(h&&h.real&&h.real.traded&&!isV1Tr(h));
+
+  const counts={
+    V1_TRADED:hist.filter(isV1Tr).length,
+    ALL:hist.length,
+    TIERED:hist.filter(isTdTr).length,
+    V1_MISSED:hist.filter(isV1Missed).length,
+  };
+  const v1L=live.shadow_frvp_v1||{};
+  const isTrunc=(live.n_sessions||0)>hist.length;
+  const sessLbl=isTrunc?`latest ${hist.length} of ${live.n_sessions} sessions shown`:`${hist.length} sessions collected`;
+  const cumNote=isTrunc?' (cumulative totals shown; table shows latest '+hist.length+')':'';
+  $('tradesCallout').innerHTML=`<b>Since ${esc(live.start_date||'2026-12-07')} (${sessLbl}):</b> <b>#233 V1</b> would have taken <b>${counts.V1_TRADED} trade${counts.V1_TRADED===1?'':'s'}</b>${isTrunc?' in window':''} (${v1L.wins??0}W / ${Math.max(0,(v1L.n_trades??0)-(v1L.wins??0))}L, net <b>${spnl(v1L.pnl_1mnq??0,2)}</b>${cumNote}) and skipped <b>${counts.V1_MISSED}</b> day${counts.V1_MISSED===1?'':'s'} where <b>#230</b> traded. Switch filters below to compare every session.`;
+
+  const fDefs=[
+    {k:'V1_TRADED',lbl:`#233 V1 Trades (${counts.V1_TRADED})`},
+    {k:'ALL',lbl:`All Sessions (${counts.ALL})`},
+    {k:'TIERED',lbl:`Tiered 2×/1× Trades (${counts.TIERED})`},
+    {k:'V1_MISSED',lbl:`Skipped by V1 / Traded by #230 (${counts.V1_MISSED})`},
+  ];
+  $('tradeFilters').innerHTML=fDefs.map(f=>`<button class="pillbtn ${TRADE_FILTER===f.k?'active':''}" onclick="setTradeFilter('${f.k}')">${f.lbl}</button>`).join('');
+
+  const rows=hist.filter(h=>{
+    if(TRADE_FILTER==='V1_TRADED')return isV1Tr(h);
+    if(TRADE_FILTER==='TIERED')return isTdTr(h);
+    if(TRADE_FILTER==='V1_MISSED')return isV1Missed(h);
+    return true;
+  });
+  $('tradesBadge').textContent=isTrunc?`${counts.V1_TRADED} V1 trades · latest ${hist.length}/${live.n_sessions} sessions`:`${counts.V1_TRADED} V1 trades · ${hist.length} sessions`;
+  if(!rows.length){
+    $('tradesTable').innerHTML='<div style="padding:16px" class="mut">No sessions match this filter yet. Try switching to <b>All Sessions</b> above.</div>';
+    return;
+  }
+
+  $('tradesTable').innerHTML=`<table>
+    <thead><tr>
+      <th class="l">Date</th><th class="l">#233 Outcome</th><th class="l">ON-VA Zone</th>
+      <th>9:30 Open</th><th>70% VA [VAL–VAH] (POC)</th><th>15m OR Box</th>
+      <th>Entry (ET)</th><th>Exit (ET)</th><th>Stop / Risk</th><th class="l">Reason</th>
+      <th>Net Pts (R)</th><th>#233 V1 Net $</th><th>#233 V1 Bal</th><th>Tiered 2×/1× $</th><th>#230 B0 $</th>
+    </tr></thead>
+    <tbody>${rows.map(h=>{
+      const v1=h.shadow_frvp_v1||{},b0=h.real||{},td=h.shadow_tiered_2x1x||{};
+      const vaStr=(h.on_frvp_val!=null&&h.on_frvp_vah!=null)?`${num(h.on_frvp_val,2)}–${num(h.on_frvp_vah,2)}${h.on_frvp_poc!=null?` <span class="mut">(${num(h.on_frvp_poc,2)})</span>`:''}`:'–';
+      const orStr=(h.or_low!=null&&h.or_high!=null)?`${num(h.or_low,2)}–${num(h.or_high,2)}`:'–';
+      const entCell=v1.traded?`${num(v1.entry_px,2)} <span class="mut">${esc(fmtIsoTime(v1.entry_ts))}</span>`:'–';
+      const exCell=v1.traded?`${num(v1.exit_px,2)} <span class="mut">${esc(fmtIsoTime(v1.exit_ts))}</span>`:'–';
+      const stopCell=v1.traded?`${num(v1.stop_px,2)} <span class="mut">(${num(v1.risk_pts,1)}pt)</span>`:'–';
+      const ptsCell=v1.traded?`${fmtPts(v1.net_pts)} <span class="mut">(${v1.net_r!=null?(Number(v1.net_r)>0?'+':'')+num(v1.net_r,2)+'R':'–'})</span>`:'–';
+      const tdCell=td.traded?`${spnl(td.pnl_usd,2)} <span class="badge ${td.tier==='HIGH_2X'?'pass':''}">${esc(td.contracts||1)}×</span>`:'–';
+      const b0Cell=b0.traded?spnl(b0.pnl_usd_1mnq,2):'<span class="mut">$0.00</span>';
+      const dimCls=(!v1.traded&&TRADE_FILTER==='ALL')?'dim':'';
+      return `<tr class="${dimCls}">
+        <td class="l"><b>${esc(h.date)}</b></td>
+        <td class="l">${v1OutcomeBadge(h)}</td>
+        <td class="l">${frvpBiasBadge(h.frvp_bias_bin)}</td>
+        <td>${num(h.open_0930,2)}</td>
+        <td class="mut">${vaStr}</td>
+        <td class="mut">${orStr}</td>
+        <td>${entCell}</td>
+        <td>${exCell}</td>
+        <td class="mut">${stopCell}</td>
+        <td class="l mut">${esc(v1.exit_reason||v1.status||h.frvp_bias_bin||'–')}</td>
+        <td>${ptsCell}</td>
+        <td><b>${v1.traded?spnl(v1.pnl_usd_1mnq,2):'<span class="mut">$0.00</span>'}</b></td>
+        <td><b>${money(h.frvp_v1_equity_1mnq,2)}</b></td>
+        <td>${tdCell}</td>
+        <td>${b0Cell}</td>
+      </tr>`;
+    }).join('')}</tbody></table>`;
+}
+
+function renderCompare(live,bt){
+  const fp=bt.frvp_shadow_proof||{},runs=bt.runs||[];
+  const v1L=live.shadow_frvp_v1||{},tdL=live.shadow_tiered_2x1x||{};
+  const v1OOS=(fp.v1_on_va||{}).OOS||{},v1Full=(fp.v1_on_va||{}).FULL||{};
+  const tdOOS=(fp.tiered_2x1x||{}).OOS||{},tdFull=(fp.tiered_2x1x||{}).FULL||{};
+  const b0OOS=(runs[1]||{}).OOS||{},b0Full=(runs[1]||{}).FULL||{};
+  const b0G=(bt.run2_growth_10k||{});
+  const rows=[
+    {nm:'#233 V1 ON-FRVP VA (1 MNQ)',tr:v1L.n_trades??0,wr:(v1L.n_trades??0)?num((v1L.win_rate??0)*100,1)+'%':'–',pf:(v1L.n_trades??0)?num(v1L.pf_net,2):'–',pnl:spnl(v1L.pnl_1mnq??0,2),dd:pct(v1L.max_dd_pct_1mnq??0,1),oos:`${num(v1OOS.pf_net??1.76,2)} (t=${fmtT(v1OOS.nw_t_net??3.31)})`,full:`${num(v1Full.pf_net??1.54,2)} (${money((v1Full.growth_1mnq||{}).end_usd??28675,0)})`,hl:true},
+    {nm:'#233 V1 ON-FRVP VA (1% Risk)',tr:v1L.n_trades??0,wr:(v1L.n_trades??0)?num((v1L.win_rate??0)*100,1)+'%':'–',pf:(v1L.n_trades??0)?num(v1L.pf_net,2):'–',pnl:spnl((v1L.equity_1pct??10000)-10000,2),dd:pct(v1L.max_dd_pct_1pct??0,1),oos:`${money((v1OOS.growth_1pct||{}).end_usd??19411,0)} (${pctRaw((v1OOS.growth_1pct||{}).max_dd_pct??-7.5,1)})`,full:`${money((v1Full.growth_1pct||{}).end_usd??20883,0)} (${pctRaw((v1Full.growth_1pct||{}).max_dd_pct??-24.8,1)})`,hl:false},
+    {nm:'#233 Tiered 2×/1× (B0+V1)',tr:`${tdL.n_trades??0} (${tdL.n_high_2x??0}×2/${tdL.n_std_1x??0}×1)`,wr:(tdL.n_trades??0)?num((tdL.win_rate??0)*100,1)+'%':'–',pf:(tdL.n_trades??0)?num(tdL.pf_net,2):'–',pnl:spnl(tdL.pnl_usd??0,2),dd:pct(tdL.max_dd_pct??0,1),oos:`${num(tdOOS.pf_net??1.53,2)} (t=${fmtT(tdOOS.nw_t??3.55)})`,full:`${num(tdFull.pf_net??1.41,2)} (${money(tdFull.end_usd??54082,0)})`,hl:false},
+    {nm:'#230 Baseline B0 (1 MNQ, Frozen)',tr:live.n_trades??0,wr:(live.n_trades??0)?num((live.win_rate??0)*100,1)+'%':'–',pf:(live.n_trades??0)?num(live.pf_net,2):'–',pnl:spnl(live.pnl_1mnq??0,2),dd:pct(live.max_dd_pct_1mnq??0,1),oos:`${num(b0OOS.pf_net??1.45,2)} (t=${fmtT(b0OOS.nw_t_net??3.17)})`,full:`${num(b0Full.pf_net??1.35,2)} (${money(((b0G.FULL||{}).one_mnq_contract||{}).end_usd??36324,0)})`,hl:false},
+  ];
+  $('compareTable').innerHTML=`<table>
+    <thead><tr><th class="l">Strategy Track</th><th>Live Trades</th><th>Live Win %</th><th>Live PF</th><th>Live Net $</th><th>Live Max DD</th><th>4-Yr OOS Backtest</th><th>7.5-Yr Full Backtest</th></tr></thead>
+    <tbody>${rows.map(r=>`<tr class="${r.hl?'hl':''}"><td class="l"><b>${r.nm}</b></td><td>${r.tr}</td><td>${r.wr}</td><td>${r.pf}</td><td>${r.pnl}</td><td class="neg">${r.dd}</td><td>${r.oos}</td><td>${r.full}</td></tr>`).join('')}</tbody></table>`;
+}
+
+function renderProof(bt){
+  $('rulesCard').innerHTML=`<h3 style="margin-top:0">Plain-English #233 Rules (Overnight FRVP 70% VA)</h3>
+    <ol style="margin:6px 0 0;padding-left:18px;font-size:12.5px;line-height:1.6">
+      <li><b>Build Overnight Volume Profile (00:00–09:29 ET):</b> Slice the overnight low-to-high span into <b>24 equal price bins</b> and allocate each 1-minute bar's volume across the bins it overlaps.</li>
+      <li><b>Find the 70% Value Area:</b> Start at the busiest bin (<b>POC</b>) and expand outward until <b>70% of overnight volume</b> is covered, defining <code>ON_VAL</code> (bottom) and <code>ON_VAH</code> (top).</li>
+      <li><b>9:30 AM Filter:</b> Open <b>&gt; ON_VAH</b> → Long only. Open <b>&lt; ON_VAL</b> → Short only. Open <b>inside [VAL, VAH]</b> → Skip day (100% cash).</li>
+      <li><b>Same #230 Execution:</b> 15m OR box (09:30–09:44 ET), enter next minute open after first 1m close outside box, stop at opposite side of box, time exit at 3:30 PM ET (1:00 PM half-days). Max 1 trade/day.</li>
+      <li><b>Tiered 2×/1× Shadow:</b> 2 contracts when both #230 and #233 V1 agree, 1 contract when only #230 fires. (Post-hoc hypothesis — judged forward.)</li>
+    </ol>`;
+
+  const v1=((bt.frvp_shadow_proof||{}).v1_on_va)||{};
+  const oosT=(v1.OOS||{}).tiers||{},fullT=(v1.FULL||{}).tiers||{};
+  const labels=[
+    ['gross','Gross (0.00 pts)'],
+    ['nq_full','NQ-Full (0.75 pts)'],
+    ['mnq_discount','MNQ-Disc (1.12 pts)'],
+    ['primary','Primary (1.35 pts · $2.70)'],
+    ['strict','Strict (1.85 pts · 2 ticks)'],
+  ];
+  const rows=labels.filter(([k])=>oosT[k]||fullT[k]).map(([k,lbl])=>{
+    const o=oosT[k]||{},f=fullT[k]||{};
+    return `<tr class="${k==='primary'?'hl':''}"><td class="l">${lbl}</td><td><b>${num(o.pf,2)}</b></td><td>${o.exp_pts!=null?(Number(o.exp_pts)>0?'+':'')+num(o.exp_pts,2):'–'}</td><td>${fmtT(o.nw_t)}</td><td><b>${num(f.pf,2)}</b></td><td>${fmtT(f.nw_t)}</td></tr>`;
+  }).join('');
+  $('frictionTable').innerHTML=rows?`<table>
+    <thead><tr><th class="l">#233 V1 Friction Sensitivity</th><th>OOS PF</th><th>OOS Exp pts</th><th>OOS t</th><th>Full PF</th><th>Full t</th></tr></thead>
+    <tbody>${rows}</tbody></table>`:'<div style="padding:14px" class="mut">Friction proof table unavailable.</div>';
+}
+
+function renderAll(d){
+  $('app').style.display='block';
+  $('lockBtn').style.display='inline-flex';
+  $('refreshBtn').style.display='inline-flex';
+
+  const live=d.live||{},bt=d.backtest||{};
+  const v1L=live.shadow_frvp_v1||{},tdL=live.shadow_tiered_2x1x||{};
+  const nV1=v1L.n_trades||0;
+  const vb=$('topVerdictBadge');
+  if(vb){
+    vb.className='badge '+(nV1>=60&&Number(v1L.pf_net||0)>=1.30?'pass':'pending');
+    vb.textContent=nV1>=60?`V1 ${nV1} TRADES · PF ${num(v1L.pf_net,2)}`:`PENDING SAMPLE (${nV1}/60 V1)`;
+  }
+  $('metaLine').textContent=`Updated ${d.updated||'–'} · Forward start ${live.start_date||'2026-12-07'} (${live.n_sessions||0} sessions · ${nV1} #233 V1 trades) · Decrypted locally`;
+
+  renderToday233(d);
+
+  const bc=v1L.bias_counts||{};
+  $('heroTiles').innerHTML=`
+    <div class="tile">
+      <span class="lbl">#233 V1 Account (1 MNQ)</span>
+      <span class="val">${money(v1L.equity_1mnq??10000,2)}</span>
+      <span class="det">${spnl(v1L.pnl_1mnq??0,2)} (${spct(v1L.ret_1mnq??0,1)}) · Max DD ${pct(v1L.max_dd_pct_1mnq??0,1)}</span>
+    </div>
+    <div class="tile">
+      <span class="lbl">#233 V1 Trade Record</span>
+      <span class="val">${nV1} / 60 trades</span>
+      <span class="det">${nV1?`${v1L.wins||0}W/${Math.max(0,nV1-(v1L.wins||0))}L (${num((v1L.win_rate||0)*100,1)}%) · PF ${num(v1L.pf_net,2)} · t=${num(v1L.nw_t,2)}`:'No V1 trades triggered yet'}</span>
+    </div>
+    <div class="tile">
+      <span class="lbl">#233 V1 vs. #230 Baseline</span>
+      <span class="val">${spnl(v1L.diff_pnl_usd_vs_base??0,2)}</span>
+      <span class="det">Same ${live.n_sessions||0} sessions · Spread t=${num(v1L.diff_nw_t_vs_base??0,2)}</span>
+    </div>
+    <div class="tile">
+      <span class="lbl">#233 Tiered 2×/1× (B0+V1)</span>
+      <span class="val">${money(tdL.equity_usd??10000,2)}</span>
+      <span class="det">${spnl(tdL.pnl_usd??0,2)} · ${tdL.n_high_2x||0}×2 / ${tdL.n_std_1x||0}×1 · PF ${tdL.n_trades?num(tdL.pf_net,2):'–'}</span>
+    </div>
+    <div class="tile">
+      <span class="lbl">70% Value Area Filter</span>
+      <span class="val">${bc.IN_ON_VA||0} skipped</span>
+      <span class="det">▲ ${bc.ABOVE_ON_VAH||0} &gt;VAH · ▼ ${bc.BELOW_ON_VAL||0} &lt;VAL · ${bc.IN_ON_VA||0} in VA</span>
+    </div>`;
+
+  renderGrowthSection(d);
+  renderTradesTable(live);
+  renderCompare(live,bt);
+  renderProof(bt);
+}
+
+async function loadAndRender(){
+  try{
+    const resp=await fetch('./data/tradingview.enc.json?t='+Date.now(),{cache:'no-store'});
+    if(!resp.ok)throw new Error('HTTP '+resp.status);
+    ENVELOPE=await resp.json();
+    const saved=lsGet(LS_PASS)||lsGet(LS_PASS_QT);
+    if(saved){
+      try{
+        DATA=await decryptEnvelope(ENVELOPE,saved);
+        $('lock').innerHTML='';
+        renderAll(DATA);
+        return;
+      }catch{}
+    }
+    renderLock();
+  }catch(e){
+    $('metaLine').textContent='Waiting for encrypted TradingView bundle ('+e.message+').';
+  }
+}
+loadAndRender();
+</script>
+</body></html>
