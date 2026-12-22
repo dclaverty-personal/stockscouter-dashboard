@@ -76,6 +76,19 @@ tr.hl td{background:var(--pill);font-weight:600}
 code{font:11.5px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
 footer{margin:28px 0 8px;color:var(--mut);font-size:12px;border-top:1px solid var(--line);padding-top:14px}
 a{color:var(--c1)}
+.guide-drawer{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:14px;overflow:hidden}
+.guide-drawer summary{list-style:none;cursor:pointer;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;font-weight:600}
+.guide-drawer summary::-webkit-details-marker{display:none}
+.guide-drawer summary:hover{background:var(--bg)}
+.guide-drawer[open] summary{border-bottom:1px solid var(--line);background:var(--bg)}
+.guide-drawer .chev{display:inline-block;width:1em;transition:transform .15s}
+.guide-drawer[open] .chev{transform:rotate(90deg)}
+.guide-drawer[open] .expand-hint{display:none}
+.guide-body{padding:14px}
+.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:10px;margin-bottom:12px}
+.guide-step{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 13px;font-size:12.5px;line-height:1.52}
+.guide-step b.gt{display:block;font-size:12.5px;margin-bottom:4px;color:var(--fg)}
+.guide-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mut);padding-top:4px}
 </style></head><body><main>
 <div class="topbar">
   <div class="brand">
@@ -84,6 +97,7 @@ a{color:var(--c1)}
     <span class="badge" id="topVerdictBadge">Loading…</span>
   </div>
   <div class="actions">
+    <a class="btn" id="topGuideBtn" href="./tradingview-explained.html">📖 Beginner Guide</a>
     <a class="btn" href="./index.html">← Main Dashboard</a>
     <a class="btn" href="./rentech.html">⚡ RenTech Lab</a>
     <a class="btn" href="./questrade.html">🔒 Questrade Action</a>
@@ -109,7 +123,43 @@ a{color:var(--c1)}
     <a href="#sec-ledger">Live Daily Ledger</a>
     <a href="#sec-placebo">7.5-Yr Backtest &amp; Coin-Flip Check</a>
     <a href="#sec-catalog">All Tested TradingView Ideas</a>
+    <a href="#sec-newbie" onclick="const g=document.getElementById('sec-newbie');if(g)g.open=true">👋 Explain Like I'm New</a>
+    <a href="./tradingview-explained.html">📖 Beginner Guide</a>
   </nav>
+
+  <details class="guide-drawer" id="sec-newbie">
+    <summary>
+      <span><span class="chev" aria-hidden="true">▸</span>👋 <b>Explain Like I'm a Newbie:</b> How this Nasdaq morning-box strategy works in 60 seconds <span class="mut expand-hint" style="font-weight:400">(click to expand)</span></span>
+      <span class="badge">60-Sec Cheat Sheet</span>
+    </summary>
+    <div class="guide-body">
+      <div class="guide-grid">
+        <div class="guide-step">
+          <b class="gt">1 · What are we trading? (<code>MNQ</code>)</b>
+          <b>Micro Nasdaq-100 futures</b> — one small contract tracking the top 100 Nasdaq tech/growth giants together. Every <b>1 point</b> move = <b>$2.00</b>. You can bet on prices rising (<b>Long</b>) or falling (<b>Short</b>) just as easily, and every trade deducts <b>$2.70</b> for real-world fees &amp; slippage.
+        </div>
+        <div class="guide-step">
+          <b class="gt">2 · Who won overnight? (12:00–9:29 AM ET)</b>
+          Futures trade all night while Europe &amp; Asia are awake. At the <b>9:30 AM</b> US opening bell, we check where price sits inside last night's low-to-high range: <b>Top 1/3 → Longs only</b>, <b>Bottom 1/3 → Shorts only</b>, <b>Middle 1/3 → Do nothing all day</b> (skip choppy days!).
+        </div>
+        <div class="guide-step">
+          <b class="gt">3 · The 15-Minute Box &amp; 3:30 PM Exit</b>
+          Wait out the noisy first 15 minutes (<b>9:30–9:45 AM</b>) and draw a box around its high and low. Enter <b>at most 1 trade</b> if a 1-minute candle closes outside the box in your morning direction. Put a hard safety stop at the <b>opposite edge of the box</b>; if not stopped out, ride winners to <b>3:30 PM ET</b> and go 100% to cash every night.
+        </div>
+        <div class="guide-step">
+          <b class="gt">4 · How to read the numbers below</b>
+          • <b>Win % (~47%):</b> Losing half the time is normal! Big 3:30 PM trend winners outweigh small box stop-outs.<br>
+          • <b>PF (Profit Factor):</b> Total $ won ÷ total $ lost (need <b>≥ 1.30</b>).<br>
+          • <b>Flip $:</b> Opposite-direction “lie detector.”<br>
+          • <b>#233 Shadows:</b> Read-only volume-profile filter running side by side.
+        </div>
+      </div>
+      <div class="guide-foot">
+        <span>Want visual trade diagrams, an interactive day simulator, why 5 of 7 tested catalog runs failed, and the honest caveats audit?</span>
+        <a class="btn primary" href="./tradingview-explained.html">📖 Read Full Illustrated Beginner Guide →</a>
+      </div>
+    </div>
+  </details>
 
   <section id="sec-overview">
     <div class="tiles" id="heroTiles"></div>
@@ -200,8 +250,12 @@ async function decryptEnvelope(env,pass){
   return JSON.parse(new TextDecoder().decode(pt));
 }
 
+function lsGet(k){try{return localStorage.getItem(k)}catch{return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch{}}
+function lsDel(k){try{localStorage.removeItem(k)}catch{}}
+
 function lockDevice(){
-  localStorage.removeItem(LS_PASS);
+  lsDel(LS_PASS);
   DATA=null;
   $('app').style.display='none';
   $('lockBtn').style.display='none';
@@ -219,6 +273,7 @@ function renderLock(msg=''){
       <button class="btn primary" id="subBtn" style="width:100%;justify-content:center;padding:10px" type="submit">Unlock Lab</button>
       <div class="err" id="errBox">${esc(msg)}</div>
     </form>
+    <p style="margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:12px">New to this strategy? Read the <a href="./tradingview-explained.html"><b>plain-English Beginner Guide →</b></a> (no passphrase needed; live P&amp;L stays encrypted).</p>
   </div>`;
   $('unlockForm').onsubmit=async e=>{
     e.preventDefault();
@@ -228,7 +283,7 @@ function renderLock(msg=''){
     $('subBtn').disabled=true;$('subBtn').textContent='Decrypting…';$('errBox').textContent='';
     try{
       DATA=await decryptEnvelope(ENVELOPE,pass);
-      if(rem)localStorage.setItem(LS_PASS,pass);
+      if(rem)lsSet(LS_PASS,pass);
       $('lock').innerHTML='';
       renderAll(DATA);
     }catch{
@@ -641,7 +696,7 @@ async function loadAndRender(){
     const resp=await fetch('./data/tradingview.enc.json?t='+Date.now(),{cache:'no-store'});
     if(!resp.ok)throw new Error('HTTP '+resp.status);
     ENVELOPE=await resp.json();
-    const saved=localStorage.getItem(LS_PASS)||localStorage.getItem(LS_PASS_QT);
+    const saved=lsGet(LS_PASS)||lsGet(LS_PASS_QT);
     if(saved){
       try{
         DATA=await decryptEnvelope(ENVELOPE,saved);

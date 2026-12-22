@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TradingView MNQ Strategy Lab — Beginner Guide</title>
+<meta name="description" content="A plain-English beginner guide to the StockScouter TradingView MNQ Strategy Lab (#227 / #230 / #233): how the Overnight Bias + 15-Minute Opening Range Breakout strategy works, visual trade walkthrough, interactive example calculator, 7.5-year backtest and coin-flip test, caveats, and glossary.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Editorial ink-on-paper explainer matching rentech-explained.html.
+   Single prose column (max 68ch), responsive SVG diagrams, interactive trade calculator, and scrollable comparison tables. */
+:root{
+  --paper:#f6f5f1; --card:#ffffff; --ink:#1b2430; --muted:#5b6672; --line:#d9d6cc;
+  --accent:#0f6b6b; --on-accent:#ffffff; --accent-soft:#dcefee; --warn:#8a5a00; --warn-soft:#fbefd2;
+  --bad:#a63a2b; --bad-soft:#f7dfda; --good:#256e3e; --good-soft:#dcefe2;
+  --blue:#1d4ed8; --blue-soft:#dbeafe;
+  --display:'Source Serif 4',Georgia,serif; --body:'IBM Plex Sans',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#12171d; --card:#1a212a; --ink:#e7e9eb; --muted:#9aa6b2; --line:#2e3844;
+  --accent:#5cc4c0; --on-accent:#0c1718; --accent-soft:#17383a; --warn:#e8b45a; --warn-soft:#3a2d12;
+  --bad:#e88a7c; --bad-soft:#40201b; --good:#7fcf98; --good-soft:#17321f;
+  --blue:#7aa7ff; --blue-soft:#192a48; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --paper:#12171d; --card:#1a212a; --ink:#e7e9eb; --muted:#9aa6b2; --line:#2e3844;
+  --accent:#5cc4c0; --on-accent:#0c1718; --accent-soft:#17383a; --warn:#e8b45a; --warn-soft:#3a2d12;
+  --bad:#e88a7c; --bad-soft:#40201b; --good:#7fcf98; --good-soft:#17321f;
+  --blue:#7aa7ff; --blue-soft:#192a48; color-scheme:dark;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.62 var(--body)}
+.wrap{max-width:880px;margin:0 auto;padding:30px 20px 84px}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:clamp(30px,5vw,44px);font-weight:700;letter-spacing:-.01em}
+h2{font-size:26px;margin:54px 0 12px;padding-top:20px;border-top:2px solid var(--ink)}
+h3{font-size:19px;margin:0 0 6px}
+p{margin:0 0 14px;max-width:68ch}
+.lede{font-size:18px;color:var(--muted);max-width:62ch;margin-top:10px}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.kicker{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.meta{font:400 13px var(--mono);color:var(--muted);margin-top:14px}
+.tbtn{font-family:var(--mono);font-size:12px;font-weight:500;padding:6px 11px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.tbtn:hover{border-color:var(--accent);color:var(--accent)}
+.callout{border-left:5px solid var(--warn);background:var(--warn-soft);padding:14px 18px;margin:22px 0;border-radius:0 6px 6px 0}
+.callout.bad{border-color:var(--bad);background:var(--bad-soft)}
+.callout.good{border-color:var(--good);background:var(--good-soft)}
+.callout.info{border-color:var(--accent);background:var(--accent-soft)}
+.callout p:last-child{margin-bottom:0}
+.callout b.t{display:block;margin-bottom:4px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin:18px 0}
+.grid2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin:18px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.card h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.card .tag{font:500 11px var(--mono);color:var(--accent);white-space:nowrap}
+.card p{font-size:15px;margin-bottom:10px;max-width:none}
+.card p:last-child{margin-bottom:0}
+.card .rule{font:13px/1.5 var(--mono);color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;margin:8px 0 0}
+.analogy{font-style:italic;color:var(--muted)}
+.diagram{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:18px 0;overflow-x:auto}
+.diagram figcaption{font:13px/1.5 var(--body);color:var(--muted);margin-top:10px}
+.tbl{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:transparent}
+tr:last-child td{border-bottom:0}
+tr.hl td{background:var(--accent-soft)}
+td.r,th.r{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font:500 11px var(--mono);padding:2px 8px;border-radius:99px;white-space:nowrap}
+.pill.fail{background:var(--bad-soft);color:var(--bad)}
+.pill.mixed{background:var(--warn-soft);color:var(--warn)}
+.pill.ok{background:var(--good-soft);color:var(--good)}
+.pill.bench{background:var(--accent-soft);color:var(--accent)}
+/* horizontal comparison bars */
+.bars{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin:16px 0}
+.bar{display:grid;grid-template-columns:minmax(150px,1.5fr) 3fr 74px;gap:10px;align-items:center;font-size:13px;padding:5px 0}
+.bar .track{position:relative;height:16px;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),var(--line) calc(25% - 1px) 25%);border-radius:2px}
+.bar .fill{position:absolute;top:2px;bottom:2px;left:0;border-radius:2px}
+.bar .v{font:500 12px var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.bar.primary .lbl{font-weight:600}
+.axis{display:grid;grid-template-columns:minmax(150px,1.5fr) 3fr 74px;gap:10px;font:11px var(--mono);color:var(--muted);margin-bottom:4px}
+.axis div:nth-child(2){display:flex;justify-content:space-between}
+/* timeline */
+.tl{list-style:none;margin:18px 0;padding:0;border-left:3px solid var(--accent)}
+.tl li{position:relative;padding:0 0 18px 20px}
+.tl li:last-child{padding-bottom:2px}
+.tl li::before{content:"";position:absolute;left:-9px;top:6px;width:15px;height:15px;border-radius:50%;background:var(--paper);border:3px solid var(--accent)}
+.tl time{font:600 13px var(--mono);color:var(--accent)}
+.tl p{margin:2px 0 0;font-size:15px}
+/* interactive scenario box */
+.sim{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px;margin:18px 0}
+.sim-btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.sbtn{font-family:var(--body);font-size:13px;font-weight:600;padding:7px 13px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;transition:border-color .15s,background-color .15s}
+.sbtn:hover{border-color:var(--accent)}
+.sbtn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.sim-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin-bottom:12px}
+.sim-stat{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.sim-stat .k{display:block;font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.sim-stat .v{display:block;font:600 17px var(--mono);margin-top:3px;font-variant-numeric:tabular-nums}
+.sim-note{font-size:14.5px;line-height:1.55;padding:12px 14px;border-radius:6px;background:var(--paper);border-left:4px solid var(--good)}
+dl{margin:0}
+dt{font:600 15px var(--body);margin-top:14px}
+dd{margin:2px 0 0;color:var(--muted);max-width:68ch}
+ul.tight{margin:0 0 14px;padding-left:20px;max-width:68ch}
+ul.tight li{margin-bottom:6px}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;margin:20px 0 0;font:13px var(--mono)}
+nav.toc a{color:var(--accent);text-decoration:none;border-bottom:1px solid transparent}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--accent);outline:none}
+a{color:var(--accent)}
+code{font:13px var(--mono);background:var(--accent-soft);padding:1px 5px;border-radius:3px}
+footer{margin-top:60px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+@media (max-width:560px){.bar{grid-template-columns:1fr 70px}.bar .track{grid-column:1 / -1;grid-row:2}.axis{display:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="toprow">
+    <div class="kicker"><a href="./tradingview.html" id="backToLabLink" style="text-decoration:none">← TradingView Strategy Lab</a> · beginner explainer</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="tbtn" href="./index.html" id="mainDashLink">Main Dashboard</a>
+      <a class="tbtn" href="./rentech-explained.html" id="rentechGuideLink">RenTech Guide</a>
+      <button class="tbtn" type="button" id="themeToggleBtn" aria-label="Toggle light or dark theme">◐ Theme</button>
+    </div>
+  </div>
+  <h1>TradingView MNQ Strategy Lab, explained from zero</h1>
+  <p class="lede">How a simple 5-step morning checklist trades Nasdaq-100 futures, why losing more than half your trades still grew $10,000 to $36,324 in historical tests, why 4 other popular TradingView strategies (plus an early-exit fork) failed, and what could still go wrong. Written for someone completely new to trading.</p>
+  <p class="meta">Written Mon Dec 21, 2026 (ET) from <code>scripts/tv_mnq_paper.py</code> and issues #227, #230, and #233. Live paper P&amp;L stays encrypted on the <a href="./tradingview.html">TradingView dashboard</a> (passphrase required).</p>
+  <nav class="toc" aria-label="Sections">
+    <a href="#tldr">1 · 60-sec summary</a>
+    <a href="#mnq">2 · What is MNQ?</a>
+    <a href="#rules">3 · The 5 daily rules</a>
+    <a href="#visual">4 · Visual trade map</a>
+    <a href="#math">5 · Interactive day simulator</a>
+    <a href="#shadows">6 · Parallel shadows (#233)</a>
+    <a href="#backtest">7 · 7.5-yr test &amp; coin-flip</a>
+    <a href="#graveyard">8 · Why 5 of 7 catalog runs died</a>
+    <a href="#audit">9 · Caveats &amp; code audit</a>
+    <a href="#bar">10 · Pass bar</a>
+    <a href="#gloss">11 · Glossary</a>
+  </nav>
+</header>
+
+<div class="callout">
+  <b class="t">100% pretend paper money. Zero real dollars at risk.</b>
+  <p>This page explains a research experiment running on a $10,000 simulated ledger starting Monday, Dec 7, 2026. Historical backtests can flatter a strategy, so the rules were frozen in advance and must survive at least <b>60 real-time paper trades</b> before anyone even considers real money. Nothing here is financial advice.</p>
+</div>
+
+<h2 id="tldr">1 · The 60-second summary</h2>
+<p>Most trading videos online show charts covered in ten colorful indicators. When we replayed five public TradingView strategies (plus two variant forks) on historical market data with realistic next-bar fills and trading fees, <b>every other public TradingView strategy failed</b>. Only one survived.</p>
+<p>Its core idea is surprisingly calm. Even though the regular US stock market opens at <b>9:30 AM New York time (ET)</b>, Nasdaq futures trade all night while Europe and Asia are awake. Instead of guessing where stocks will go, the robot checks <b>who won the overnight tug-of-war</b> between midnight and 9:29 AM, waits 15 minutes for the opening-bell chaos to settle into a neat price box, and takes <b>at most one trade all day</b> — only if price breaks out of that 15-minute box in the overnight winner's direction.</p>
+
+<div class="grid">
+  <div class="card">
+    <h3>The habit</h3>
+    <p>Skip choppy mornings when the market opens stuck in the middle of last night's range. When it opens near an extreme and breaks out of the 9:30–9:45 AM box, jump on board with a strict safety stop on the other side of the box, and hold winners until <b>3:30 PM ET</b>.</p>
+  </div>
+  <div class="card">
+    <h3>The 7.5-year backtest</h3>
+    <p>On 2.65 million real CME 1-minute bars (Jun 2019 – Dec 2026), trading 1 micro contract turned $10,000 into <b>$36,324</b> after fees — making money in 7 straight years (2020–2026), including <b>+$3,653 during the 2022 tech crash</b>, with half the worst drop of buying and holding.</p>
+  </div>
+  <div class="card">
+    <h3>The live exam (#230)</h3>
+    <p>Since Dec 7, 2026, a free automated job checks Yahoo Finance's 1-minute data after each market close, logs what the frozen rules did, and compares them against an opposite-direction “lie detector” and two volume-profile shadows (#233).</p>
+  </div>
+</div>
+
+<h2 id="mnq">2 · First things first: What is <code>MNQ</code>, and what are “Long” and “Short”?</h2>
+<p>If you have only ever bought normal shares like Apple or an S&amp;P 500 index fund, futures jargon looks intimidating. Here is the entire translation in plain English:</p>
+
+<div class="grid2">
+  <div class="card">
+    <h3>What is <code>MNQ</code>? <span class="tag">THE INSTRUMENT</span></h3>
+    <p><b>Micro E-mini Nasdaq-100 futures</b> on the Chicago Mercantile Exchange (CME). Think of it as one single ticket that tracks the top 100 big non-financial companies on Nasdaq (Apple, Microsoft, Nvidia, Amazon, Costco, etc.) all together.</p>
+    <p>The “Micro” contract was built for smaller accounts: every <b>1 point</b> the Nasdaq-100 index moves equals exactly <b>$2.00</b> per contract. If Nasdaq rises from <span class="num">21,000</span> to <span class="num">21,050</span> (+50 points), 1 contract gains <b>+$100</b>.</p>
+    <p class="rule">1 point = $2.00 · smallest step (“1 tick”) = 0.25 pts = $0.50 · trades nearly 24 hrs/day Sun–Fri</p>
+  </div>
+  <div class="card">
+    <h3>Long vs. Short <span class="tag">TWO DIRECTIONS</span></h3>
+    <p><b>Going Long (buying):</b> You profit if the Nasdaq goes <b>up</b> after you enter, and lose if it drops.</p>
+    <p><b>Going Short (selling first):</b> You profit if the Nasdaq goes <b>down</b> after you enter, and lose if it rises. Unlike shorting individual stocks, shorting a futures contract requires <b>no share-borrowing fee</b> — going short is just as instant and cheap as buying, which is why this strategy could profit during the 2022 bear market.</p>
+    <p class="rule">Round-trip cost deducted on every trade: $2.70/contract ($1.70 fees + $1.00 slippage = 1.35 pts)</p>
+  </div>
+</div>
+
+<div class="callout info">
+  <b class="t">A crucial detail beginners miss: Notional value vs. actual risk</b>
+  <p>When the Nasdaq-100 index sits around <span class="num">22,000</span>, one <code>MNQ</code> contract represents <span class="num">22,000 × $2 = $44,000</span> worth of index exposure — about <b>4.4× leverage</b> on a $10,000 account. You do <i>not</i> risk $44,000 on a trade, because your stop-loss sits on the opposite side of the 15-minute morning box (typically 60 to 160 points away, or <b>$120 to $320</b> of risk) and you close before bedtime every day. Even so, leverage cuts both ways, so the dashboard always plots <b>1 MNQ</b> alongside <b>1% Risk/Trade</b> and <b>1× Unleveraged</b>.</p>
+</div>
+
+<h2 id="rules">3 · The 5 daily rules (Frozen Strategy #230)</h2>
+<p>Every US market day follows the exact same five-step checklist (originating from Experiment #227 Run 2, inspired by TradingView author RicoTrades). No human discretion, no news predictions, and no changing rules mid-flight:</p>
+
+<ol class="tl">
+  <li>
+    <time>Step 1 · 12:00 AM – 9:29 AM ET (Measure the Overnight Range)</time>
+    <p>Look at all 1-minute prices from midnight New York time up to one minute before the stock-market bell. Mark the lowest price (<b>Overnight Low</b>) and highest price (<b>Overnight High</b>), then divide that vertical span into <b>three equal thirds</b>: Bottom 1/3 (0–33.3%), Middle 1/3 (33.3–66.7%), and Top 1/3 (66.7–100%).</p>
+  </li>
+  <li>
+    <time>Step 2 · 9:30 AM ET Sharp (Pick Today's Compass — or Take the Day Off)</time>
+    <p>Check where the 9:30 AM opening bell price lands inside those three overnight zones:<br>
+    • Lands in the <b>Top 1/3</b> → buyers held control overnight → <b>LONG bias only</b> today (never short).<br>
+    • Lands in the <b>Bottom 1/3</b> → sellers held control overnight → <b>SHORT bias only</b> today (never buy).<br>
+    • Lands in the <b>Middle 1/3</b> → nobody is in control → <b>SKIP THE ENTIRE DAY</b>. Sit 100% in cash.</p>
+  </li>
+  <li>
+    <time>Step 3 · 9:30 AM – 9:45 AM ET (Sit on Your Hands &amp; Draw the 15-Minute Box)</time>
+    <p>The first 15 minutes after the opening bell are noisy as overnight orders collide. We do <b>zero trading</b> during the <code>09:30</code> through <code>09:44</code> bars. At 9:45 AM, we draw a horizontal box from the lowest price (<code>OR Low</code>) to the highest price (<code>OR High</code>) of those first 15 minutes.</p>
+  </li>
+  <li>
+    <time>Step 4 · 9:45 AM Onward (Wait for a 1-Minute Candle Close Outside the Box)</time>
+    <p>A brief intra-minute spike doesn't count. A 1-minute bar must <b>finish and close</b> strictly above <code>OR High</code> (on a Long day) or strictly below <code>OR Low</code> (on a Short day). When that happens, we enter at the <b>very next minute's opening price</b> (penalized by 1 tick of slippage), max <b>1 trade per day</b>. If price never breaks out in our bias direction, we take zero trades.</p>
+  </li>
+  <li>
+    <time>Step 5 · Exit Rules (Opposite-Box Stop-Loss or 3:30 PM ET Clock — Flat Every Night)</time>
+    <p>Once in a trade, only two things can close it:<br>
+    • <b>If wrong (Stop-Loss):</b> Our safety net sits right at the <b>opposite edge of the 15-minute box</b> (<code>OR Low</code> for a Long; <code>OR High</code> for a Short). If hit, we take our small loss and are done for the day.<br>
+    • <b>If right (Time Exit at 3:30 PM ET):</b> There is <b>no profit ceiling</b>. As long as the stop isn't touched, we ride the move until <b>3:30 PM ET</b> (1:00 PM on market half-days) and cash out completely. Every single night at dinner, the account holds <b>zero contracts</b> and 100% cash.</p>
+  </li>
+</ol>
+
+<h2 id="visual">4 · Visual map of one trading day</h2>
+<p>Pictures beat formulas. Here is what a textbook <b>Upper-Third → Long Breakout</b> day looks like from midnight to 3:30 PM ET:</p>
+
+<figure class="diagram">
+  <svg viewBox="0 0 820 360" style="width:100%;height:auto;display:block;min-width:560px" role="img" aria-label="Annotated chart of one MNQ trading day showing overnight thirds, 9:30 AM open in top third, 15-minute opening range box, breakout entry, opposite-box stop loss, and 3:30 PM ET time exit">
+    <!-- Background Overnight thirds -->
+    <rect x="48" y="46" width="252" height="78" fill="var(--good-soft)" opacity="0.88"/>
+    <rect x="48" y="124" width="252" height="78" fill="var(--warn-soft)" opacity="0.72"/>
+    <rect x="48" y="202" width="252" height="78" fill="var(--bad-soft)" opacity="0.78"/>
+    <rect x="48" y="46" width="252" height="234" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+
+    <!-- Zone labels -->
+    <text x="56" y="65" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="var(--good)">TOP 1/3 (67–100%) → LONG ONLY</text>
+    <text x="56" y="166" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="var(--warn)">MIDDLE 1/3 → SKIP DAY (CASH)</text>
+    <text x="56" y="265" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="var(--bad)">BOTTOM 1/3 (0–33%) → SHORT ONLY</text>
+
+    <!-- Dashed third dividers -->
+    <line x1="48" y1="124" x2="300" y2="124" stroke="var(--muted)" stroke-dasharray="4,4" stroke-width="1"/>
+    <line x1="48" y1="202" x2="300" y2="202" stroke="var(--muted)" stroke-dasharray="4,4" stroke-width="1"/>
+
+    <!-- Overnight High / Low labels -->
+    <text x="292" y="38" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="var(--muted)">Overnight High</text>
+    <text x="292" y="295" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="var(--muted)">Overnight Low</text>
+
+    <!-- Overnight price path (stays in y=212..242 across left labels, touches low/high on far right) -->
+    <polyline fill="none" stroke="var(--muted)" stroke-width="2" points="54,226 96,242 140,218 188,238 236,212 258,274 268,146 278,50 289,96 300,90"/>
+
+    <!-- 9:30 AM vertical bell line -->
+    <line x1="300" y1="28" x2="300" y2="314" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3,3"/>
+    <circle cx="300" cy="90" r="5.5" fill="var(--good)" stroke="var(--card)" stroke-width="2"/>
+    <text x="307" y="42" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--good)">9:30 Open (Top 1/3)</text>
+    <line x1="304" y1="47" x2="301" y2="83" stroke="var(--good)" stroke-width="1.2" stroke-dasharray="2,2"/>
+
+    <!-- 15-Minute Opening Range Box (9:30 - 9:45) -->
+    <rect x="300" y="82" width="115" height="68" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="1.8"/>
+    <polyline fill="none" stroke="var(--ink)" stroke-width="2" points="300,90 322,144 348,86 376,130 402,98 415,90"/>
+    <text x="358" y="166" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600" fill="var(--blue)">15m Box (9:30–9:45)</text>
+
+    <!-- Extended OR High & OR Low (Stop) lines -->
+    <line x1="415" y1="82" x2="758" y2="82" stroke="var(--blue)" stroke-width="1.3" stroke-dasharray="5,4"/>
+    <text x="752" y="96" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="var(--blue)">OR High (Breakout Line)</text>
+
+    <line x1="415" y1="150" x2="758" y2="150" stroke="var(--bad)" stroke-width="1.5" stroke-dasharray="5,3"/>
+    <text x="752" y="166" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--bad)">Safety Stop-Loss = OR Low (1R Risk)</text>
+
+    <!-- Breakout + RTH trend path to 3:30 PM (kept well below top entry callout) -->
+    <polyline fill="none" stroke="var(--good)" stroke-width="2.6" points="415,90 445,70 475,75 515,62 560,68 610,50 665,56 715,38 758,34"/>
+
+    <!-- Entry marker & callout -->
+    <circle cx="445" cy="70" r="5.5" fill="var(--blue)" stroke="var(--card)" stroke-width="2"/>
+    <text x="445" y="28" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--ink)">1m Close &gt; Box → Enter Next Open</text>
+    <line x1="445" y1="33" x2="445" y2="63" stroke="var(--blue)" stroke-width="1.2" stroke-dasharray="2,2"/>
+
+    <!-- Risk vs Reward bracket visual -->
+    <line x1="445" y1="76" x2="445" y2="150" stroke="var(--bad)" stroke-width="1.5" stroke-dasharray="2,2"/>
+    <text x="453" y="118" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="var(--bad)">Risk capped at box</text>
+
+    <!-- 3:30 PM Exit line -->
+    <line x1="758" y1="24" x2="758" y2="314" stroke="var(--accent)" stroke-width="1.8"/>
+    <circle cx="758" cy="34" r="6" fill="var(--accent)" stroke="var(--card)" stroke-width="2"/>
+    <text x="748" y="216" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--accent)">3:30 PM ET Cash Exit →</text>
+    <text x="748" y="231" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="var(--muted)">(0 contracts held overnight)</text>
+
+    <!-- Bottom timeline axis -->
+    <line x1="48" y1="314" x2="785" y2="314" stroke="var(--ink)" stroke-width="1.2"/>
+    <text x="48" y="334" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--muted)">12:00 AM ET</text>
+    <text x="300" y="334" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--ink)">9:30 AM</text>
+    <text x="415" y="334" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--muted)">9:45 AM</text>
+    <text x="758" y="334" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--accent)">3:30 PM ET</text>
+  </svg>
+  <figcaption><b>Why holding until 3:30 PM ET matters:</b> Notice that your downside is fenced in by the 15-minute morning box, while your upside has the entire 5.5-hour US session to run. When Experiment #227 tried closing early at 1:00 PM ET (Run 1), it cut off big afternoon trend days and narrowly failed the exam (OOS Profit Factor 1.27 vs. 1.45 for 3:30 PM).</figcaption>
+</figure>
+
+<h2 id="math">5 · Interactive day simulator: Why winning only 47% of trades still makes money</h2>
+<p>Beginners almost always assume a good strategy must win 70% or 80% of its trades. In reality, this strategy <b>loses slightly more than half the time</b> (46.9% win rate across 939 historical trades)! It makes money because of <b>asymmetry</b>: losing days get cut off cleanly at the edge of the 15-minute box, while winning trend days can run 2× to 4× the size of that box by 3:30 PM.</p>
+<p>Click through the three typical morning scenarios below to see how the code scores a day on 1 <code>MNQ</code> contract ($2/point, $2.70 total round-trip friction = $1.00 for two 1-tick slips + $1.70 exchange/broker fees):</p>
+
+<div class="sim" id="simBox">
+  <div class="sim-btns" role="group" aria-label="Example trading day scenarios">
+    <button class="sbtn active" type="button" id="simBtnWin" aria-pressed="true" onclick="setScenario('win')">📈 Scenario A: Afternoon Trend Winner</button>
+    <button class="sbtn" type="button" id="simBtnLoss" aria-pressed="false" onclick="setScenario('loss')">🛑 Scenario B: Morning Box Stop-Out</button>
+    <button class="sbtn" type="button" id="simBtnSkip" aria-pressed="false" onclick="setScenario('skip')">⏸️ Scenario C: Middle-Third Chop (Skipped)</button>
+  </div>
+  <div class="sim-grid" id="simMetrics">
+    <div class="sim-stat"><span class="k">Overnight Range</span><span class="v">21,400 – 21,550</span></div>
+    <div class="sim-stat"><span class="k">9:30 AM Open</span><span class="v">21,520 (80% · Top 1/3)</span></div>
+    <div class="sim-stat"><span class="k">Morning Compass</span><span class="v">▲ LONG ONLY</span></div>
+    <div class="sim-stat"><span class="k">15m Box (9:30–9:45)</span><span class="v">21,490 – 21,560 (70 pts)</span></div>
+    <div class="sim-stat"><span class="k">Raw Entry &amp; Stop</span><span class="v">Open 21,564 · Stop 21,490</span></div>
+    <div class="sim-stat"><span class="k">3:30 PM Exit &amp; Net $</span><span class="v" style="color:var(--good)">+186.65 pts · +$373.30</span></div>
+  </div>
+  <div class="sim-note" id="simNarrative">
+    <b>How a trend day pays for multiple small losses:</b> At 9:30 AM, Nasdaq opens at 21,520 — 80% of the way up last night's range (Top 1/3 → Long bias). After 9:45 AM, a 1-minute bar closes above the 21,560 box top; the next bar opens at <b>21,564.00</b> (filled at <b>21,564.25</b> after 1 tick of entry slippage) with a hard stop at <b>21,490.00</b>. Buyers trend steadily into the afternoon and never touch 21,490. At <b>3:30 PM ET</b> the bar opens at <b>21,752.00</b> (filled at <b>21,751.75</b> after 1 tick of exit slippage): +188.00 gross points minus 1.35 points ($2.70 total friction = $1.00 for those two 1-tick slips + $1.70 fees) = <b>+186.65 net points (+$373.30)</b> — roughly <b>+2.5×</b> what we risked!
+  </div>
+</div>
+
+<h2 id="shadows">6 · What are the “Parallel Shadows” (#233 Volume Profile, Tiered 2×/1×, Flip)?</h2>
+<p>When you unlock <a href="./tradingview.html"><code>tradingview.html</code></a>, you will see our main strategy (<b>#230 Frozen Primary</b>) tracked alongside four “shadows.” A <b>shadow</b> is a read-only “what-if” scoreboard calculated on the exact same 1-minute prices without changing a single rule of #230.</p>
+
+<figure class="diagram">
+  <svg viewBox="0 0 840 215" style="width:100%;height:auto;display:block;min-width:560px" role="img" aria-label="Side-by-side comparison of #230 geometric ruler thirds versus #233 24-bin overnight volume profile 70% value area">
+    <!-- Left panel: #230 Geometric Thirds -->
+    <rect x="16" y="18" width="390" height="178" rx="6" fill="var(--paper)" stroke="var(--line)"/>
+    <text x="32" y="42" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="var(--ink)">#230 Baseline: Simple Ruler Thirds</text>
+    <text x="32" y="60" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--muted)">Splits [ON Low → ON High] into 3 equal slices</text>
+    <rect x="32" y="74" width="128" height="34" fill="var(--good-soft)" stroke="var(--good)"/>
+    <text x="96" y="95" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--good)">Top 1/3 (LONG)</text>
+    <rect x="32" y="108" width="128" height="34" fill="var(--warn-soft)" stroke="var(--warn)"/>
+    <text x="96" y="129" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--warn)">Middle 1/3 (SKIP)</text>
+    <rect x="32" y="142" width="128" height="34" fill="var(--bad-soft)" stroke="var(--bad)"/>
+    <text x="96" y="163" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--bad)">Bottom 1/3 (SHORT)</text>
+    <text x="174" y="98" font-family="IBM Plex Sans, sans-serif" font-size="12.5" fill="var(--ink)">• Simple &amp; active (939 trades)</text>
+    <text x="174" y="120" font-family="IBM Plex Sans, sans-serif" font-size="12.5" fill="var(--ink)">• Higher total $: $36,324</text>
+    <text x="174" y="142" font-family="IBM Plex Sans, sans-serif" font-size="12.5" fill="var(--muted)">• One brief 3 AM spike can</text>
+    <text x="184" y="158" font-family="IBM Plex Sans, sans-serif" font-size="12.5" fill="var(--muted)">stretch the whole ruler</text>
+
+    <!-- Right panel: #233 FRVP 70% Value Area -->
+    <rect x="434" y="18" width="390" height="178" rx="6" fill="var(--paper)" stroke="var(--line)"/>
+    <text x="450" y="42" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="var(--ink)">#233 V1 Shadow: 70% Volume Value Area</text>
+    <text x="450" y="60" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--muted)">Finds where 70% of overnight volume traded</text>
+    <!-- Horizontal volume histogram bars -->
+    <rect x="450" y="76" width="26" height="11" fill="var(--good)"/>
+    <rect x="450" y="90" width="44" height="11" fill="var(--good)"/>
+    <line x1="450" y1="104" x2="588" y2="104" stroke="var(--good)" stroke-width="1.5" stroke-dasharray="3,2"/>
+    <text x="540" y="99" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="var(--good)">ON_VAH</text>
+    <rect x="450" y="108" width="92" height="11" fill="var(--warn)" opacity="0.8"/>
+    <rect x="450" y="122" width="126" height="11" fill="var(--warn)"/>
+    <rect x="450" y="136" width="84" height="11" fill="var(--warn)" opacity="0.8"/>
+    <line x1="450" y1="151" x2="588" y2="151" stroke="var(--bad)" stroke-width="1.5" stroke-dasharray="3,2"/>
+    <text x="540" y="163" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="var(--bad)">ON_VAL</text>
+    <rect x="450" y="155" width="38" height="11" fill="var(--bad)"/>
+    <rect x="450" y="169" width="20" height="11" fill="var(--bad)"/>
+    <text x="600" y="98" font-family="IBM Plex Sans, sans-serif" font-size="12.5" fill="var(--ink)">• Pickier (447 trades, half rate)</text>
+    <text x="600" y="120" font-family="IBM Plex Sans, sans-serif" font-size="12.5" fill="var(--ink)">• Higher quality: OOS PF 1.76</text>
+    <text x="600" y="142" font-family="IBM Plex Sans, sans-serif" font-size="12.5" fill="var(--muted)">• Ignores thin 3 AM spikes;</text>
+    <text x="610" y="158" font-family="IBM Plex Sans, sans-serif" font-size="12.5" fill="var(--muted)">had deeper 2020–21 dip</text>
+  </svg>
+  <figcaption><b>Ruler vs. Crowd Volume:</b> Suppose 99% of overnight trading happened between 21,000 and 21,060, and one lonely trade at 2:30 AM spiked to 21,150. A plain ruler (#230) gets stretched by that spike. A <b>Volume Profile (#233 V1)</b> slices the night into 24 shelves and draws its “skip zone” around the busy shelves where <b>70% of actual contracts changed hands</b> (between <code>ON_VAL</code> and <code>ON_VAH</code>).</figcaption>
+</figure>
+
+<div class="grid2">
+  <div class="card">
+    <h3>1 · Opposite-Twin Flip <span class="tag">LIE DETECTOR</span></h3>
+    <p>Takes the <b>exact opposite direction</b> of #230 on the same 15-minute box (goes Short when 9:30 opens in the Top 1/3, and Long in the Bottom 1/3). If #230 cannot beat its own opposite twin live, the overnight compass isn't working.</p>
+  </div>
+  <div class="card">
+    <h3>2 · 1:00 PM Lunch Exit <span class="tag">HOLD CHECK</span></h3>
+    <p>Enters identically to #230, but cashes out at <b>1:00 PM ET</b> instead of 3:30 PM ET (#227 Run 1). Watching both live shows whether holding through the afternoon keeps paying off.</p>
+  </div>
+  <div class="card">
+    <h3>3 · #233 V1 (Overnight 70% Value Area) <span class="tag">QUALITY FILTER</span></h3>
+    <p>Only goes Long when 9:30 opens above <code>ON_VAH</code> (top of the 70% overnight volume zone) and Short below <code>ON_VAL</code>. In #233's backtest, Out-of-Sample Profit Factor jumped from <b>1.45 → 1.76</b>, though trading half as often earned fewer total dollars on 1 fixed contract ($28,675 vs. $36,324).</p>
+  </div>
+  <div class="card">
+    <h3>4 · #233 Tiered 2×/1× <span class="tag">POST-HOC SHADOW</span></h3>
+    <p>Trades <b>2 contracts</b> when both #230 and #233 V1 agree on direction, and <b>1 contract</b> when only #230 fires. Because this combo was spotted <i>after</i> seeing #233's numbers, we treat historical numbers ($54,082) with healthy skepticism and judge it purely on new live data.</p>
+  </div>
+</div>
+
+<h2 id="backtest">7 · What 7.5 years of CME data &amp; the coin-flip test proved</h2>
+<p>In Experiment #227, the rules were replayed on <b>2,650,536 official 1-minute CME bars</b> from June 2019 through December 2026. Quant researchers split history into two halves: <b>FIT / In-Sample (2019–2022)</b> is the practice set, and <b>Out-of-Sample / OOS (Jan 2023 – Dec 2026)</b> is the unseen final exam that matters most.</p>
+
+<div class="bars" role="img" aria-label="7.5-year $10,000 ending balance across main strategy, shadows, coin-flip controls, and benchmark">
+  <div class="axis"><div>7.5-Year $10,000 Growth (Jun 2019 – Dec 2026)</div><div><span>$0</span><span>$15k</span><span>$30k</span><span>$45k</span><span>$60k</span></div><div>End $</div></div>
+  <div class="bar"><div class="lbl">#233 Tiered 2×/1× (post-hoc)</div><div class="track"><div class="fill" style="width:90.1%;background:var(--warn)"></div></div><div class="v">$54,082</div></div>
+  <div class="bar"><div class="lbl">Buy &amp; Hold Nasdaq (MNQ, −35% DD)</div><div class="track"><div class="fill" style="width:64.0%;background:var(--muted)"></div></div><div class="v">$38,407</div></div>
+  <div class="bar primary"><div class="lbl">#230 Frozen Baseline (1 MNQ, −17% DD)</div><div class="track"><div class="fill" style="width:60.5%;background:var(--good)"></div></div><div class="v">$36,324</div></div>
+  <div class="bar"><div class="lbl">#230 Compounded at 1% Risk/Trade</div><div class="track"><div class="fill" style="width:48.0%;background:var(--accent)"></div></div><div class="v">$28,812</div></div>
+  <div class="bar"><div class="lbl">#233 V1 Overnight 70% VA (1 MNQ)</div><div class="track"><div class="fill" style="width:47.8%;background:var(--accent)"></div></div><div class="v">$28,675</div></div>
+  <div class="bar"><div class="lbl">Coin-Flip Random Direction (median)</div><div class="track"><div class="fill" style="width:43.3%;background:var(--line)"></div></div><div class="v">~$25,978</div></div>
+  <div class="bar"><div class="lbl">#227 Run 1 (Early 1:00 PM Exit)</div><div class="track"><div class="fill" style="width:35.2%;background:var(--warn)"></div></div><div class="v">$21,137</div></div>
+  <div class="bar"><div class="lbl">Flipped Opposite-Direction Twin</div><div class="track"><div class="fill" style="width:26.2%;background:var(--bad)"></div></div><div class="v">~$15,712</div></div>
+</div>
+
+<div class="tbl"><table>
+  <thead><tr><th>Year (#230 · 1 MNQ)</th><th class="r">Trades</th><th class="r">Win %</th><th class="r">Profit Factor</th><th class="r">Net $ Profit</th><th>Market Environment</th></tr></thead>
+  <tbody>
+  <tr><td>2019 (Jun–Dec half-year)</td><td class="r">67</td><td class="r">32.8%</td><td class="r">0.70</td><td class="r">−$706</td><td>Choppy summer/fall range</td></tr>
+  <tr><td>2020</td><td class="r">118</td><td class="r">50.0%</td><td class="r">1.41</td><td class="r">+$2,672</td><td>COVID crash + recovery</td></tr>
+  <tr><td>2021</td><td class="r">127</td><td class="r">46.5%</td><td class="r">1.11</td><td class="r">+$936</td><td>Low-vol grind up</td></tr>
+  <tr class="hl"><td><b>2022 (Bear Crash)</b></td><td class="r">137</td><td class="r">48.2%</td><td class="r"><b>1.27</b></td><td class="r"><b>+$3,653</b></td><td><b>Nasdaq fell −33%; short trades thrived</b></td></tr>
+  <tr><td>2023 (OOS starts)</td><td class="r">120</td><td class="r">46.7%</td><td class="r">1.65</td><td class="r">+$4,333</td><td>AI bull rebound</td></tr>
+  <tr><td>2024 (OOS)</td><td class="r">137</td><td class="r">42.3%</td><td class="r">1.50</td><td class="r">+$5,278</td><td>Strong trend days (42% wins still earned +$5.3k!)</td></tr>
+  <tr><td>2025 (OOS)</td><td class="r">118</td><td class="r">52.5%</td><td class="r">1.33</td><td class="r">+$4,089</td><td>Tariff volatility + rebound</td></tr>
+  <tr><td>2026 (OOS through Dec 4)</td><td class="r">115</td><td class="r">50.4%</td><td class="r">1.42</td><td class="r">+$6,070</td><td>Broad intraday range expansion</td></tr>
+  </tbody>
+</table></div>
+
+<div class="callout good">
+  <b class="t">What the Coin-Flip Test revealed (and why we ran it)</b>
+  <p>A sneaky trap in trend trading is that <i>any</i> breakout rule might make money if you cut losers fast and hold winners to 3:30 PM — even if your morning indicator is useless! So #227 tested five random coin-flip bots and an opposite-direction bot on the exact same 15-minute boxes:</p>
+  <p>• <b>Real Overnight Bias:</b> +$26,324 net profit (Profit Factor <b>1.35</b>, OOS <b>1.45</b>)<br>
+     • <b>Random Coin-Flip Bot:</b> +$15,978 median profit (Profit Factor <b>1.20</b>)<br>
+     • <b>Opposite-Direction Bot:</b> +$5,712 net profit (Profit Factor <b>1.07</b>)</p>
+  <p><b>Plain-English translation:</b> Roughly <b>60% of the strategy's engine</b> comes from disciplined trade mechanics (waiting for a 15m breakout, capping losses at the box, holding winners to 3:30 PM), and roughly <b>40%</b> comes from the overnight-thirds compass avoiding middle-third morning chop and aligning with overnight order flow. Also, both <b>Longs</b> (530 trades, PF 1.44, +$16,343) and <b>Shorts</b> (409 trades, PF 1.26, +$9,981) made money independently.</p>
+</div>
+
+<h2 id="graveyard">8 · Graveyard lessons: Why 5 of 7 tested catalog runs failed</h2>
+<p>To appreciate why #230 is even being tracked, look at all seven strategy runs in the TradingView lab catalog (#220 – #233). Once look-ahead shortcuts were removed and realistic fills + fees were charged, <b>every other public TradingView strategy (#220, #226, #228, #229) plus the early 1:00 PM exit fork failed</b> — leaving only #227 Run 2 and its #233 volume-profile shadow standing:</p>
+
+<div class="tbl"><table>
+  <thead><tr><th>Issue &amp; Strategy</th><th>Verdict</th><th class="r">OOS PF</th><th class="r">$10k Ended</th><th>Plain-English takeaway</th></tr></thead>
+  <tbody>
+  <tr class="hl"><td><b>#227 Run 2 · MNQ Overnight + 15m ORB (3:30 PM)</b></td><td><span class="pill ok">PAPER TRACKING</span></td><td class="r"><b>1.45</b></td><td class="r"><b>$36,324</b></td><td>Only public-idea survivor; asymmetric afternoon trend holds + middle-third chop filter.</td></tr>
+  <tr><td>#233 V1 · MNQ Overnight 70% Volume VA</td><td><span class="pill bench">SHADOW TRACK</span></td><td class="r">1.76</td><td class="r">$28,675</td><td>Internal volume-profile upgrade; higher per-trade edge, half as many trades, tracked read-only beside #230.</td></tr>
+  <tr><td>#227 Run 1 · MNQ Overnight + 15m ORB (1:00 PM)</td><td><span class="pill mixed">NARROW FAIL</span></td><td class="r">1.27</td><td class="r">$21,137</td><td>Closing winners at lunch (1:00 PM) left afternoon trend profits on the table.</td></tr>
+  <tr><td>#229 · Gold Asian Range Breakout (1.5R cap)</td><td><span class="pill fail">DEAD / FAIL</span></td><td class="r">1.06</td><td class="r">$9,576</td><td>Capping winners at 1.5× risk meant losses + fees slowly bled the account while Gold doubled.</td></tr>
+  <tr><td>#228 · Breakwater (7-Bar Pivots + POC, Daily)</td><td><span class="pill fail">INCONCLUSIVE</span></td><td class="r">0.00</td><td class="r">$13,172</td><td>Sat in cash 96% of the time (0/3 winners out-of-sample) while SPY turned $10k into $73,742.</td></tr>
+  <tr><td>#226 · QQQ VWAP + Supertrend + ADX (5m/1m)</td><td><span class="pill fail">DEAD / FAIL</span></td><td class="r">0.34</td><td class="r">$8,126</td><td>Three lagging indicators got whipsawed back and forth across VWAP even before fees.</td></tr>
+  <tr><td>#220 · Dow (YM) SAR + EMA + MACD Setup</td><td><span class="pill fail">DEAD / FAIL</span></td><td class="r">0.25</td><td class="r">$9,041</td><td>Tiny 20-point stop-loss got swept by normal morning noise (only 16% of trades won).</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="audit">9 · Honest audit: Caveats &amp; gaps between the backtest and live tracking</h2>
+<p>Every good beginner guide should tell you where the ice is thin. Based on auditing <code>scripts/tv_mnq_paper.py</code> against the #227 and #233 research threads, here are the five real-world caveats to keep in mind:</p>
+
+<div class="callout">
+  <b class="t">1 · The 3:30 PM exit was one of three tested forks, and 2019–2022 was modest</b>
+  <p>In #227, the primary pre-registered exit was 1:00 PM ET (which narrowly missed at OOS PF 1.27), while 3:30 PM ET was pre-registered alongside it as Diagnostic Run 2. Testing three variants introduces a mild multiple-testing tailwind. In the earlier 2019–2022 FIT window, Run 2's Profit Factor was a modest <b>1.21</b> (<span class="num">t = +1.79</span>). And across the full 7.5-year sample, its directional lead over a 50/50 random coin-flip ORB (<span class="num">t = +1.27, p = 0.20</span>, beating all 5 random seeds) was economically consistent yet short of textbook <span class="num">p &lt; 0.05</span> certainty on direction alone. That is <i>why</i> we demand 60+ unseen forward trades.</p>
+</div>
+
+<div class="callout">
+  <b class="t">2 · Free Yahoo Finance 1-minute bars ($0/mo) vs. paid CME exchange data</b>
+  <p>The 7.5-year backtest used official CME Globex data from Databento. To run the daily paper tracker for <b>$0.00/month</b>, <code>tv_mnq_paper.py</code> pulls Yahoo Finance's free 1-minute <code>MNQ=F</code> chart (with <code>NQ=F</code> as backup). Free Yahoo futures feeds occasionally drop quiet 2:00 AM bars, report rougher overnight volume (affecting #233 V1's volume bins), or stitch quarterly contract rollovers less cleanly than direct CME data.</p>
+</div>
+
+<div class="callout">
+  <b class="t">3 · Fast news-morning slippage can exceed 1 tick ($0.50)</b>
+  <p>The code is strictly causal: it waits for a 1-minute candle to close, fills at the <i>next</i> minute's open plus 1 tick (0.25 pts) of slippage, and penalizes gap-throughs if a bar opens past your stop (<code>min(open, stop_px)</code>). However, during major 9:45 AM / 10:00 AM economic releases, real market stop orders can slip several ticks at once. Reassuringly, #227 also tested double slippage (2 ticks/side = 1.85 pts) and OOS Profit Factor barely moved (<b>1.45 → 1.44</b>).</p>
+</div>
+
+<div class="callout bad">
+  <b class="t">4 · A 47% win rate feels painful in real time</b>
+  <p>On paper, turning $10,000 into $36,324 looks smooth. Living through it day by day means watching <b>more than half your trades hit the stop-loss</b>, including normal losing streaks of 6 to 9 trades in a row (like 2024, where only 42.3% of trades won, yet big afternoon winners still made +$5,278). Most beginners quit right before the big trend day arrives.</p>
+</div>
+
+<div class="callout info">
+  <b class="t">5 · Fixed 1-contract sizing vs. wide-box mornings</b>
+  <p>Trading a fixed <code>1 MNQ</code> contract is easy to understand, but on a wild tariff-headline morning where the 15-minute box is 250 points wide, 1 contract risks <b>$500 (5% of a $10k account)</b> on one trade — whereas on a quiet 50-point morning it only risks $100. If this strategy ever graduates beyond paper testing, capping risk at 0.5%–1.0% of account equity (or skipping abnormally huge boxes) matters.</p>
+</div>
+
+<h2 id="bar">10 · The frozen 60-trade pass bar</h2>
+<p>In Experiment #230, five rules were locked into code (<code>PASS_BAR_FROZEN</code> in <code>scripts/tv_mnq_paper.py</code>) before Monday, Dec 7, 2026. The dashboard grades them automatically every market day at 4:05 PM ET (1:20 PM ET on early-close half-days), and <b>all five must pass at once</b>:</p>
+
+<div class="grid">
+  <div class="card">
+    <h3>1 · Sample ≥ 60 live trades</h3>
+    <p>Roughly 6 months of trading days (since ~50% of days either open in the middle third or never break out of the 15m box). Until trade #60 closes, the badge stays <code>PENDING_SAMPLE</code>.</p>
+  </div>
+  <div class="card">
+    <h3>2 · Profit Factor ≥ 1.30</h3>
+    <p>After deducting $2.70 per trade, total dollars won on winning trades must be at least <b>1.30×</b> total dollars lost on losing trades ($1.30 won for every $1.00 lost).</p>
+  </div>
+  <div class="card">
+    <h3>3 · Positive edge &amp; NW t ≥ 1.50 / 2.00</h3>
+    <p>Average net points per trade must be positive, with Newey–West <code>t ≥ 1.50</code> at 6 months (and <code>≥ 2.00</code> at 12 months) so random luck is unlikely.</p>
+  </div>
+  <div class="card">
+    <h3>4 · Beats Flipped Twin</h3>
+    <p>Real Profit Factor must strictly exceed the Opposite-Direction Twin's Profit Factor (<code>pf_real &gt; pf_flip</code>) on the exact same days.</p>
+  </div>
+  <div class="card">
+    <h3>5 · Max Drawdown ≥ −25%</h3>
+    <p>Peak-to-trough drop on the $10,000 1-MNQ paper account must stay at or shallower than <b>−25.0%</b> (−$2,500).</p>
+  </div>
+</div>
+
+<h2 id="gloss">11 · Beginner glossary (every dashboard term decoded)</h2>
+<dl>
+  <dt>ORB (Opening Range Breakout)</dt>
+  <dd>Drawing a high/low price box around the first N minutes after the market bell (here, 9:30–9:45 AM ET) and trading only when price breaks cleanly outside that box.</dd>
+
+  <dt>Overnight Range &amp; Open %</dt>
+  <dd>The lowest-to-highest price span between midnight (00:00 ET) and 9:29 AM ET. “Open 82%” on the ledger means the 9:30 AM bell opened 82% of the way up that overnight range (inside the Top 1/3 → Long bias).</dd>
+
+  <dt>1R (One “Risk Unit”)</dt>
+  <dd>The initial dollar or point distance between your entry signal close and your stop-loss. If your entry signal is 100 points from your stop-loss, 1R = 100 points ($200 on 1 MNQ). Making +300 points on that trade is a <b>+3R</b> winner.</dd>
+
+  <dt>Profit Factor (PF)</dt>
+  <dd><b>Gross Dollars Won ÷ Gross Dollars Lost</b> after all fees. PF = 1.00 means break-even; PF = 1.45 means the strategy earned $1.45 for every $1.00 it lost. Unlike win rate, Profit Factor captures both how often you win <i>and</i> how big your winners are.</dd>
+
+  <dt>Drawdown (Max DD)</dt>
+  <dd>The worst drop from a previous account high-water mark to a later low before recovering. If your account grows from $10,000 to $15,000 and then dips to $13,500, that dip is a −10% (−$1,500) drawdown.</dd>
+
+  <dt>Slippage &amp; Friction</dt>
+  <dd>The real-world cost of trading: brokerage/exchange fees ($0.85 per side) plus getting filled 1 tick (0.25 pts = $0.50) worse than the raw open/stop price on each side. Total charged here: <b>1.35 points = $2.70 per round-trip trade</b>.</dd>
+
+  <dt>FIT (In-Sample) vs. OOS (Out-of-Sample)</dt>
+  <dd><b>FIT (2019–2022)</b> is older history used while designing tests; <b>OOS (2023–2026)</b> is the quarantined exam window held back to verify an idea wasn't over-tuned to the past.</dd>
+
+  <dt>FRVP &amp; 70% Value Area (<code>ON_VAH</code>, <code>ON_VAL</code>, <code>POC</code>)</dt>
+  <dd><b>Fixed Range Volume Profile</b> (#233): a histogram showing how much trading volume occurred at each price level overnight. <code>POC</code> (Point of Control) is the single busiest price shelf; <code>ON_VAL</code> and <code>ON_VAH</code> are the bottom and top of the middle zone where 70% of all overnight volume took place.</dd>
+
+  <dt>Newey–West t-statistic (<code>NW t</code>)</dt>
+  <dd>A statistical confidence score adjusted for streaks across days. Rough rule of thumb: <code>t &lt; 1.0</code> could easily be luck; <code>t ≈ 1.5–2.0</code> is encouraging; <code>t ≥ 2.0</code> means less than a ~5% chance a zero-edge coin flip produced that result (if you hadn't cherry-picked among many strategies).</dd>
+</dl>
+
+<footer>
+  <p>Sources: <code>scripts/tv_mnq_paper.py</code>, <code>scripts/tv_mnq_catalog_seed.json</code>, <code>.github/workflows/tv-mnq-paper.yml</code>, and StockScouter research issues #220, #226, #227, #228, #229, #230, and #233. <a href="./tradingview.html">Return to the encrypted TradingView Strategy Lab →</a></p>
+</footer>
+</div>
+
+<script>
+const SCENARIOS = {
+  win: {
+    metrics: [
+      ['Overnight Range', '21,400 – 21,550'],
+      ['9:30 AM Open', '21,520 (80% · Top 1/3)'],
+      ['Morning Compass', '▲ LONG ONLY'],
+      ['15m Box (9:30–9:45)', '21,490 – 21,560 (70 pts)'],
+      ['Raw Entry & Stop', 'Open 21,564 · Stop 21,490'],
+      ['3:30 PM Exit & Net $', '+186.65 pts · +$373.30']
+    ],
+    color: 'var(--good)',
+    note: '<b>How a trend day pays for multiple small losses:</b> At 9:30 AM, Nasdaq opens at 21,520 — 80% of the way up last night\'s range (Top 1/3 → Long bias). After 9:45 AM, a 1-minute bar closes above the 21,560 box top; the next bar opens at <b>21,564.00</b> (filled at <b>21,564.25</b> after 1 tick of entry slippage) with a hard stop at <b>21,490.00</b>. Buyers trend steadily into the afternoon and never touch 21,490. At <b>3:30 PM ET</b> the bar opens at <b>21,752.00</b> (filled at <b>21,751.75</b> after 1 tick of exit slippage): +188.00 gross points minus 1.35 points ($2.70 total friction = $1.00 for those two 1-tick slips + $1.70 fees) = <b>+186.65 net points (+$373.30)</b> — roughly <b>+2.5×</b> what we risked!'
+  },
+  loss: {
+    metrics: [
+      ['Overnight Range', '21,400 – 21,550'],
+      ['9:30 AM Open', '21,430 (20% · Bottom 1/3)'],
+      ['Morning Compass', '▼ SHORT ONLY'],
+      ['15m Box (9:30–9:45)', '21,410 – 21,485 (75 pts)'],
+      ['Raw Entry & Stop', 'Open 21,407 · Stop 21,485'],
+      ['10:22 AM Stop & Net $', '−79.35 pts · −$158.70']
+    ],
+    color: 'var(--bad)',
+    note: '<b>What happens on the ~53% of trades that lose:</b> Nasdaq opens near the bottom of last night\'s range (20% → Short bias) and closes below the 15-minute box at 9:50 AM. The 9:51 AM bar opens at <b>21,407.00</b> (short filled at <b>21,406.75</b> after 1 tick slip) with our stop anchored at the top of the 15m box (<b>21,485.00</b>, filled at <b>21,485.25</b> after 1 tick slip when hit at 10:22 AM): −78.00 gross points minus 1.35 points ($2.70 total friction) = <b>−79.35 net points (−$158.70)</b>, and we <b>refuse to re-enter</b>. Notice: two stop-outs like this (−$317.40) are still more than covered by one Scenario A trend winner (+$373.30).'
+  },
+  skip: {
+    metrics: [
+      ['Overnight Range', '21,400 – 21,550'],
+      ['9:30 AM Open', '21,478 (52% · Middle 1/3)'],
+      ['Morning Compass', '— SKIP (MIDDLE 1/3)'],
+      ['15m Box (9:30–9:45)', 'Ignored today'],
+      ['Trades Taken', '0 trades ($0 fees)'],
+      ['End-of-Day Net $', '$0.00 (100% Cash)']
+    ],
+    color: 'var(--warn)',
+    note: '<b>Why sitting on your hands is a superpower:</b> At 9:30 AM, Nasdaq opens right in the middle of last night\'s range (52%, inside the 33.3%–66.7% no-man\'s-land). Neither buyers nor sellers won overnight, which means morning breakouts are much more likely to fake out in both directions. The robot immediately logs <code>SKIP_MIDDLE</code>, pays $0 in commissions, and waits for tomorrow.'
+  }
+};
+
+function safeStorageGet(k) {
+  try { return window.localStorage.getItem(k); } catch { return null; }
+}
+function safeStorageSet(k, v) {
+  try { window.localStorage.setItem(k, v); } catch {}
+}
+
+function setScenario(key) {
+  const activeKey = Object.prototype.hasOwnProperty.call(SCENARIOS, key) ? key : 'win';
+  const s = SCENARIOS[activeKey];
+  ['win', 'loss', 'skip'].forEach(k => {
+    const btn = document.getElementById('simBtn' + k.charAt(0).toUpperCase() + k.slice(1));
+    if (btn) {
+      const isAct = k === activeKey;
+      btn.classList.toggle('active', isAct);
+      btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+    }
+  });
+  const grid = document.getElementById('simMetrics');
+  if (grid) {
+    grid.innerHTML = s.metrics.map(([k, v], idx) => (
+      '<div class="sim-stat"><span class="k">' + k + '</span>' +
+      '<span class="v"' + (idx === 5 ? ' style="color:' + s.color + '"' : '') + '>' + v + '</span></div>'
+    )).join('');
+  }
+  const note = document.getElementById('simNarrative');
+  if (note) {
+    note.style.borderLeftColor = s.color;
+    note.innerHTML = s.note;
+  }
+}
+
+(function initPage() {
+  const saved = safeStorageGet('ss_guide_theme');
+  if (saved === 'dark' || saved === 'light') {
+    document.documentElement.setAttribute('data-theme', saved);
+  }
+  const tbtn = document.getElementById('themeToggleBtn');
+  if (tbtn) {
+    tbtn.addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const next = cur ? (cur === 'dark' ? 'light' : 'dark') : (sysDark ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', next);
+      safeStorageSet('ss_guide_theme', next);
+    });
+  }
+  setScenario('win');
+})();
+</script>
+</body>
+</html>
