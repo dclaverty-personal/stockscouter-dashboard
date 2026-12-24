@@ -241,6 +241,31 @@ function wheelSection(w){
   </section>`;
 }
 
+function rideSection(r){
+  if(!r) return "";
+  const cad=n=>n==null?"—":"C"+usd(n);
+  const cards=(r.signals||[]).map(s=>{
+    const ride=s.mode==="RIDE", now=s.live??s.close;
+    const lvl=ride?s.avg:s.high, gap=(lvl/now-1)*100;
+    const old=(Date.now()-Date.parse(s.as_of))/864e5>5;
+    const warn=t=>`<div class="banner warn" style="margin:10px 0 0;padding:10px">${t}</div>`;
+    return `<div class="card" style="margin:0">
+      <div class="top"><b style="font-size:16px">${esc(s.symbol)}</b><span class="badge ${ride?"ok":""}" style="font-size:14px">${ride?"RIDE":"WHEEL"}</span></div>
+      <p>${esc(s.action)}</p>
+      <p>${esc(s.switch)} That is ${Math.abs(gap).toFixed(1)}% ${gap<0?"below":"above"} the latest price shown here.</p>
+      ${s.pending&&!old?warn(`If the day closed at ${cad(s.live)}, this would switch to <b>${esc(s.pending)}</b>. Act only once this page confirms it, the next trading morning.`):""}
+      ${old?warn("This page has not updated for days. Don't rely on this signal."):""}
+      ${(s.missing||[]).length?warn(`No close for ${esc(s.missing.join(", "))}: a holiday or missing data. Check the chart.`):""}
+      <p class="mut">${s.live!=null?`At last update ${cad(s.live)} · `:""}Last close ${cad(s.close)} (${esc(s.as_of)})${s.since?` · ${ride?"Riding":"Wheeling"} since ${esc(s.since)}`:""}</p>
+    </div>`}).join("");
+  return `<section class="calls" style="margin-bottom:18px">
+    <div class="top"><h3>Wheel or ride?</h3><span class="badge">CAD · Changes only at the close</span></div>
+    ${(r.warnings||[]).map(w=>'<div class="banner warn">'+esc(w)+'</div>').join('')}
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px">${cards}</div>
+    <p class="mut">${esc(r.note)}</p>
+  </section>`;
+}
+
 function coveredCalls(c){
   const cad=n=>n==null?'—':(n<0?'−':'')+'C'+usd(Math.abs(n));
   const count=n=>n==null?'Unverified':n.toLocaleString('en-CA');
@@ -410,6 +435,7 @@ function renderData(data){
   }).join("");
 
   document.getElementById("root").innerHTML = `
+    ${rideSection(p.ride)}
     ${p.covered_calls?coveredCalls(p.covered_calls):''}
     ${wheelSection(p.wheel)}
     <details ${!p.covered_calls||orders.length||dlrUsd||dlrCad?'open':''}><summary>Super-Stack C · ETF checklist ${orders.length?'('+orders.length+')':''}</summary>
