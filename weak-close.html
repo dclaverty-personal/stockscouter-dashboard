@@ -33,7 +33,7 @@ details{margin:10px 0}summary{cursor:pointer;font-weight:600;padding:6px 0}
 .lockbox{max-width:400px;margin:36px auto;padding:20px;background:var(--card);border:1px solid var(--line);border-radius:12px}.lockbox h2{margin:0 0 4px}
 .lockbox input[type=password]{width:100%;padding:11px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:16px inherit;margin:6px 0 10px}.lockbox label{display:block;font-size:14px;margin-bottom:12px}.err{color:var(--neg);font-size:14px;margin-top:8px}
 </style></head><body><main>
-<nav><a class="btn" href="./index.html">← Main dashboard</a><a class="btn" href="./qcf-weekly.html">QCF weekly</a><button class="btn" id="lockBtn" hidden>Lock</button></nav>
+<nav><a class="btn" href="./index.html">← Main dashboard</a><a class="btn" href="./qcf-weekly.html">QCF weekly</a><a class="btn" href="./pair.html">Half and half</a><button class="btn" id="lockBtn" hidden>Lock</button></nav>
 <h1>Buying weak closes on SPY and QQQ</h1>
 <p>Buy near the close when the price sits at the bottom of its daily range, and sell on the bounce. The money waits in T-bills the rest of the time.</p>
 <p class="note">Paper trading only. No real money. Rules and pass marks are fixed on issue #274.</p>
@@ -53,7 +53,7 @@ details{margin:10px 0}summary{cursor:pointer;font-weight:600;padding:6px 0}
 <div id="liveX"></div>
 <h3>What it has to show</h3><ul id="gate"></ul>
 <p class="note">Six months is enough to check that orders fill as planned. It is too short to prove the edge.</p>
-<details><summary>Recent paper orders</summary><div id="fills"></div></details>
+<details id="orders"><summary>Recent paper orders</summary><div id="fills"></div></details>
 <h2>How it works</h2><ul class="plain"><li>Half the money follows SPY and half follows QQQ, each on its own.</li><li>Ten minutes before the close, it measures where the price sits between the day’s low (0) and high (1).</li><li><b>Buy</b> below 0.20. <b>Sell</b> above 0.80, or when the price is above yesterday’s high.</li><li>The model fills at the closing price. The paper account sends market-on-close orders about 14 minutes before the close, using SPYM and QQQM, which track the same two indexes.</li></ul>
 <h2>Reasons for caution</h2><ul class="plain"><li>The strength is smaller losses. It trailed SPY in 2014–2019 and 2023–2026.</li><li>Dividends are left out of the backtest. SPY holders collect them all year, while this holds shares about a third of the time, so including them would narrow the gap.</li><li>It trades about 60 times a year in total, so tax and poor fills would hurt it.</li><li>The rule was published years ago, by people who had already seen part of this history.</li></ul>
 </div></main>

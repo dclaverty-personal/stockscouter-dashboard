@@ -33,7 +33,7 @@ details{margin:10px 0}summary{cursor:pointer;font-weight:600;padding:6px 0}
 .lockbox{max-width:400px;margin:36px auto;padding:20px;background:var(--card);border:1px solid var(--line);border-radius:12px}.lockbox h2{margin:0 0 4px}
 .lockbox input[type=password]{width:100%;padding:11px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:16px inherit;margin:6px 0 10px}.lockbox label{display:block;font-size:14px;margin-bottom:12px}.err{color:var(--neg);font-size:14px;margin-top:8px}
 </style></head><body><main>
-<nav><a class="btn" href="./index.html">← Main dashboard</a><a class="btn" href="./weak-close.html">Weak-close SPY/QQQ</a><button class="btn" id="lockBtn" hidden>Lock</button></nav>
+<nav><a class="btn" href="./index.html">← Main dashboard</a><a class="btn" href="./weak-close.html">Weak-close SPY/QQQ</a><a class="btn" href="./pair.html">Half and half</a><button class="btn" id="lockBtn" hidden>Lock</button></nav>
 <h1>QCF weekly: 50 quality stocks against SPY</h1>
 <p>Hold 50 large US stocks that score best on profitability, cash flow, momentum, buybacks and clean accounting. Re-check the list once a week.</p>
 <p class="note">Paper trading only. No real money. Rules and pass marks are fixed on issue #274.</p>
@@ -53,7 +53,7 @@ details{margin:10px 0}summary{cursor:pointer;font-weight:600;padding:6px 0}
 <div id="liveX"></div>
 <h3>What it has to show</h3><ul id="gate"></ul>
 <p class="note">These marks come from issue #113 and were set in November. The clock counts from the first weekly rebalance.</p>
-<details><summary>Recent paper orders</summary><div id="fills"></div></details>
+<details id="orders"><summary>Recent paper orders</summary><div id="fills"></div></details>
 <h2>How it works</h2><ul class="plain"><li>Start with the 1,000 largest US stocks that trade enough and have recent filings.</li><li>Rank each on five things: gross profit against assets, free cash flow against company value, past-year momentum adjusted for swings, cash returned to shareholders, and how much of the profit is real cash.</li><li>Buy the top 50, with more in larger companies. A stock stays until it falls out of the top 150, which keeps trading low.</li><li>The list refreshes after the last trading day of each week. The paper account trades the next session.</li></ul>
 <h2>Reasons for caution</h2><ul class="plain"><li>This is promising, not proven. After allowing for common stock styles, the edge scores t = 2.05, and the mark set in advance was 2.6.</li><li>It falls about as hard as SPY. It lost a third of its value at worst.</li><li>Monthly versions of the same portfolio mostly lost to SPY after 2023, so the result depends on weekly updates.</li><li>The backtest uses Sharadar data. The live track uses free filings and prices, so its picks can differ slightly.</li></ul>
 </div></main>

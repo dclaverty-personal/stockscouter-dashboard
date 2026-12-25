@@ -86,7 +86,7 @@ function show(d){
   const n=bt.curve.date.length,rows=Array.from({length:n},(_,i)=>Object.fromEntries([['date',bt.curve.date[i]],...k.flatMap(q=>[[q,bt.curve[q][i]],['dd_'+q,bt.curve['dd_'+q][i]]])]));
   chart('growth',rows,S,{log:true});
   chart('drops',rows,S.map(s=>({...s,key:'dd_'+s.key})),{fmt:v=>plain(v),tick:v=>plain(v,0),zero:true});
-  $('basis').textContent=bt.meta.basis+` Trading costs of ${bt.meta.cost_bp/100}% a side are taken off the strategy.`;
+  $('basis').textContent=bt.meta.basis+(PAGE.ownCosts?'':` Trading costs of ${bt.meta.cost_bp/100}% a side are taken off the strategy.`);
   const head=['',...S.map(s=>s.name)];
   $('periods').innerHTML=table(['Period',...S.map(s=>s.name)],bt.periods.map(p=>[p.label,...k.map(q=>`${plain(p[q].cagr)}<small>${plain(p[q].max_dd)}</small>`)]));
   $('years').innerHTML=table(['Year',...head.slice(1),'Ahead of SPY'],[...bt.years].reverse().map((y,i)=>{const g=y.strategy-y.spy,part=(i===0||y.year===+bt.meta.start.slice(0,4))?' (part)':'';return [y.year+part,...k.map(q=>`<span class="${cls(y[q])}">${pct(y[q])}</span>`),`<span class="${cls(g)}">${(g>0?'+':'')+(100*g).toFixed(1)} pts</span>`]}));
@@ -94,13 +94,14 @@ function show(d){
   PAGE.extra(bt,{table,plain,pct});
 
   const L=d.live,s=(L.summary||[])[0],R=d.real||{};
+  $('orders').hidden=!d.real;
   $('gate').innerHTML=d.gate.map(g=>`<li><span class="mark ${g.ok===true?'yes':g.ok===false?'no':''}">${g.ok===true?'✓':g.ok===false?'✕':'•'}</span><div>${esc(g.label)}<small>${esc(g.now)}${g.ok===true?', met':g.ok===false?', not met':g.count?'':', too early to judge'}</small></div></li>`).join('');
   if(!s){$('liveTiles').innerHTML='';$('liveChart').hidden=true;$('liveState').textContent=`Starts ${day(L.start_date)}. The first result appears after that day’s close.`}
   else{
     $('liveState').textContent=PAGE.liveText(L,s,R);
     const gap=s.return-s.spy_return;
     $('liveTiles').innerHTML=tile('Paper value',money(s.value),`${pct(s.return,2)} since ${day(L.start_date)}`)+tile('SPY, same dates',pct(s.spy_return,2),`${(gap>0?'+':'')+(100*gap).toFixed(2)} points vs SPY`,cls(s.spy_return))
-      +tile('Drop from peak',pct(s.drawdown,2),'',cls(s.drawdown))+(R.started?tile('Real paper orders',pct(R.return,2),`${R.fill_count} fills at Interactive Brokers`,cls(R.return)):tile('Real paper orders','–','No fills yet'));
+      +tile('Drop from peak',pct(s.drawdown,2),'',cls(s.drawdown))+(!d.real?'':R.started?tile('Real paper orders',pct(R.return,2),`${R.fill_count} fills at Interactive Brokers`,cls(R.return)):tile('Real paper orders','–','No fills yet'));
     const real=Object.fromEntries((R.equity||[]).map(e=>[e.date,e.value]));
     const lr=L.equity.map(e=>({...e,real:real[e.date]})),ls=[{key:'value',name:'Model',color:'var(--s1)'},{key:'spy_value',name:'SPY',color:'var(--s2)'}];
     if(lr.length>1){$('lgL').innerHTML=legend(ls);chart('live',lr,ls)}else $('liveChart').hidden=true;

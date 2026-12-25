@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Half QCF, half weak-close</title><style>
+:root{--bg:#f5f7fb;--card:#fff;--fg:#111827;--mut:#5b687c;--line:#e2e8f0;--pos:#0f7a3d;--neg:#c0262d;--accent:#2563eb;--s1:#257de0;--s2:#f47230;--s3:#00b894}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0f17;--card:#121826;--fg:#e5e7eb;--mut:#94a3b8;--line:#253044;--pos:#34d399;--neg:#f87171;--accent:#60a5fa;--s1:#338ced;--s2:#e76624;--s3:#00a888}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:960px;margin:0 auto;padding:16px 16px 48px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.btn{font:600 13px/1.2 inherit;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);text-decoration:none;cursor:pointer}
+.btn:hover{border-color:var(--accent)}.btn:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.primary{background:#2563eb;border-color:#2563eb;color:#fff;width:100%;font-size:15px}#lockBtn{margin-left:auto}
+h1{font-size:25px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:19px;margin:36px 0 4px}h3{font-size:15px;margin:22px 0 6px}
+p{margin:0 0 10px;max-width:68ch}.note,small{color:var(--mut)}.note{font-size:13.5px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.tile span,.tile small{display:block;font-size:12.5px;color:var(--mut)}.tile b{display:block;font-size:22px;line-height:1.3}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}.card h3{margin:0 0 4px}
+.plot{position:relative;touch-action:pan-y}.plot svg{display:block;max-width:100%}
+.plot text{font-size:11.5px;fill:var(--mut);font-variant-numeric:tabular-nums}.grid{stroke:var(--line)}.cross{stroke:var(--mut);stroke-dasharray:3 3}
+.tip{position:absolute;top:8px;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.18);min-width:170px}
+.tip div{display:flex;align-items:center;gap:6px}.tip span{margin-left:auto;padding-left:12px;font-variant-numeric:tabular-nums}.tip i,.legend i{width:12px;height:3px;border-radius:2px;flex:none}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin:2px 0 6px}.legend span{display:inline-flex;align-items:center;gap:6px}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child{text-align:left}thead th{color:var(--mut);font-weight:600;font-size:12.5px;white-space:normal;vertical-align:bottom}tbody th{font-weight:500}tr:last-child>*{border-bottom:0}td small{display:block;font-size:12px}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+ul.plain{margin:6px 0 10px;padding-left:20px;max-width:68ch}ul.plain li{margin:5px 0}
+#gate{list-style:none;margin:8px 0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:10px}#gate li{display:flex;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}#gate li:last-child{border:0}#gate small{display:block;font-size:13px}
+.mark{width:20px;font-weight:700;color:var(--mut);text-align:center;flex:none}.mark.yes{color:var(--pos)}.mark.no{color:var(--neg)}
+details{margin:10px 0}summary{cursor:pointer;font-weight:600;padding:6px 0}
+.lockbox{max-width:400px;margin:36px auto;padding:20px;background:var(--card);border:1px solid var(--line);border-radius:12px}.lockbox h2{margin:0 0 4px}
+.lockbox input[type=password]{width:100%;padding:11px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:16px inherit;margin:6px 0 10px}.lockbox label{display:block;font-size:14px;margin-bottom:12px}.err{color:var(--neg);font-size:14px;margin-top:8px}
+</style></head><body><main>
+<nav><a class="btn" href="./index.html">← Main dashboard</a><a class="btn" href="./weak-close.html">Weak-close SPY/QQQ</a><a class="btn" href="./qcf-weekly.html">QCF weekly</a><button class="btn" id="lockBtn" hidden>Lock</button></nav>
+<h1>Half QCF weekly, half weak-close</h1>
+<p>Put half the money in the 50-stock QCF portfolio and half in the weak-close SPY and QQQ strategy. The aim is a smoother ride than SPY, not a much bigger return.</p>
+<p class="note">Paper trading only. No real money. Rules and pass marks are fixed on issue #274.</p>
+<div id="lock"></div>
+<div id="app" hidden>
+<h2>Backtest against SPY</h2><p class="note" id="btRange"></p>
+<div class="tiles" id="btTiles"></div>
+<div class="card"><h3>What $10,000 grew to</h3><div id="lgG"></div><div class="plot" id="growth" data-label="Growth of $10,000, strategy against SPY"></div><small>Each step up the scale is a multiple, so equal slopes mean equal growth rates.</small></div>
+<div class="card"><h3>Drop from the last high</h3><div id="lgD"></div><div class="plot" id="drops" data-label="Drop from the last high, strategy against SPY"></div><small>Shows the lowest point of each week.</small></div>
+<p class="note" id="basis"></p>
+<h3>By period: return per year and worst drop</h3><div id="periods"></div>
+<details><summary>Every year</summary><p class="note" id="yearsNote"></p><div id="years"></div></details>
+<h3>How each piece did on its own</h3><div id="parts"></div><p class="note" id="proof"></p>
+<h2>Live paper test</h2><p id="liveState"></p>
+<div class="tiles" id="liveTiles"></div>
+<div class="card" id="liveChart"><h3>Paper value since the start</h3><div id="lgL"></div><div class="plot" id="live" data-label="Live paper value against SPY"></div></div>
+<div id="liveX"></div>
+<h3>What it has to show</h3><ul id="gate"></ul>
+<p class="note">These marks were set on Dec 25, 2026, before the first session. Six months is too short to prove the mix works.</p>
+<details id="orders"><summary>Recent paper orders</summary><div id="fills"></div></details>
+<h2>How it works</h2><ul class="plain"><li>It starts at the close on Dec 28, 2026 with half the money in each strategy.</li><li>On the last trading day of each month it goes back to half and half.</li><li>Moving money costs 0.1% of the amount moved.</li><li>It places no orders. The line is worked out from the two model tracks, which keep their own rules.</li></ul>
+<h2>Reasons for caution</h2><ul class="plain"><li>The mix was chosen after seeing how both halves did in the backtest, so the backtest flatters it.</li><li>It earned slightly less than SPY from 2023 to 2026, and trailed SPY in 2023, 2024 and 2025.</li><li>Most of its lead came in 2020 and 2022, when markets fell hard.</li><li>Both halves can lose money at the same time. They have tended to move together, though not closely.</li></ul>
+</div></main>
+<script>
+const PAGE={id:'pair',ownCosts:true,series:[{key:'strategy',name:'Half and half',color:'var(--s1)'},{key:'spy',name:'SPY',color:'var(--s2)'},{key:'qcf',name:'QCF weekly alone',color:'var(--s3)'}],
+extra(bt,u){const S=bt.stats;$('parts').innerHTML=u.table(['','Per year','Worst drop','Sharpe ratio'],[['Half and half',S.strategy],['QCF weekly',S.qcf],['Weak-close',S.weak],['SPY',S.spy]].map(([n,s])=>[n,u.plain(s.cagr),u.plain(s.max_dd),s.sharpe.toFixed(2)]));
+  $('proof').textContent='A higher Sharpe ratio means more return for each unit of risk.'},
+liveText(L,s){return 'Running since '+day(L.start_date)+'. Last updated '+day(s.date)+'.'},
+liveExtra(d,u){const L=d.live;$('liveX').innerHTML=(L.parts?'<h3>Money in each half</h3>'+u.table(['Half','Value now'],L.parts.map(p=>[u.esc(p.name),u.money(p.value)])):'')+(L.resets.length?'<h3>Monthly resets</h3>'+u.table(['Date','Amount moved'],L.resets.map(r=>[u.day(r.date),u.money(r.moved)])):'')}};
+</script>
+<script src="./edge-page.js"></script>
+</body></html>

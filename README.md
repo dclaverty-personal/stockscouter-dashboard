@@ -18,6 +18,7 @@ Direct URL: https://dclaverty-personal.github.io/stockscouter-dashboard/
 - [📊 TradingView #233 FRVP Strategy Tracker](https://dclaverty-personal.github.io/stockscouter-dashboard/tradingview-233.html)
 - [🌙 Weak-Close SPY + QQQ: backtest and live paper test](https://dclaverty-personal.github.io/stockscouter-dashboard/weak-close.html)
 - [🏆 QCF Weekly vs SPY: backtest and live paper test](https://dclaverty-personal.github.io/stockscouter-dashboard/qcf-weekly.html)
+- [⚖️ Half QCF, half weak-close: backtest and live line](https://dclaverty-personal.github.io/stockscouter-dashboard/pair.html)
 - [🛡️ Margin of Safety (Graham value watchlist)](https://dclaverty-personal.github.io/stockscouter-dashboard/value.html)
 
 ---
