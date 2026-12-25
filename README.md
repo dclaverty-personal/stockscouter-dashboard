@@ -16,6 +16,8 @@ Direct URL: https://dclaverty-personal.github.io/stockscouter-dashboard/
 - [Moomoo Strategy Lab & Breakout Bot (ORB)](https://dclaverty-personal.github.io/stockscouter-dashboard/#labsec)
 - [📈 TradingView Strategy Lab & Paper Tracker](https://dclaverty-personal.github.io/stockscouter-dashboard/tradingview.html) ([📖 Beginner Guide](https://dclaverty-personal.github.io/stockscouter-dashboard/tradingview-explained.html))
 - [📊 TradingView #233 FRVP Strategy Tracker](https://dclaverty-personal.github.io/stockscouter-dashboard/tradingview-233.html)
+- [🌙 Weak-Close SPY + QQQ: backtest and live paper test](https://dclaverty-personal.github.io/stockscouter-dashboard/weak-close.html)
+- [🏆 QCF Weekly vs SPY: backtest and live paper test](https://dclaverty-personal.github.io/stockscouter-dashboard/qcf-weekly.html)
 - [🛡️ Margin of Safety (Graham value watchlist)](https://dclaverty-personal.github.io/stockscouter-dashboard/value.html)
 
 ---
