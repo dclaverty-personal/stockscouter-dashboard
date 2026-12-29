@@ -50,6 +50,8 @@ details{margin:10px 0}summary{cursor:pointer;font-weight:600;padding:6px 0}
 <h3>What trading costs do to it</h3><div id="costs"></div><p class="note" id="proof"></p>
 <h2>Buys and sells</h2><p class="note" id="mkNote"></p>
 <div id="mk"></div>
+<h2>Earned overnight or during the day</h2><p class="note" id="splitNote"></p>
+<div id="split"></div><p class="note" id="splitWait"></p>
 <h2>At your amount</h2><p class="note"><label for="amt">Your amount ($)</label> <input type="number" id="amt" min="1000" step="1000" inputmode="numeric"> Saved on this device only.</p>
 <div class="tiles" id="amtTiles"></div>
 <h2>Live paper test</h2><p id="liveState"></p>
@@ -94,6 +96,15 @@ function marksChart(d,u){
     charts.push(draw);draw();
   }
 }
+/* Close to open against open to close, on the days that began with a holding. */
+function splitView(d,u){
+  const s=d.split;if(!s)return;
+  const c=x=>x==null?'–':'<span class="'+u.cls(x)+'">'+u.pct(x,2)+'</span>',row=(l,r)=>[l,r.n.toLocaleString('en-US'),c(r.night),c(r.day)];
+  $('splitNote').textContent='US stocks began trading 23 hours a day on December 6, 2026. This shows whether the overnight part changes. Overnight is the 4:00 PM close to the 9:30 AM open. Averages per day held, before costs and dividends. The backtest rows count SPY and QQQ days separately.';
+  $('split').innerHTML=u.table(['','Days held','Overnight','Daytime'],[...s.periods.map(p=>row('Backtest '+p.label,p)),row('Backtest, all years',s.all),...Object.entries(s.legs).map(([t,r])=>row('Backtest, '+t+' only',r)),...Object.entries(s.live).map(([t,r])=>row('Paper test, '+t,r))]);
+  const a=s.all,years=(new Date(s.end)-new Date(s.start))/864e5/365.25*(a.night_margin/a.night)**2;
+  $('splitWait').textContent='About '+u.plain(a.night/(a.night+a.day),0)+' of the past gain came overnight. Single nights vary a lot, so if the overnight gain faded away, it would take roughly '+Math.max(1,Math.round(years))+' years of trades to be sure. Treat the paper rows as an early hint only.';
+}
 /* Scales the percentages to an amount typed on this device. The amount is never in the page or the data. */
 function amountView(d,u){
   const input=$('amt'),KEY='ss_weak_close_amount';
@@ -110,7 +121,7 @@ const PAGE={id:'weak-close',series:[{key:'strategy',name:'Weak-close',color:'var
 extra(bt,u){$('costs').innerHTML=u.table(['Cost per side','Return per year','Sharpe ratio'],bt.costs.map(c=>[(c.bp/100).toFixed(2)+'%',u.plain(c.cagr),c.sharpe.toFixed(2)]));
   $('proof').textContent='It beat '+bt.meta.placebo_pct+'% of 2,000 random timings with the same amount of trading, and the pattern showed up in '+bt.meta.etfs_confirmed+' other ETFs. It was in the market '+Math.round(100*bt.meta.in_market)+'% of the time.'},
 liveText(L,s){const h=L.legs.filter(x=>x.in_pos).map(x=>x.ticker);return (h.length?'Holding '+h.join(' and ')+' now.':'Waiting in T-bills now.')+' Last updated '+day(s.date)+'.'},
-liveExtra(d,u){marksChart(d,u);amountView(d,u);const L=d.live;$('liveX').innerHTML=(L.legs.some(x=>x.ibs!=null)?'<h3>Latest signal</h3>'+u.table(['Index','Place in day’s range','Decision'],L.legs.map(x=>[x.ticker,x.ibs==null?'–':x.ibs.toFixed(2),u.esc(x.note)])):'')
+liveExtra(d,u){marksChart(d,u);splitView(d,u);amountView(d,u);const L=d.live;$('liveX').innerHTML=(L.legs.some(x=>x.ibs!=null)?'<h3>Latest signal</h3>'+u.table(['Index','Place in day’s range','Decision'],L.legs.map(x=>[x.ticker,x.ibs==null?'–':x.ibs.toFixed(2),u.esc(x.note)])):'')
   +(L.trades.length?'<h3>Completed trades</h3>'+u.table(['Index','Bought','Sold','Result'],L.trades.map(t=>[t.ticker,u.day(t.entry_date),u.day(t.exit_date),'<span class="'+u.cls(t.return)+'">'+u.pct(t.return,2)+'</span>'])):'')}};
 </script>
 <script src="./edge-page.js"></script>
