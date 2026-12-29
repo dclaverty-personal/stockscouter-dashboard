@@ -87,7 +87,17 @@ details{border-top:1px solid var(--line)}
 <script>
 const LS_PASS = "qt_action_pass_v1";
 const LS_DONE = "qt_action_done_v1";
+const REFRESH_MS = 3 * 60 * 1000;
 let ENVELOPE = null;
+let SHOWN = "";   // iv of the bundle on screen
+let PASS = "";   // kept only while the page is open, so refreshes can decrypt
+
+// Older bundles carry only a ready-made text.
+function when(x){
+  const t = new Date(x?.updated_at || NaN);
+  if(isNaN(t)) return x?.updated_pt || "—";
+  return t.toLocaleString("en-US",{timeZone:"America/New_York",weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}) + " ET";
+}
 
 function esc(s){const m={}; m["&"]=String.fromCharCode(38)+"amp;"; m["<"]=String.fromCharCode(38)+"lt;"; m[">"]=String.fromCharCode(38)+"gt;"; m['"']=String.fromCharCode(38)+"quot;"; m["'"]=String.fromCharCode(38)+"#39;"; return String(s??"").replace(/[&<>"']/g,c=>m[c]||c)}
 function usd(n){const v=Number(n||0);return "$"+v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}
@@ -109,6 +119,11 @@ async function decryptEnvelope(env, passphrase){
 }
 
 function getDoneMap(){try{return JSON.parse(localStorage.getItem(LS_DONE)||"{}")}catch{return {}}}
+// Ticks last for the day: an order keeps its tick when the page refreshes.
+function etDay(x){
+  const t = new Date(x.updated_at || NaN);
+  return isNaN(t) ? x.updated_pt : t.toLocaleDateString("en-CA",{timeZone:"America/New_York"});
+}
 function toggleDone(key, trId){
   const m = getDoneMap();
   m[key] = !m[key];
@@ -124,12 +139,13 @@ function copyTxt(txt, btn){
 }
 function lockDevice(){
   localStorage.removeItem(LS_PASS);
+  PASS = "";
   document.getElementById("lockBtn").style.display = "none";
   renderLock();
 }
 
 function renderNotConfigured(env){
-  document.getElementById("meta").textContent = "Setup needed · Last check: " + (env.updated_pt || "pending");
+  document.getElementById("meta").textContent = "Setup needed · Last check: " + when(env);
   document.getElementById("root").innerHTML = `
     <div class="banner warn">
       <h3>🔐 One-Time Setup: Add Your Dashboard Passphrase</h3>
@@ -137,14 +153,14 @@ function renderNotConfigured(env){
       <ol>
         <li>Open <b>GitHub → stockscouter → Settings → Secrets and variables → Actions</b>.</li>
         <li>Click <b>New repository secret</b>, name it <code>QUESTRADE_DASHBOARD_PASS</code>, and enter any passphrase you want to use on this page.</li>
-        <li>During market hours (<code>6:30 AM – 1:00 PM PT</code> / <code>9:30 AM – 4:00 PM ET</code>), click <b>↻ Run / Set Budget</b> above and run <code>questrade-action-page</code> (or wait for the automatic <code>12:57 PM PT</code> update).</li>
+        <li>During market hours (<code>9:30 AM – 4:00 PM ET</code>), click <b>↻ Run / Set Budget</b> above and run <code>questrade-action-page</code> (or wait for the automatic <code>3:57 PM ET</code> update).</li>
       </ol>
       <p class="mut" style="margin-top:10px">Tip: Keep this passphrase different from <code>QUESTRADE_STATE_KEY</code> for full key separation.</p>
     </div>`;
 }
 
 function renderLock(errMsg=""){
-  document.getElementById("meta").textContent = "Locked · Updated: " + (ENVELOPE?.updated_pt || "—");
+  document.getElementById("meta").textContent = "Locked · Updated: " + when(ENVELOPE);
   document.getElementById("root").innerHTML = `
     <div class="lockbox">
       <h2>Enter Dashboard Passphrase</h2>
@@ -165,8 +181,11 @@ function renderLock(errMsg=""){
     if(!pass) return;
     btn.disabled = true; btn.textContent = "Decrypting…"; err.textContent = "";
     try{
-      const data = await decryptEnvelope(ENVELOPE, pass);
+      const env = ENVELOPE;   // a refresh may swap it while this decrypts
+      const data = await decryptEnvelope(env, pass);
       if(rem) localStorage.setItem(LS_PASS, pass);
+      PASS = pass;
+      SHOWN = env.iv;
       renderData(data);
     }catch{
       err.textContent = "Wrong passphrase (AES-GCM authentication failed).";
@@ -247,15 +266,15 @@ function rideSection(r){
   const cards=(r.signals||[]).map(s=>{
     const ride=s.mode==="RIDE", now=s.live??s.close;
     const lvl=ride?s.avg:s.high, gap=(lvl/now-1)*100;
-    const old=(Date.now()-Date.parse(s.as_of))/864e5>5;
+    const old=(Date.now()-Date.parse(ENVELOPE?.updated_at||s.as_of))/864e5>4||(s.missing||[]).length>2;
     const warn=t=>`<div class="banner warn" style="margin:10px 0 0;padding:10px">${t}</div>`;
     return `<div class="card" style="margin:0">
       <div class="top"><b style="font-size:16px">${esc(s.symbol)}</b><span class="badge ${ride?"ok":""}" style="font-size:14px">${ride?"RIDE":"WHEEL"}</span></div>
       <p>${esc(s.action)}</p>
       <p>${esc(s.switch)} That is ${Math.abs(gap).toFixed(1)}% ${gap<0?"below":"above"} the latest price shown here.</p>
       ${s.pending&&!old?warn(`If the day closed at ${cad(s.live)}, this would switch to <b>${esc(s.pending)}</b>. Act only once this page confirms it, the next trading morning.`):""}
-      ${old?warn("This page has not updated for days. Don't rely on this signal."):""}
-      ${(s.missing||[]).length?warn(`No close for ${esc(s.missing.join(", "))}: a holiday or missing data. Check the chart.`):""}
+      ${old?warn("The prices here have not updated for days. Don't rely on this signal."):""}
+      ${(s.missing||[]).length?warn(`No close for ${esc(s.missing.join(", "))}: missing data. Check the chart.`):""}
       <p class="mut">${s.live!=null?`At last update ${cad(s.live)} · `:""}Last close ${cad(s.close)} (${esc(s.as_of)})${s.since?` · ${ride?"Riding":"Wheeling"} since ${esc(s.since)}`:""}</p>
     </div>`}).join("");
   return `<section class="calls" style="margin-bottom:18px">
@@ -309,7 +328,7 @@ function coveredCalls(c){
 function renderData(data){
   document.getElementById("lockBtn").style.display = "inline-flex";
   if(data.status === "scope_error"){
-    document.getElementById("meta").textContent = "Updated: " + (data.updated_pt || "—") + " · Read-Only Scope Needed";
+    document.getElementById("meta").textContent = "Updated: " + when(data) + " · Read-Only Scope Needed";
     document.getElementById("root").innerHTML = `
       <div class="banner warn">
         <h3>⚠️ Questrade Read-Only Account Permission Needed</h3>
@@ -331,7 +350,7 @@ function renderData(data){
   const doneMap = getDoneMap();
 
   document.getElementById("meta").textContent =
-    `Updated: ${data.updated_pt} · Account: ${data.acct_label} · Signals: ${p.as_of_state}`;
+    `Updated: ${when(data)} · Account: ${data.acct_label} · Signals: ${p.as_of_state}`;
 
   let bannerHtml = "";
   if(dlrUsd > 0){
@@ -340,8 +359,8 @@ function renderData(data){
         <h3>🎉 Norbert's Gambit Ready: Sell <code>DLR.U.TO</code> for USD Cash</h3>
         <p>Your journal finished! You hold <b>${dlrUsd} shares of <code>DLR.U.TO</code></b>.</p>
         <ol>
-          <li>Place a <b>SELL Limit order</b> for <b>${dlrUsd} shares of <code>DLR.U.TO</code></b> (USD) during regular market hours (<code>6:30 AM – 1:00 PM PT</code>).</li>
-          <li>Once filled, hit <b>↻ Run / Set Budget</b> above (or wait for <code>12:57 PM PT</code>) to get your 6 Super-Stack C buy tickets!</li>
+          <li>Place a <b>SELL Limit order</b> for <b>${dlrUsd} shares of <code>DLR.U.TO</code></b> (USD) during regular market hours (<code>9:30 AM – 4:00 PM ET</code>).</li>
+          <li>Once filled, hit <b>↻ Run / Set Budget</b> above (or wait for <code>3:57 PM ET</code>) to get your 6 Super-Stack C buy tickets!</li>
         </ol>
       </div>`;
   } else if(dlrCad > 0 && p.pool_usd < 200){
@@ -377,7 +396,7 @@ function renderData(data){
       </div>`;
   } else {
     const rowsHtml = orders.map((o, idx) => {
-      const k = `${data.updated_pt}|${o.side}|${o.ticker}|${o.shares}`;
+      const k = `${etDay(data)}|${o.side}|${o.ticker}|${o.shares}`;
       const isDone = !!doneMap[k];
       const trId = `ord_${idx}`;
       const badge = o.side === "SELL" ? `<span class="badge sell">🔴 SELL</span>` : `<span class="badge buy">🟢 BUY</span>`;
@@ -395,7 +414,7 @@ function renderData(data){
     bannerHtml = `
       <div class="banner act">
         <h3>⚡ ACTION REQUIRED TODAY — ${orders.length} Manual Order${orders.length!==1?'s':''}</h3>
-        <p>Place <b>SELL</b> orders first (if any) to free USD cash, then place <b>BUY</b> orders before <code>1:00 PM PT</code> (<code>4:00 PM ET</code>).</p>
+        <p>Place <b>SELL</b> orders first (if any) to free USD cash, then place <b>BUY</b> orders before <code>4:00 PM ET</code>.</p>
         <div class="wrap"><table><thead><tr><th></th><th>#</th><th>Action</th><th>Ticker</th><th>Shares</th><th>Price</th><th>Est. USD</th><th>Why</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
       </div>`;
   }
@@ -454,7 +473,7 @@ function renderData(data){
         <tbody>${allocRows}</tbody>
       </table>
     </div>
-    <h2>Live IBS-Classic Dip-Buyer Signals (12:55 PM PT / 3:55 PM ET)</h2>
+    <h2>Live IBS-Classic Dip-Buyer Signals (3:55 PM ET)</h2>
     <div class="ibs-grid">${legs}</div></details>`;
 }
 
@@ -471,6 +490,8 @@ async function boot(){
     if(saved){
       try{
         const data = await decryptEnvelope(ENVELOPE, saved);
+        PASS = saved;
+        SHOWN = ENVELOPE.iv;
         renderData(data);
         return;
       }catch{
@@ -483,6 +504,41 @@ async function boot(){
     document.getElementById("root").innerHTML = `<div class="banner warn"><h3>Could not load <code>data/questrade.enc.json</code></h3><p>${esc(e.message)}</p></div>`;
   }
 }
+async function refresh(){
+  if(document.hidden) return;
+  if(!ENVELOPE) return boot();   // the first load failed
+  try{
+    const resp = await fetch("./data/questrade.enc.json?t=" + Date.now(), {cache:"no-store"});
+    if(!resp.ok) return;
+    const env = await resp.json();
+    if(!env.configured || env.iv === (PASS ? SHOWN : ENVELOPE.iv)) return;
+    if(!ENVELOPE.configured) return boot();   // setup has just been finished
+    if(!PASS){   // locked: leave the form and anything typed in it alone
+      ENVELOPE = env;
+      if(document.getElementById("unlockForm")) document.getElementById("meta").textContent = "Locked · Updated: " + when(env);
+      return;
+    }
+    let data;
+    try{ data = await decryptEnvelope(env, PASS); }
+    catch{
+      ENVELOPE = env;
+      lockDevice();
+      document.getElementById("errBox").textContent = "The passphrase has changed. Enter the new one.";
+      return;
+    }
+    if(!PASS) return;   // locked while decrypting
+    ENVELOPE = env;
+    SHOWN = env.iv;
+    const open = [...document.querySelectorAll("#root details")].map(d => d.open);
+    const y = scrollY;
+    renderData(data);
+    const now = document.querySelectorAll("#root details");
+    if(now.length === open.length) now.forEach((d, i) => {d.open = open[i]});
+    scrollTo(0, y);
+  }catch{}   // offline or mid-publish: keep what is shown and try again later
+}
 boot();
+setInterval(refresh, REFRESH_MS);
+document.addEventListener("visibilitychange", refresh);
 </script>
 </body></html>
