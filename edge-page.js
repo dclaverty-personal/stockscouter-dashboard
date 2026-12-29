@@ -1,4 +1,4 @@
-/* Shared page code for weak-close.html and qcf-weekly.html (#274). Holds no results: all data comes from the encrypted bundle. */
+/* Shared page code for weak-close.html, qcf-weekly.html, pair.html (#274) and breakout-fills.html (#345). Holds no results: all data comes from the encrypted bundle. */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ok=x=>x!=null&&isFinite(x);
@@ -77,6 +77,7 @@ const tile=(l,v,d='',c='')=>`<div class="tile"><span>${l}</span><b class="${c}">
 
 function show(d){
   charts.length=0;$('lock').innerHTML='';$('app').hidden=false;$('lockBtn').hidden=LOCAL_PREVIEW;
+  if(PAGE.render)return PAGE.render(d);
   const bt=d.backtest,S=PAGE.series,k=S.map(s=>s.key),st=bt.stats,years=`${bt.meta.start.slice(0,4)}–${bt.meta.end.slice(0,4)}`;
   const a=st.strategy,b=st.spy;
   $('btTiles').innerHTML=tile('Return per year',plain(a.cagr),`SPY ${plain(b.cagr)}`)+tile('Worst drop',plain(a.max_dd),`SPY ${plain(b.max_dd)}`)

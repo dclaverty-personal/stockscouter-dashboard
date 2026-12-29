@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5-minute breakout fill test</title><style>
+:root{--bg:#f5f7fb;--card:#fff;--fg:#111827;--mut:#5b687c;--line:#e2e8f0;--pos:#0f7a3d;--neg:#c0262d;--accent:#2563eb;--s1:#257de0;--s2:#f47230;--s3:#00b894}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0f17;--card:#121826;--fg:#e5e7eb;--mut:#94a3b8;--line:#253044;--pos:#34d399;--neg:#f87171;--accent:#60a5fa;--s1:#338ced;--s2:#e76624;--s3:#00a888}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:960px;margin:0 auto;padding:16px 16px 48px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.btn{font:600 13px/1.2 inherit;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);text-decoration:none;cursor:pointer}
+.btn:hover{border-color:var(--accent)}.btn:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.primary{background:#2563eb;border-color:#2563eb;color:#fff;width:100%;font-size:15px}#lockBtn{margin-left:auto}
+h1{font-size:25px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:19px;margin:36px 0 4px}h3{font-size:15px;margin:22px 0 6px}
+p{margin:0 0 10px;max-width:68ch}.note,small{color:var(--mut)}.note{font-size:13.5px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.tile span,.tile small{display:block;font-size:12.5px;color:var(--mut)}.tile b{display:block;font-size:22px;line-height:1.3}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}.card h3{margin:0 0 4px}
+.plot{position:relative;touch-action:pan-y}.plot svg{display:block;max-width:100%}
+.plot text{font-size:11.5px;fill:var(--mut);font-variant-numeric:tabular-nums}.grid{stroke:var(--line)}.cross{stroke:var(--mut);stroke-dasharray:3 3}
+.tip{position:absolute;top:8px;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.18);min-width:170px}
+.tip div{display:flex;align-items:center;gap:6px}.tip span{margin-left:auto;padding-left:12px;font-variant-numeric:tabular-nums}.tip i,.legend i{width:12px;height:3px;border-radius:2px;flex:none}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin:2px 0 6px}.legend span{display:inline-flex;align-items:center;gap:6px}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child{text-align:left}thead th{color:var(--mut);font-weight:600;font-size:12.5px;white-space:normal;vertical-align:bottom}tbody th{font-weight:500}tr:last-child>*{border-bottom:0}td small{display:block;font-size:12px}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+ul.plain{margin:6px 0 10px;padding-left:20px;max-width:68ch}ul.plain li{margin:5px 0}
+#gate{list-style:none;margin:8px 0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:10px}#gate li{display:flex;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}#gate li:last-child{border:0}#gate small{display:block;font-size:13px}
+.mark{width:20px;font-weight:700;color:var(--mut);text-align:center;flex:none}.mark.yes{color:var(--pos)}.mark.no{color:var(--neg)}
+details{margin:10px 0}summary{cursor:pointer;font-weight:600;padding:6px 0}
+.lockbox{max-width:400px;margin:36px auto;padding:20px;background:var(--card);border:1px solid var(--line);border-radius:12px}.lockbox h2{margin:0 0 4px}
+.lockbox input[type=password]{width:100%;padding:11px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:16px inherit;margin:6px 0 10px}.lockbox label{display:block;font-size:14px;margin-bottom:12px}.err{color:var(--neg);font-size:14px;margin-top:8px}
+</style></head><body><main>
+<nav><a class="btn" href="./index.html">← Main dashboard</a><button class="btn" id="lockBtn" hidden>Lock</button></nav>
+<h1>5-minute breakout: what does it cost to trade?</h1>
+<p>Each morning this buys or shorts the 20 stocks with the most unusual opening volume, on paper. It checks how far each fill lands from the price we wanted.</p>
+<p class="note">Paper trading at Interactive Brokers. No real money. The pass mark was fixed on issue #345 before the first trade.</p>
+<div id="lock"></div>
+<div id="app" hidden>
+<h2 id="state"></h2><p id="stateText"></p>
+<div class="tiles" id="tiles"></div>
+<p class="note" id="lost" hidden></p>
+<div class="card" id="costCard" hidden><h3>Average cost so far</h3><div id="lg"></div><div class="plot" id="cost" data-label="Average cost to get in and to get stopped out, against the pass mark"></div><small>Lower is better. Each point averages every trade up to that day.</small></div>
+<h2 id="dayHead">Latest day</h2><p class="note" id="dayText"></p><div id="day"></div>
+<h2>Every trade</h2><div id="all"></div>
+<h2>How it is judged</h2><ul class="plain" id="rules"></ul>
+<h2>Reasons for caution</h2><ul class="plain"><li>Paper fills are simulated and can be better than real ones. A pass would earn a closer look, not real money.</li><li>Past quotes put the cost at 0.22% to get in and 0.28% to get out, far above the pass mark.</li><li>Half the idea is shorting, which needs a margin account.</li></ul>
+</div></main>
+<script>
+const PAGE={id:'breakout-fills',render(d){
+  const c=x=>ok(x)?(x/100).toFixed(2)+'%':'–',side=s=>s>0?'Long':s<0?'Short':'–',mark=c(d.pass_bp),hit=x=>ok(x)?(x<=d.pass_bp?'pos':'neg'):'';
+  const exit=t=>{const how=[t.exit_stop&&'stop',t.exit_time&&'timed exit',(t.late_ids||[]).length&&'next day'].filter(Boolean);
+    return `${ok(t.exit_stop)?money(t.exit_stop,2):ok(t.exit_time)?money(t.exit_time,2):how.length?'Closed':''}${t.open_qty?`<small class="neg">${Math.abs(t.open_qty)} shares still open</small>`:''}<small>${how.join(', ')}</small>`};
+  const result=t=>`<span class="${cls(t.pnl)}">${money(t.pnl,2)}</span>`;
+  const over=/^(PASS|FAIL)/.test(d.state);
+  $('state').textContent=d.state==='PASS'?'Passed':d.state==='FAIL'?'Failed':over?'Failed early':d.sessions?'Still running':'Not started';
+  $('stateText').textContent=!d.sessions?'The first results appear after the first day of trading closes.'
+    :over?`Finished after ${d.sessions} trading days and ${d.entries} trades.`:`Too early to call. It needs ${d.need_sessions} trading days and at least ${d.need_entries} trades.`;
+  $('tiles').innerHTML=tile('Trading days',`${d.sessions} of ${d.need_sessions}`)+tile('Trades',`${d.entries} of ${d.need_entries}`)
+    +tile('Cost to get in',c(d.entry_bp),`Pass mark ${mark}`,hit(d.entry_bp))+tile('Cost when stopped out',c(d.stop_bp),`Pass mark ${mark}, ${d.stops} stops`,hit(d.stop_bp))
+    +tile('Paper profit or loss',d.entries?money(d.pnl,2):'–',`On ${money(d.equity)}, after ${money(d.fees,2)} fees. Not judged`,cls(d.pnl));
+  $('lost').hidden=!d.lost_days.length;$('lost').textContent='No results were recorded for '+d.lost_days.map(day).join(', ')+'. Those days do not count.';
+  const S=[{key:'entry',name:'Getting in',color:'var(--s1)'},{key:'stop',name:'Stopped out',color:'var(--s2)'},{key:'mark',name:'Pass mark',color:'var(--s3)'}];
+  if(d.curve.length>1){$('costCard').hidden=false;$('lg').innerHTML=legend(S);chart('cost',d.curve,S,{fmt:c,tick:c,zero:true})}
+  const t=d.today,notes={skipped:'Skipped',waiting:'Waiting',refused:'Refused by IBKR','no fill':'Price never reached'};
+  if(!t){$('dayText').textContent='Nothing yet.'}
+  else{
+    $('dayHead').textContent=day(t.date);
+    $('dayText').textContent=t.picked==null?'The 9:35 AM scan has not produced a list for this day.':!t.sent?`${t.picked} stocks picked. No orders have been recorded.`
+      :t.settled?`${t.picked} stocks picked.`:`${t.picked} stocks picked. Fills and results appear after the close.`;
+    $('day').innerHTML=table(['Stock','Side','Opening volume','Wanted','Got','Cost','Exit','Result'],t.rows.map(r=>{const x=r.trade;
+      return [esc(r.ticker),side(r.side),ok(r.rv)?r.rv.toFixed(1)+'× usual':'–',money(r.level,2),...(x?[money(x.entry,2),c(x.entry_bp),exit(x),result(x)]:[notes[r.note]||'–','–','–','–'])]}))
+      +(t.rows.some(r=>r.note==='skipped')?'<p class="note">Skipped: '+t.rows.filter(r=>r.note==='skipped').map(r=>`${esc(r.ticker)} (${esc(r.why)})`).join(', ')+'.</p>':'');
+  }
+  $('all').innerHTML=d.trades.length?table(['Date','Stock','Side','Wanted','Got','Cost','Stop','Exit','Stop cost','Result'],d.trades.map(x=>[day(x.date),esc(x.ticker),side(x.side),money(x.level,2),money(x.entry,2),c(x.entry_bp),money(x.stop,2),exit(x),c(x.stop_bp),result(x)])):'<p class="note">No trades yet.</p>';
+  $('rules').innerHTML=[`Pass: after ${d.need_sessions} trading days and at least ${d.need_entries} trades, getting in and getting stopped out each cost ${mark} or less on average.`,
+    `Fail early: after ${d.early_sessions} trading days, both cost ${c(d.dead_bp)} or more.`,'Cost is how much worse the fill was than the price we asked for. Below zero means better.'].map(x=>`<li>${x}</li>`).join('');
+}};
+</script>
+<script src="./edge-page.js"></script>
+</body></html>

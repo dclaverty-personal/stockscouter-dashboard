@@ -19,6 +19,7 @@ Direct URL: https://dclaverty-personal.github.io/stockscouter-dashboard/
 - [🌙 Weak-Close SPY + QQQ: backtest and live paper test](https://dclaverty-personal.github.io/stockscouter-dashboard/weak-close.html)
 - [🏆 QCF Weekly vs SPY: backtest and live paper test](https://dclaverty-personal.github.io/stockscouter-dashboard/qcf-weekly.html)
 - [⚖️ Half QCF, half weak-close: backtest and live line](https://dclaverty-personal.github.io/stockscouter-dashboard/pair.html)
+- [🎯 5-minute breakout: paper fill test](https://dclaverty-personal.github.io/stockscouter-dashboard/breakout-fills.html)
 - [🛡️ Margin of Safety (Graham value watchlist)](https://dclaverty-personal.github.io/stockscouter-dashboard/value.html)
 
 ---
