@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>#303 Paper Trackers — SUPER4, S3 &amp; Leveraged Mixes</title><style>
+:root{--bg:#f5f7fb;--card:#fff;--fg:#111827;--mut:#5b687c;--line:#e2e8f0;--pos:#0f7a3d;--neg:#c0262d;--warn:#b45309;--warn-bg:#fef3c7;--ok-bg:#dcfce7;--bad-bg:#fee2e2;--accent:#2563eb;--c1:#2563eb;--c2:#059669;--c3:#7c3aed;--c4:#ea580c;--c5:#db2777;--cspy:#64748b;--cbill:#94a3b8}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0f17;--card:#121826;--fg:#e5e7eb;--mut:#94a3b8;--line:#253044;--pos:#34d399;--neg:#f87171;--warn:#fbbf24;--warn-bg:#451a03;--ok-bg:#064e3b;--bad-bg:#450a0a;--accent:#60a5fa;--c1:#60a5fa;--c2:#34d399;--c3:#a78bfa;--c4:#fb923c;--c5:#f472b6;--cspy:#94a3b8;--cbill:#64748b}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:16px 16px 56px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.btn{font:600 13px/1.2 inherit;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);text-decoration:none;cursor:pointer}
+.btn:hover{border-color:var(--accent)}.btn:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.primary{background:#2563eb;border-color:#2563eb;color:#fff;width:100%;font-size:15px}#lockBtn{margin-left:auto}
+h1{font-size:25px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+h2{font-size:19px;margin:28px 0 6px}h3{font-size:16px;margin:0 0 6px}
+p{margin:0 0 10px;max-width:74ch}.note,small{color:var(--mut)}.note{font-size:13.5px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.tile span,.tile small{display:block;font-size:12.5px;color:var(--mut)}.tile b{display:block;font-size:22px;line-height:1.3;font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.badge{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;vertical-align:middle}
+.badge.ok{background:var(--ok-bg);color:var(--pos)}.badge.warn{background:var(--warn-bg);color:var(--warn)}.badge.bad{background:var(--bad-bg);color:var(--neg)}.badge.mut{background:var(--line);color:var(--mut)}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--mut);font-weight:600;font-size:12.5px;white-space:normal;vertical-align:bottom}
+tr:last-child>*{border-bottom:0}.pos{color:var(--pos)}.neg{color:var(--neg)}.mut{color:var(--mut)}
+.plot{position:relative;touch-action:pan-y}.plot svg{display:block;max-width:100%}
+.plot text{font-size:11.5px;fill:var(--mut);font-variant-numeric:tabular-nums}.grid{stroke:var(--line)}.cross{stroke:var(--mut);stroke-dasharray:3 3}
+.tip{position:absolute;top:8px;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.18);min-width:185px}
+.tip div{display:flex;align-items:center;gap:6px}.tip span{margin-left:auto;padding-left:12px;font-variant-numeric:tabular-nums}.tip i,.legend i{width:12px;height:3px;border-radius:2px;flex:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin:4px 0 8px}.legend span{display:inline-flex;align-items:center;gap:6px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-top:10px}
+.strat-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.kv div span{display:block;font-size:11.5px;color:var(--mut)}.kv div b{font-size:15px;font-variant-numeric:tabular-nums}
+.callout{border-left:3px solid var(--warn);padding:8px 12px;background:var(--bg);border-radius:0 8px 8px 0;font-size:13px;margin-top:10px}
+.callout.ok{border-left-color:var(--pos)}
+.lockbox{max-width:400px;margin:36px auto;padding:20px;background:var(--card);border:1px solid var(--line);border-radius:12px}.lockbox h2{margin:0 0 4px}
+.lockbox input[type=password]{width:100%;padding:11px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:16px inherit;margin:6px 0 10px}.lockbox label{display:block;font-size:14px;margin-bottom:12px}.err{color:var(--neg);font-size:14px;margin-top:8px}
+</style></head><body><main>
+<nav>
+  <a class="btn" href="./index.html">← Main dashboard</a>
+  <a class="btn" href="./weak-close.html">Weak-close SPY/QQQ</a>
+  <a class="btn" href="./qcf-weekly.html">QCF weekly</a>
+  <a class="btn" href="./pair.html">Half &amp; half</a>
+  <button class="btn" id="lockBtn" hidden>Lock</button>
+</nav>
+<h1>#303 Live Paper Trackers</h1>
+<p>Side-by-side forward paper tracking of the best all-weather strategies (<strong>SUPER4</strong>, <strong>S3</strong>, <strong>Two-Engine</strong>) alongside the exploratory high-risk leveraged mixes (<strong>Mix 3×</strong>, <strong>Carry 2×</strong>).</p>
+<p class="note">Paper trading only — zero real money, zero live broker orders. Same passphrase as the main dashboard.</p>
+<div id="lock"></div>
+<div id="app" hidden>
+  <p class="note" id="updatedLine"></p>
+  <div class="tiles" id="topTiles"></div>
+
+  <h2>Live Scoreboard vs. SPY &amp; T-Bills</h2>
+  <div id="scoreboard"></div>
+
+  <div class="card" id="chartCard">
+    <h3>Cumulative Return Since Start (%)</h3>
+    <div id="chartLegend"></div>
+    <div class="plot" id="retChart" data-label="Cumulative paper return comparison against SPY and SGOV"></div>
+    <p class="note" id="chartEmpty" hidden>Comparison line chart appears automatically once at least 2 trading sessions are recorded.</p>
+  </div>
+
+  <h2>Holdings, Queued Trades &amp; Strategy Details</h2>
+  <div class="grid2" id="stratCards"></div>
+
+  <div class="card" id="researchBox"></div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ok=x=>typeof x==='number'&&Number.isFinite(x);
+const fmtNum=(x,d=2)=>ok(x)?x.toFixed(d):'–';
+const fmtPct=(x,d=2)=>ok(x)?(x>0?'+':'')+x.toFixed(d)+'%':'–';
+const fmtWt=(x,d=1)=>ok(x)?x.toFixed(d)+'%':'–';
+const fmtUsd=x=>ok(x)?(x<0?'-$':'$')+Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'–';
+const cls=x=>ok(x)&&x!==0?(x>0?'pos':'neg'):'';
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const day=s=>{
+  const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(s||''));
+  if(!m)return '–';
+  const mo=Number(m[2]),da=Number(m[3]);
+  if(mo<1||mo>12||da<1||da>31)return '–';
+  return `${MONTHS[mo-1]} ${da}, ${m[1]}`;
+};
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+const PASS='ss_dash_pass_v1',PASS_QT='qt_action_pass_v1';
+const LOCAL_PREVIEW=location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const COLORS={super4:'var(--c1)',s3:'var(--c2)',two_engine:'var(--c3)',mix3x:'var(--c4)',carry2x:'var(--c5)',spy:'var(--cspy)',bills:'var(--cbill)'};
+const colorFor=id=>Object.prototype.hasOwnProperty.call(COLORS,id)?COLORS[id]:'var(--accent)';
+let ENV=null,lastDraw=null;
+
+const b64=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+async function decrypt(env,pass){
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(env.salt),iterations:env.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(env.iv)},key,b64(env.ct))));
+}
+function showRenderError(err){
+  $('app').hidden=true;
+  $('lock').innerHTML=`<div class="card"><h3>Unable to display dashboard data</h3><p class="err">${esc(err&&err.message?err.message:String(err))}</p></div>`;
+}
+function lockScreen(msg=''){
+  $('app').hidden=true;$('lockBtn').hidden=true;
+  $('lock').innerHTML=`<form class="lockbox" id="f"><h2>Unlock #303 Trackers</h2><p>Use the same passphrase as the main dashboard.</p>
+    <input type="password" id="pw" aria-label="Dashboard passphrase" placeholder="Dashboard passphrase" autocomplete="current-password" required>
+    <label><input type="checkbox" id="rem" checked> Remember on this device</label>
+    <button class="btn primary" id="go">Unlock</button><div class="err" role="alert">${esc(msg)}</div></form>`;
+  $('f').onsubmit=async e=>{
+    e.preventDefault();const p=$('pw').value.trim();$('go').disabled=true;$('go').textContent='Unlocking…';
+    let data;
+    try{data=await decrypt(ENV,p)}catch{lockScreen('That passphrase did not work. Check it and try again.');return}
+    if($('rem').checked)store.set(PASS,p);
+    try{render(data)}catch(err){showRenderError(err)}
+  };
+}
+$('lockBtn').onclick=()=>{store.del(PASS);store.del(PASS_QT);lockScreen()};
+
+function statusBadge(t){
+  if(t.retired||t.ruined)return `<span class="badge bad">${esc(t.status)}</span>`;
+  if(t.started)return `<span class="badge ok">${esc(t.status)}</span>`;
+  return `<span class="badge mut">${esc(t.status)}</span>`;
+}
+function tierBadge(t){
+  return `<span class="badge ${t.tier==='all-weather'?'ok':'warn'}">${esc(t.tier_label)}</span>`;
+}
+
+function drawChart(d){
+  const bm=d.benchmarks||{};
+  const trackers=Array.isArray(d.trackers)?d.trackers:[];
+  const allDates=[...new Set([
+    ...trackers.flatMap(t=>(t.curve||[]).map(p=>p&&p.date).filter(Boolean)),
+    ...(bm.spy||[]).map(p=>p&&p.date).filter(Boolean),
+    ...(bm.bills||[]).map(p=>p&&p.date).filter(Boolean),
+  ])].filter(dt=>day(dt)!=='–').sort();
+  const el=$('retChart'),empty=$('chartEmpty'),leg=$('chartLegend');
+  if(allDates.length<2){el.innerHTML='';leg.innerHTML='';empty.hidden=false;return}
+  empty.hidden=true;
+  const series=[];
+  for(const t of trackers){
+    if((t.curve||[]).length>=1)series.push({key:t.id,name:t.short_name,color:colorFor(t.id),map:Object.fromEntries(t.curve.map(p=>[p.date,p.ret_pct]))});
+  }
+  if((bm.spy||[]).length)series.push({key:'spy',name:'SPY',color:COLORS.spy,map:Object.fromEntries(bm.spy.map(p=>[p.date,p.ret_pct]))});
+  if((bm.bills||[]).length)series.push({key:'bills',name:'SGOV T-Bills',color:COLORS.bills,map:Object.fromEntries(bm.bills.map(p=>[p.date,p.ret_pct]))});
+  const rows=allDates.map(dt=>{const o={date:dt};for(const s of series)if(ok(s.map[dt]))o[s.key]=s.map[dt];return o});
+  const vals=rows.flatMap(r=>series.map(s=>r[s.key])).filter(ok);
+  if(!vals.length){el.innerHTML='';leg.innerHTML='';empty.hidden=false;return}
+  leg.innerHTML=`<div class="legend">${series.map(s=>`<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}</div>`;
+  const W=Math.max(300,el.clientWidth||600),H=W<560?220:280,L=52,R=14,T=12,B=26;
+  let lo=Math.min(0,...vals),hi=Math.max(0,...vals);
+  const pad=Math.max((hi-lo)*0.12,0.25);lo-=pad;hi+=pad;
+  const t0=+new Date(rows[0].date),t1=+new Date(rows[rows.length-1].date);
+  const x=r=>t1>t0?L+(new Date(r.date)-t0)/(t1-t0)*(W-L-R):L+(W-L-R)/2;
+  const y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+  const raw=(hi-lo)/4,mag=10**Math.floor(Math.log10(raw||1)),st=[1,2,2.5,5,10].map(k=>k*mag).find(k=>k>=raw)||1;
+  const ticks=[];for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)ticks.push(Math.abs(v)<1e-9?0:v);
+  const grid=ticks.map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" class="grid"/><text x="${L-7}" y="${y(v)+4}" text-anchor="end">${v.toFixed(1)}%</text>`).join('');
+  const nl=Math.min(rows.length,W<560?4:7),xl=[];
+  for(let k=0;k<nl;k++){const r=rows[nl>1?Math.round(k*(rows.length-1)/(nl-1)):0];const px=x(r);xl.push(`<text x="${px}" y="${H-7}" text-anchor="${px>W-R-24?'end':px<L+12?'start':'middle'}">${esc(day(r.date).split(',')[0])}</text>`)}
+  const paths=[...series].reverse().map(s=>{
+    const p=rows.filter(r=>ok(r[s.key]));
+    if(!p.length)return '';
+    const dash=(s.key==='spy'||s.key==='bills')?' stroke-dasharray="4 3"':'';
+    return p.length===1?`<circle cx="${x(p[0])}" cy="${y(p[0][s.key])}" r="4" fill="${s.color}"/>`:`<polyline points="${p.map(r=>x(r).toFixed(1)+','+y(r[s.key]).toFixed(1)).join(' ')}" fill="none" stroke="${s.color}" stroke-width="2"${dash} stroke-linejoin="round"/>`;
+  }).join('');
+  el.innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="${esc(el.dataset.label)}">${grid}${xl.join('')}${paths}<line class="cross" y1="${T}" y2="${H-B}" visibility="hidden"/></svg><div class="tip" hidden></div>`;
+  const cross=el.querySelector('.cross'),tip=el.querySelector('.tip'),xs=rows.map(x);
+  const move=e=>{
+    const mx=e.clientX-el.getBoundingClientRect().left;let i=0;
+    for(let k=1;k<xs.length;k++)if(Math.abs(xs[k]-mx)<Math.abs(xs[i]-mx))i=k;
+    cross.setAttribute('x1',xs[i]);cross.setAttribute('x2',xs[i]);cross.setAttribute('visibility','visible');
+    tip.innerHTML=`<b>${esc(day(rows[i].date))}</b>`+series.map(s=>`<div><i style="background:${s.color}"></i>${esc(s.name)}<span>${fmtPct(rows[i][s.key],2)}</span></div>`).join('');
+    tip.hidden=false;const w=tip.offsetWidth;tip.style.left=Math.max(4,Math.min(W-w-4,xs[i]>W/2?xs[i]-w-12:xs[i]+12))+'px';
+  };
+  el.onpointermove=move;el.onpointerdown=move;el.onpointerleave=()=>{cross.setAttribute('visibility','hidden');tip.hidden=true};
+}
+
+function render(d){
+  if(!d||typeof d!=='object')throw new Error('Malformed dashboard payload');
+  const trackers=Array.isArray(d.trackers)?d.trackers:[];
+  const bm=d.benchmarks||{};
+  $('lock').innerHTML='';$('app').hidden=false;$('lockBtn').hidden=LOCAL_PREVIEW;
+  $('updatedLine').textContent='Last published: '+String(d.updated_utc||'').replace('T',' ').replace('Z',' UTC');
+  const started=trackers.filter(t=>t&&t.started);
+  const aw=started.filter(t=>t.tier==='all-weather').sort((a,b)=>(ok(b.return_pct)?b.return_pct:-Infinity)-(ok(a.return_pct)?a.return_pct:-Infinity))[0];
+  const anchorSub=bm.anchor_date?'Since '+esc(day(bm.anchor_date)):'US stock benchmark';
+  const billSub=bm.anchor_date?'Since '+esc(day(bm.anchor_date)):'Cash benchmark';
+  $('topTiles').innerHTML=[
+    `<div class="tile"><span>Trackers Running</span><b>${started.length} / ${trackers.length}</b><small>${trackers.filter(t=>t&&t.configured).length} initialized on fvt-paper</small></div>`,
+    `<div class="tile"><span>All-Weather Leader</span><b class="${aw?cls(aw.return_pct):''}">${aw?fmtPct(aw.return_pct):'–'}</b><small>${aw?esc(aw.short_name)+' ('+fmtUsd(aw.equity_usd)+')':'Waiting for first close'}</small></div>`,
+    `<div class="tile"><span>SPY Benchmark</span><b class="${cls(bm.spy_latest_ret_pct)}">${fmtPct(bm.spy_latest_ret_pct)}</b><small>${anchorSub}</small></div>`,
+    `<div class="tile"><span>SGOV T-Bills</span><b class="${cls(bm.bills_latest_ret_pct)}">${fmtPct(bm.bills_latest_ret_pct)}</b><small>${billSub}</small></div>`,
+  ].join('');
+
+  $('scoreboard').innerHTML=`<div class="scroll"><table><thead><tr>
+    <th>Strategy</th><th>Tier</th><th>Status</th><th>Paper Value</th><th>Live Return</th><th>Worst Drop</th><th>Gross Exp.</th><th>Sessions</th><th>Last Date</th>
+  </tr></thead><tbody>${trackers.map(t=>`<tr>
+    <td><strong>${esc(t.short_name)}</strong> <small class="mut">${esc(t.issue)}</small></td>
+    <td>${tierBadge(t)}</td>
+    <td>${statusBadge(t)}</td>
+    <td>${t.configured?fmtUsd(t.equity_usd):'–'}</td>
+    <td class="${t.started?cls(t.return_pct):'mut'}">${t.started?fmtPct(t.return_pct):'–'}</td>
+    <td class="${t.started?cls(t.worst_dd_pct):'mut'}">${t.started?fmtPct(t.worst_dd_pct):'–'}</td>
+    <td>${t.started&&ok(t.gross_exposure)?fmtNum(t.gross_exposure,2)+'×':'–'}</td>
+    <td>${esc(t.started?(t.sessions??0):0)}</td>
+    <td>${t.last_date?esc(day(t.last_date)):'–'}</td>
+  </tr>`).join('')}</tbody></table></div>`;
+
+  lastDraw=()=>drawChart(d);
+  lastDraw();
+
+  $('stratCards').innerHTML=trackers.map(t=>{
+    const hRows=(t.holdings||[]).map(h=>`<tr><td>${esc(h.asset)}${h.note?' <small class="mut">('+esc(h.note)+')</small>':''}</td><td>${esc(h.engine)}</td><td>${fmtUsd(h.usd)}</td><td>${fmtWt(h.weight_pct,1)}</td></tr>`).join('');
+    const emptyHoldMsg=t.ruined?'Account wiped out ($0 equity)':(t.retired?'Account retired — 100% cash':'No open risky positions (100% cash / waiting for signals)');
+    const isMargin=ok(t.cash_usd)&&t.cash_usd<-0.01;
+    const cashTitle=isMargin?'Borrowed (Margin)':(t.cash_label||'Cash');
+    const cashKind=isMargin?'Margin':'Cash';
+    const cashCls=isMargin?' class="neg"':'';
+    const hTable=t.configured?`<div class="scroll"><table><thead><tr><th>Asset</th><th>Engine</th><th>Value</th><th>Weight</th></tr></thead><tbody>
+      ${hRows||`<tr><td colspan="4" class="mut">${esc(emptyHoldMsg)}</td></tr>`}
+      <tr><td><strong>${esc(cashTitle)}</strong></td><td>${esc(cashKind)}</td><td${cashCls}>${fmtUsd(t.cash_usd)}</td><td${cashCls}>${fmtWt(t.cash_pct,1)}</td></tr>
+    </tbody></table></div>`:'<p class="note">Not initialized on <code>fvt-paper</code> yet — appears automatically after its workflow runs once.</p>';
+    const qHtml=(t.queued&&t.queued.length)?`<p class="note"><strong>Queued for next session:</strong> ${t.queued.map(q=>esc(q.asset)+' ('+fmtWt(q.weight_pct,1)+')').join(', ')}</p>`:'';
+    const nHtml=(t.notes&&t.notes.length)?`<p class="note"><strong>Recent notes:</strong> ${t.notes.map(esc).join(' · ')}</p>`:'';
+    return `<div class="card">
+      <div class="strat-head"><h3>${esc(t.name)}</h3><div>${tierBadge(t)} ${statusBadge(t)}</div></div>
+      <p class="note">${esc(t.summary)}</p>
+      <div class="kv">
+        <div><span>Paper Equity</span><b>${t.configured?fmtUsd(t.equity_usd):'–'}</b></div>
+        <div><span>Return / Drop</span><b class="${t.started?cls(t.return_pct):''}">${t.started?fmtPct(t.return_pct)+' / '+fmtPct(t.worst_dd_pct):'–'}</b></div>
+        <div><span>Gross Exposure</span><b>${t.started&&ok(t.gross_exposure)?fmtNum(t.gross_exposure,2)+'×':'–'}</b></div>
+      </div>
+      ${hTable}${qHtml}${nHtml}
+      <div class="callout ${t.tier==='all-weather'?'ok':''}">
+        <strong>Backtest:</strong> ${esc(t.backtest)}<br>
+        <strong>Risk guard:</strong> ${esc(t.risk_guard)}<br>
+        <strong>Note:</strong> ${esc(t.caution)}
+      </div>
+    </div>`;
+  }).join('');
+
+  const rs=d.research_summary||{};
+  $('researchBox').innerHTML=`<h3>Why There Are Two Tiers (#303 Research Summary)</h3>
+    <p>${esc(rs.takeaway||'')}</p>
+    <p class="note">Tested: ${esc(rs.arms_tested??'–')} strategy families (${esc(rs.candidates_tested??'–')} pre-registered candidates) · Passed +1%/wk inside -25% drawdown: <strong>${esc(rs.passed_1pct_in_25dd??'–')}</strong>.</p>`;
+}
+
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(lastDraw)lastDraw()},120)});
+async function load(){
+  try{
+    if(LOCAL_PREVIEW){const r=await fetch('./data/challenge-303.json');if(r.ok){render(await r.json());return}}
+    const r=await fetch('./data/challenge-303.enc.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;ENV=await r.json();
+  }catch{$('lock').innerHTML='<p class="note">No data has been published for this page yet. It appears automatically after the next dashboard update.</p>';return}
+  for(const p of [store.get(PASS),store.get(PASS_QT)]){
+    if(!p)continue;
+    let data;
+    try{data=await decrypt(ENV,p)}catch{continue}
+    try{render(data)}catch(err){showRenderError(err)}
+    return;
+  }
+  lockScreen();
+}
+load();
+</script>
+</body></html>
