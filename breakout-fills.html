@@ -53,9 +53,10 @@ const PAGE={id:'breakout-fills',render(d){
   const c=x=>ok(x)?(x/100).toFixed(2)+'%':'–',side=s=>s>0?'Long':s<0?'Short':'–',mark=c(d.pass_bp),hit=x=>ok(x)?(x<=d.pass_bp?'pos':'neg'):'';
   const exit=t=>{const how=[t.exit_stop&&'stop',t.exit_time&&'timed exit',(t.late_ids||[]).length&&'next day'].filter(Boolean);
     return `${ok(t.exit_stop)?money(t.exit_stop,2):ok(t.exit_time)?money(t.exit_time,2):how.length?'Closed':''}${t.open_qty?`<small class="neg">${Math.abs(t.open_qty)} shares still open</small>`:''}<small>${how.join(', ')}</small>`};
+  const live=t=>t.open_qty?(t.open_qty<t.qty?'Partly closed':'Open'):exit(t);
   const result=t=>`<span class="${cls(t.pnl)}">${money(t.pnl,2)}</span>`;
   const over=/^(PASS|FAIL)/.test(d.state);
-  $('state').textContent=d.state==='PASS'?'Passed':d.state==='FAIL'?'Failed':over?'Failed early':d.sessions?'Still running':'Not started';
+  $('state').textContent=d.state==='PASS'?'Passed':d.state==='FAIL'?'Failed':over?'Failed early':d.sessions?'Still running':(d.today&&d.today.sent)?'First day under way':'Not started';
   $('stateText').textContent=!d.sessions?'The first results appear after the first day of trading closes.'
     :over?`Finished after ${d.sessions} trading days and ${d.entries} trades.`:`Too early to call. It needs ${d.need_sessions} trading days and at least ${d.need_entries} trades.`;
   $('tiles').innerHTML=tile('Trading days',`${d.sessions} of ${d.need_sessions}`)+tile('Trades',`${d.entries} of ${d.need_entries}`)
@@ -64,14 +65,16 @@ const PAGE={id:'breakout-fills',render(d){
   $('lost').hidden=!d.lost_days.length;$('lost').textContent='No results were recorded for '+d.lost_days.map(day).join(', ')+'. Those days do not count.';
   const S=[{key:'entry',name:'Getting in',color:'var(--s1)'},{key:'stop',name:'Stopped out',color:'var(--s2)'},{key:'mark',name:'Pass mark',color:'var(--s3)'}];
   if(d.curve.length>1){$('costCard').hidden=false;$('lg').innerHTML=legend(S);chart('cost',d.curve,S,{fmt:c,tick:c,zero:true})}
-  const t=d.today,notes={skipped:'Skipped',waiting:'Waiting',refused:'Refused by IBKR','no fill':'Price never reached'};
+  const t=d.today,notes={skipped:'Skipped',waiting:'Waiting',refused:'Refused by IBKR','no fill':'Price never reached',opened:'Opened'};
   if(!t){$('dayText').textContent='Nothing yet.'}
   else{
     $('dayHead').textContent=day(t.date);
     $('dayText').textContent=t.picked==null?'The 9:35 AM scan has not produced a list for this day.':!t.sent?`${t.picked} stocks picked. No orders have been recorded.`
-      :t.settled?`${t.picked} stocks picked.`:`${t.picked} stocks picked. Fills and results appear after the close.`;
+      :t.settled?`${t.picked} stocks picked.`
+      :t.as_of?`${t.picked} stocks picked. Fills up to ${new Date(t.as_of*1000).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})} ET, updated about every 30 minutes. These are provisional: the test counts the numbers read after the close.`
+      :`${t.picked} stocks picked. Prices appear from about 10:20 AM ET, final results after the close.`;
     $('day').innerHTML=table(['Stock','Side','Opening volume','Wanted','Got','Cost','Exit','Result'],t.rows.map(r=>{const x=r.trade;
-      return [esc(r.ticker),side(r.side),ok(r.rv)?r.rv.toFixed(1)+'× usual':'–',money(r.level,2),...(x?[money(x.entry,2),c(x.entry_bp),exit(x),result(x)]:[notes[r.note]||'–','–','–','–'])]}))
+      return [esc(r.ticker),side(r.side),ok(r.rv)?r.rv.toFixed(1)+'× usual':'–',money(r.level,2),...(x?[money(x.entry,2),c(x.entry_bp),t.as_of?live(x):exit(x),t.as_of&&x.open_qty?'–':result(x)]:[notes[r.note]||'–','–','–','–'])]}))
       +(t.rows.some(r=>r.note==='skipped')?'<p class="note">Skipped: '+t.rows.filter(r=>r.note==='skipped').map(r=>`${esc(r.ticker)} (${esc(r.why)})`).join(', ')+'.</p>':'');
   }
   $('all').innerHTML=d.trades.length?table(['Date','Stock','Side','Wanted','Got','Cost','Stop','Exit','Stop cost','Result'],d.trades.map(x=>[day(x.date),esc(x.ticker),side(x.side),money(x.level,2),money(x.entry,2),c(x.entry_bp),money(x.stop,2),exit(x),c(x.stop_bp),result(x)])):'<p class="note">No trades yet.</p>';
