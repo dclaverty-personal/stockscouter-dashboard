@@ -42,6 +42,7 @@ details{margin:10px 0}summary{cursor:pointer;font-weight:600;padding:6px 0}
 <h2 id="state"></h2><p id="stateText"></p>
 <div class="tiles" id="tiles"></div>
 <p class="note" id="lost" hidden></p>
+<p class="note" id="aside" hidden></p>
 <div class="card" id="costCard" hidden><h3>Average cost so far</h3><div id="lg"></div><div class="plot" id="cost" data-label="Average cost to get in and to get stopped out, against the pass mark"></div><small>Lower is better. Each point averages every trade up to that day.</small></div>
 <h2 id="dayHead">Latest day</h2><p class="note" id="dayText"></p><div id="day"></div>
 <h2>Every trade</h2><div id="all"></div>
@@ -55,14 +56,17 @@ const PAGE={id:'breakout-fills',render(d){
     return `${ok(t.exit_stop)?money(t.exit_stop,2):ok(t.exit_time)?money(t.exit_time,2):how.length?'Closed':''}${t.open_qty?`<small class="neg">${Math.abs(t.open_qty)} shares still open</small>`:''}<small>${how.join(', ')}</small>`};
   const live=t=>t.open_qty?(t.open_qty<t.qty?'Partly closed':'Open'):exit(t);
   const result=t=>`<span class="${cls(t.pnl)}">${money(t.pnl,2)}</span>`;
-  const over=/^(PASS|FAIL)/.test(d.state);
-  $('state').textContent=d.state==='PASS'?'Passed':d.state==='FAIL'?'Failed':over?'Failed early':d.sessions?'Still running':(d.today&&d.today.sent)?'First day under way':'Not started';
-  $('stateText').textContent=!d.sessions?'The first results appear after the first day of trading closes.'
+  const a=d.aside,over=/^(PASS|FAIL)/.test(d.state);
+  $('state').textContent=d.state==='PASS'?'Passed':d.state==='FAIL'?'Failed':over?'Failed early':d.sessions?'Still running':(d.today&&d.today.sent&&!d.today.settled)?'First day under way':a?'Starting again':'Not started';
+  $('stateText').textContent=!d.sessions?(a?'The count starts again with the next trading day.':'The first results appear after the first day of trading closes.')
     :over?`Finished after ${d.sessions} trading days and ${d.entries} trades.`:`Too early to call. It needs ${d.need_sessions} trading days and at least ${d.need_entries} trades.`;
   $('tiles').innerHTML=tile('Trading days',`${d.sessions} of ${d.need_sessions}`)+tile('Trades',`${d.entries} of ${d.need_entries}`)
     +tile('Cost to get in',c(d.entry_bp),`Pass mark ${mark}`,hit(d.entry_bp))+tile('Cost when stopped out',c(d.stop_bp),`Pass mark ${mark}, ${d.stops} stops`,hit(d.stop_bp))
     +tile('Paper profit or loss',d.entries?money(d.pnl,2):'–',`On ${money(d.equity)}, after ${money(d.fees,2)} fees. Not judged`,cls(d.pnl));
   $('lost').hidden=!d.lost_days.length;$('lost').textContent='No results were recorded for '+d.lost_days.map(day).join(', ')+'. Those days do not count.';
+  $('aside').hidden=!a;
+  if(a)$('aside').textContent=`Not counted: ${a.days.map(day).join(', ')}. That day's stocks were picked on wrong volume figures. Its ${a.entries} trades cost ${c(a.entry_bp)} to get in and ${c(a.stop_bp)} when stopped out, with a paper result of ${money(a.pnl,2)}.`
+    +(d.entries?` With that day included, the averages would be ${c(a.with_entry_bp)} and ${c(a.with_stop_bp)}.`:'');
   const S=[{key:'entry',name:'Getting in',color:'var(--s1)'},{key:'stop',name:'Stopped out',color:'var(--s2)'},{key:'mark',name:'Pass mark',color:'var(--s3)'}];
   if(d.curve.length>1){$('costCard').hidden=false;$('lg').innerHTML=legend(S);chart('cost',d.curve,S,{fmt:c,tick:c,zero:true})}
   const t=d.today,notes={skipped:'Skipped',waiting:'Waiting',refused:'Refused by IBKR','no fill':'Price never reached',opened:'Opened'};
@@ -77,7 +81,7 @@ const PAGE={id:'breakout-fills',render(d){
       return [esc(r.ticker),side(r.side),ok(r.rv)?r.rv.toFixed(1)+'× usual':'–',money(r.level,2),...(x?[money(x.entry,2),c(x.entry_bp),t.as_of?live(x):exit(x),t.as_of&&x.open_qty?'–':result(x)]:[notes[r.note]||'–','–','–','–'])]}))
       +(t.rows.some(r=>r.note==='skipped')?'<p class="note">Skipped: '+t.rows.filter(r=>r.note==='skipped').map(r=>`${esc(r.ticker)} (${esc(r.why)})`).join(', ')+'.</p>':'');
   }
-  $('all').innerHTML=d.trades.length?table(['Date','Stock','Side','Wanted','Got','Cost','Stop','Exit','Stop cost','Result'],d.trades.map(x=>[day(x.date),esc(x.ticker),side(x.side),money(x.level,2),money(x.entry,2),c(x.entry_bp),money(x.stop,2),exit(x),c(x.stop_bp),result(x)])):'<p class="note">No trades yet.</p>';
+  $('all').innerHTML=d.trades.length?table(['Date','Stock','Side','Wanted','Got','Cost','Stop','Exit','Stop cost','Result'],d.trades.map(x=>[day(x.date)+(a&&a.days.includes(x.date)?'<small>not counted</small>':''),esc(x.ticker),side(x.side),money(x.level,2),money(x.entry,2),c(x.entry_bp),money(x.stop,2),exit(x),c(x.stop_bp),result(x)])):'<p class="note">No trades yet.</p>';
   $('rules').innerHTML=[`Pass: after ${d.need_sessions} trading days and at least ${d.need_entries} trades, getting in and getting stopped out each cost ${mark} or less on average.`,
     `Fail early: after ${d.early_sessions} trading days, both cost ${c(d.dead_bp)} or more.`,'Cost is how much worse the fill was than the price we asked for. Below zero means better.'].map(x=>`<li>${x}</li>`).join('');
 }};
