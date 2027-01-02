@@ -12,7 +12,7 @@ Direct URL: https://dclaverty-personal.github.io/stockscouter-dashboard/
 - [AI Catalyst 100k](https://dclaverty-personal.github.io/stockscouter-dashboard/#aicatsec)
 - [Dislocation Watchlist & Swing 100k](https://dclaverty-personal.github.io/stockscouter-dashboard/#dislocsec)
 - [RRSP 4-Engine Super-Stack C](https://dclaverty-personal.github.io/stockscouter-dashboard/#sssec)
-- [Capital Flow · CF-v2 through CF-v6, daily reviews and trade history](https://dclaverty-personal.github.io/stockscouter-dashboard/?view=cf)
+- [Capital Flow · CF-v2 through CF-v7, including the $10,000 first-buy paper account](https://dclaverty-personal.github.io/stockscouter-dashboard/?view=cf)
 - [Moomoo Strategy Lab & Breakout Bot (ORB)](https://dclaverty-personal.github.io/stockscouter-dashboard/#labsec)
 - [📈 TradingView Strategy Lab & Paper Tracker](https://dclaverty-personal.github.io/stockscouter-dashboard/tradingview.html) ([📖 Beginner Guide](https://dclaverty-personal.github.io/stockscouter-dashboard/tradingview-explained.html))
 - [📊 TradingView #233 FRVP Strategy Tracker](https://dclaverty-personal.github.io/stockscouter-dashboard/tradingview-233.html)

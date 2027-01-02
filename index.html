@@ -116,7 +116,7 @@ const sgn=x=>x>0?'pos':x<0?'neg':'';
 const pnlc=x=>`<span class="${sgn(x)}">${x==null?'–':(x>0?'+':x<0?'-':'')+'$'+num(Math.abs(x))}</span>`;
 async function j(n){return (BUNDLE&&BUNDLE.files&&BUNDLE.files[n])||{}}
 // ---- Encrypted bundle (PBKDF2-SHA256 + AES-256-GCM, same format as questrade.html) ----
-const LS_PASS='ss_dash_pass_v1',LS_PASS_QT='qt_action_pass_v1',UI_VER='db66fdb10252';
+const LS_PASS='ss_dash_pass_v1',LS_PASS_QT='qt_action_pass_v1',UI_VER='f2b1eca8820f';
 let BUNDLE=null,PASS=null,KEYC={salt:null,key:null},LAST_IV=null;
 const b64=b=>{const s=atob(b);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
 async function deriveKey(pass,env){
@@ -149,7 +149,7 @@ async function refreshBundle(){
 // Re-inject markup only when encrypted HTML template actually changes (preserves scroll on data-only refreshes).
 function _htmlSig(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return s.length+':'+h}
 function injectHtml(data){
-  if(data.ui_ver&&UI_VER!=='db66fdb10252'&&data.ui_ver!==UI_VER){
+  if(data.ui_ver&&UI_VER!=='f2b1eca8820f'&&data.ui_ver!==UI_VER){
     const k='ss_ui_reloaded';
     if(sessionStorage.getItem(k)!==data.ui_ver){sessionStorage.setItem(k,data.ui_ver);location.reload();return;}
   }
@@ -1180,6 +1180,7 @@ function flowTrack(base,live){
   equity.push(point);
   daily.push(today);
   s.days=daily.length;
+  if(s.closed_sessions!=null)s.closed_sessions=daily.filter(row=>!row.note).length;
   s.drawdown=s.value/Math.max(...equity.map(r=>r.value))-1;
   return {...live,summary:[s],daily,equity,reviews:base.reviews};
 }
@@ -1224,7 +1225,8 @@ function renderCapitalFlow(){
     [3,'Long only · Capital flow breakouts'],
     [4,'Filtered breakout · SPY, VWAP and volatility filters'],
     [5,'Fixed size · $3,000 per trade, 1.5% stop, no target'],
-    [6,'RRSP version of CF-v5 · Buys only, $10,000 per trade, 3% stop that moves to break-even']
+    [6,'RRSP version of CF-v5 · Buys only, $10,000 per trade, 3% stop that moves to break-even'],
+    [7,'First buy · $10,000 · One long per day · 1.5% stop']
   ].map(([v,label])=>{
     const base=BUNDLE.files['cf_v'+v]||{};
     const data=flowTrack(base,flowSnapshot?.tracks['CF-v'+v]);
@@ -1267,8 +1269,11 @@ function renderCapitalFlow(){
     const selected=previous?.selectedIndex>0?previous.value:null;
     const showHistory=panel.querySelector('details')?.open;
     const title='<h2>CF-v'+v+' <span class="badge">'+esc(label)+'</span> <a href="#top">↑ Overview</a></h2>';
-    if(!day){panel.innerHTML=title+'<p>Awaiting session data.</p>';continue}
-    panel.innerHTML=title+`
+    const note=v===7?'<p class="desc">First CF-v5 buy of the day · Separate Moomoo paper order · $10,000 maximum · No profit target. The bot checks the stop and exits by the scheduled close. Closed P&amp;L includes modeled fees and slippage.</p>':'';
+    if(!day){panel.innerHTML=title+note+'<p>Awaiting session data.</p>';continue}
+    const status=s.halted?'Halted · check the paper ledger':s.pending?'Awaiting order confirmation':
+      d.open?.length?'Position open':day.trades?'Trade closed':s.attempted?'First opportunity passed':day.note?'Watching for the first buy':'Cash session';
+    panel.innerHTML=title+note+(v===7?'<p><b>'+status+'</b> · '+num(s.closed_sessions)+' finalized sessions · First review at 35</p>':'')+`
       <div class="tiles">${[
         ['Equity',dollars(s.value)],['Return',pct(s.return,2)],['SPY',pct(s.spy_return,2)],
         ['Drawdown',pct(s.drawdown,2)],['Closed trades',num(s.trades)],['Winners',num(s.winners)],
@@ -1291,7 +1296,8 @@ function renderCapitalFlow(){
     picker.onchange=()=>{
       const r=reviews.find(row=>row.date===picker.value);
       find('.review').innerHTML=r?pl(r.pnl)+' · '+esc(r.summary):'Waiting for the first finalized session.';
-      table(find('.fills'),closedCols,r?.trades||[],'No closed trades in this report');
+      const cols=v===7?[...closedCols.slice(0,9),['Costs',t=>dollars(t.costs)],...closedCols.slice(9)]:closedCols;
+      table(find('.fills'),cols,r?.trades||[],'No closed trades in this report');
     };
     picker.onchange();
     table(find('.positions'),[...closedCols.slice(0,3),['Entry',t=>dollars(t.entry)],
